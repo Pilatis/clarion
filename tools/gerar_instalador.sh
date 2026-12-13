@@ -6,6 +6,9 @@
 # 3. Compila o desinstalador (o projeto Clarion.Setup sem o zip dentro).
 # 4. Compila o instalador com o zip e o desinstalador embutidos.
 #
+# O AssemblyName não muda entre as duas compilações: os recursos (fontes, logo,
+# ícone) são lidos pelo nome do assembly, e trocar o nome quebra a abertura.
+#
 # Uso: bash tools/gerar_instalador.sh
 set -euo pipefail
 
@@ -24,12 +27,12 @@ PYTHON="$(command -v python3 || command -v python)"
 
 echo "> Compilando o desinstalador"
 dotnet build "$ROOT/src/Clarion.Setup/Clarion.Setup.csproj" -c Release --no-incremental --nologo -v quiet \
-  -p:AssemblyName=Clarion.Uninstall -p:OutDir="$WORK/uninstall/"
+  -p:OutDir="$WORK/uninstall/"
 
 echo "> Compilando o instalador"
 dotnet build "$ROOT/src/Clarion.Setup/Clarion.Setup.csproj" -c Release --no-incremental --nologo -v quiet \
-  -p:AssemblyName=Clarion-Setup -p:OutDir="$WORK/setup/" \
-  -p:Payload="$WORK/payload.zip" -p:Uninstaller="$WORK/uninstall/Clarion.Uninstall.exe"
+  -p:OutDir="$WORK/setup/" \
+  -p:Payload="$WORK/payload.zip" -p:Uninstaller="$WORK/uninstall/Clarion.Setup.exe"
 
-cp "$WORK/setup/Clarion-Setup.exe" "$ROOT/artifacts/Clarion-Setup-$VERSION.exe"
+cp "$WORK/setup/Clarion.Setup.exe" "$ROOT/artifacts/Clarion-Setup-$VERSION.exe"
 echo "> Pronto: artifacts/Clarion-Setup-$VERSION.exe ($(du -h "$ROOT/artifacts/Clarion-Setup-$VERSION.exe" | cut -f1))"

@@ -256,6 +256,77 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </StackPanel>
+
+        <!-- Histórico -->
+        <Border Style="{StaticResource Card}" Padding="30,26" Margin="0,24,0,0" DataContext="{Binding History}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="260" />
+              <ColumnDefinition Width="36" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="36" />
+              <ColumnDefinition Width="300" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+              <TextBlock Text="Seu histórico" Style="{StaticResource SectionText}" />
+              <TextBlock Text="{Binding SinceText}" Style="{StaticResource CaptionText}" Margin="0,2,0,16" />
+              <TextBlock controls:Motion.CountTo="{Binding DiskTotal}" controls:Motion.CountFormat="bytes" Style="{StaticResource BigNumberText}"
+                         FontSize="40" Foreground="{DynamicResource AccentTextBrush}" />
+              <TextBlock Style="{StaticResource LabelText}" Margin="0,2,0,16">
+                <Run Text="liberados no disco em" />
+                <Run Text="{Binding DiskCount, Mode=OneWay}" />
+                <Run Text="limpezas" />
+              </TextBlock>
+              <TextBlock controls:Motion.CountTo="{Binding MemoryTotal}" controls:Motion.CountFormat="bytes" Style="{StaticResource NumberText}"
+                         Foreground="{DynamicResource Accent2TextBrush}" />
+              <TextBlock Style="{StaticResource LabelText}" Margin="0,2,0,0">
+                <Run Text="de memória devolvidos em" />
+                <Run Text="{Binding MemoryCount, Mode=OneWay}" />
+                <Run Text="otimizações" />
+              </TextBlock>
+            </StackPanel>
+
+            <DockPanel Grid.Column="2">
+              <TextBlock DockPanel.Dock="Top" Text="{Binding MonthText}" Style="{StaticResource LabelText}" Margin="0,0,0,14" />
+              <controls:BarChart Items="{Binding Bars}" MinHeight="170" BarBrush="{DynamicResource AccentGradientBrush}"
+                                 EmptyBrush="{DynamicResource SurfaceAltBrush}" LabelBrush="{DynamicResource TextTertiaryBrush}"
+                                 AutomationProperties.Name="Espaço liberado por dia nos últimos 30 dias" />
+            </DockPanel>
+
+            <StackPanel Grid.Column="4">
+              <TextBlock Text="Mais recentes" Style="{StaticResource LabelText}" Margin="0,0,0,10" />
+              <TextBlock Text="Nenhuma limpeza ainda. Depois da primeira, o histórico começa a contar."
+                         Style="{StaticResource CaptionText}" TextWrapping="Wrap"
+                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+              <ItemsControl ItemsSource="{Binding Recent}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:HistoryRow}">
+                    <DockPanel Margin="0,0,0,12">
+                      <Border x:Name="Badge" DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="10" Margin="0,0,12,0"
+                              Background="{DynamicResource Accent2SoftBrush}">
+                        <TextBlock x:Name="Icon" Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="13"
+                                   Foreground="{DynamicResource Accent2TextBrush}" HorizontalAlignment="Center" />
+                      </Border>
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Style="{StaticResource BodyText}" FontWeight="SemiBold"
+                                 VerticalAlignment="Center" />
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" />
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                      </StackPanel>
+                    </DockPanel>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding IsDisk}" Value="True">
+                        <Setter TargetName="Badge" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Grid>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

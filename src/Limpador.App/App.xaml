@@ -32,6 +32,9 @@
       <DataTemplate DataType="{x:Type vm:AnalyticsViewModel}">
         <views:AnalyticsView />
       </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:StartupViewModel}">
+        <views:StartupView />
+      </DataTemplate>
       <DataTemplate DataType="{x:Type vm:LargeFilesViewModel}">
         <views:LargeFilesView />
       </DataTemplate>

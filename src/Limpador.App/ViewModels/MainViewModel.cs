@@ -11,6 +11,7 @@ public sealed partial class MainViewModel : ObservableObject
         LargeFilesViewModel largeFiles,
         AnalyticsViewModel analytics,
         ProcessesViewModel processes,
+        StartupViewModel startup,
         SettingsViewModel settings)
     {
         Home = home;
@@ -24,6 +25,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("arquivos", "Arquivos pesados", "", largeFiles),
             new NavItem("analise", "Análise", "", analytics),
             new NavItem("processos", "Processos", "", processes),
+            new NavItem("inicializacao", "Inicialização", "", startup),
             new NavItem("configuracoes", "Configurações", "", settings, IsFooter: true),
         ];
         SelectedItem = Items[0];

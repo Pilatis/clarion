@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Limpador.App.Services;
 using Limpador.Core.Cleaning;
 using Limpador.Core.Formatting;
+using Limpador.Core.History;
 
 namespace Limpador.App.ViewModels;
 
@@ -19,14 +20,20 @@ public sealed partial class CleanupViewModel : ObservableObject
     private readonly SettingsService _settings;
     private CancellationTokenSource? _cancellation;
 
+    private readonly CleanupHistory _history;
+
     public CleanupViewModel(
         CleanupCatalog catalog,
         CleanupScanner scanner,
         CleanupExecutor executor,
         DialogService dialogs,
         ElevationService elevation,
-        SettingsService settings)
+        SettingsService settings,
+        CleanupHistory history,
+        HistoryViewModel historyView)
     {
+        _history = history;
+        History = historyView;
         _catalog = catalog;
         _scanner = scanner;
         _executor = executor;
@@ -39,6 +46,9 @@ public sealed partial class CleanupViewModel : ObservableObject
     }
 
     public ObservableCollection<CategoryItemViewModel> Categories { get; } = [];
+
+    /// <summary>O histórico de limpezas, mostrado no fim da página.</summary>
+    public HistoryViewModel History { get; }
 
     public ICollectionView CategoriesView { get; }
 
@@ -176,6 +186,11 @@ public sealed partial class CleanupViewModel : ObservableObject
         }
 
         FreedBytes = report.FreedBytes;
+        if (report.FreedBytes > 0)
+        {
+            _history.Add(new HistoryEntry(DateTimeOffset.Now, HistoryKind.Disco, report.FreedBytes, (int)Math.Min(int.MaxValue, report.DeletedItems), "Limpeza de arquivos"));
+        }
+
         ResultTitle = $"{ByteSize.Format(report.FreedBytes)} liberados";
         if (report.FreedBytes > 0)
         {

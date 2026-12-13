@@ -9,7 +9,9 @@ using Limpador.Core.IO;
 using Limpador.Core.Memory;
 using Limpador.Core.Platform;
 using Limpador.Core.DiskUsage;
+using Limpador.Core.History;
 using Limpador.Core.Processes;
+using Limpador.Core.Startup;
 using Limpador.Core.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -116,6 +118,7 @@ public partial class App : Application
         services.AddSingleton<CleanupScanner>();
         services.AddSingleton<CleanupExecutor>();
         services.AddSingleton<DiskUsageScanner>();
+        services.AddSingleton(_ => new CleanupHistory(Path.Combine(dataFolder, "history.json")));
         services.AddSingleton(sp => new RemovalGuard(
         [
             sp.GetRequiredService<IKnownFolders>().WindowsDirectory,
@@ -136,6 +139,7 @@ public partial class App : Application
         services.AddSingleton<AppIconService>();
         services.AddSingleton<UsageService>();
         services.AddSingleton<FileRecycler>();
+        services.AddSingleton<IStartupPrograms, WindowsStartupPrograms>();
 
         services.AddSingleton<CleanupViewModel>();
         services.AddSingleton<MemoryViewModel>();
@@ -143,6 +147,8 @@ public partial class App : Application
         services.AddSingleton<AnalyticsViewModel>();
         services.AddSingleton<ProcessesViewModel>();
         services.AddSingleton<LargeFilesViewModel>();
+        services.AddSingleton<StartupViewModel>();
+        services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<MainViewModel>();
 

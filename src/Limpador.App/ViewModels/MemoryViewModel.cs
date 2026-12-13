@@ -9,6 +9,7 @@ using Limpador.Core.Formatting;
 using Limpador.Core.Memory;
 using Limpador.Core.Processes;
 using Limpador.Core.Settings;
+using Limpador.Core.History;
 
 namespace Limpador.App.ViewModels;
 
@@ -23,6 +24,8 @@ public sealed partial class MemoryViewModel : ObservableObject
     private readonly AppIconService _icons;
     private bool _loading;
 
+    private readonly CleanupHistory _history;
+
     public MemoryViewModel(
         MemoryMonitor monitor,
         MemoryCleaner cleaner,
@@ -30,8 +33,10 @@ public sealed partial class MemoryViewModel : ObservableObject
         SettingsService settings,
         ElevationService elevation,
         IProcessSource processes,
-        AppIconService icons)
+        AppIconService icons,
+        CleanupHistory history)
     {
+        _history = history;
         _monitor = monitor;
         _cleaner = cleaner;
         _autoClean = autoClean;
@@ -265,6 +270,10 @@ public sealed partial class MemoryViewModel : ObservableObject
             ? $"{ByteSize.Format(result.FreedBytes)} liberados"
             : "A memória já estava otimizada";
         LastResultDetail = $"{origin} às {result.After.Timestamp.ToLocalTime():HH:mm}  ·  {result.Details.ProcessesTrimmed} programas otimizados";
+        if (result.FreedBytes > 0)
+        {
+            _history.Add(new HistoryEntry(result.After.Timestamp, HistoryKind.Memoria, (long)result.FreedBytes, result.Details.ProcessesTrimmed, origin));
+        }
     }
 
     private MemoryCleanTargets CurrentTargets()

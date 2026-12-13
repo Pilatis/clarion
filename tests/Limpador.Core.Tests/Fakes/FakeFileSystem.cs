@@ -100,11 +100,7 @@ internal sealed class FakeFileSystem : IFileSystem
         return true;
     }
 
-    private static string? Parent(string path)
-    {
-        var index = path.LastIndexOf('\\');
-        return index <= 0 ? null : path[..index];
-    }
+    private static string? Parent(string path) => PathGuard.ParentOf(path);
 
     private static string Name(string path) => path[(path.LastIndexOf('\\') + 1)..];
 }

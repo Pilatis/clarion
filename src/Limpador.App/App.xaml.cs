@@ -8,6 +8,7 @@ using Limpador.Core.Formatting;
 using Limpador.Core.IO;
 using Limpador.Core.Memory;
 using Limpador.Core.Platform;
+using Limpador.Core.DiskUsage;
 using Limpador.Core.Processes;
 using Limpador.Core.Settings;
 using Microsoft.Extensions.DependencyInjection;
@@ -114,6 +115,14 @@ public partial class App : Application
         services.AddSingleton<CleanupCatalog>();
         services.AddSingleton<CleanupScanner>();
         services.AddSingleton<CleanupExecutor>();
+        services.AddSingleton<DiskUsageScanner>();
+        services.AddSingleton(sp => new RemovalGuard(
+        [
+            sp.GetRequiredService<IKnownFolders>().WindowsDirectory,
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        ]));
         services.AddSingleton(sp => new MemoryMonitor(sp.GetRequiredService<IMemoryInfo>(), sp.GetRequiredService<TimeProvider>(), TimeSpan.FromSeconds(1)));
         services.AddSingleton<MemoryCleaner>();
         services.AddSingleton<AutoCleanService>();
@@ -126,12 +135,14 @@ public partial class App : Application
         services.AddSingleton<TrayService>();
         services.AddSingleton<AppIconService>();
         services.AddSingleton<UsageService>();
+        services.AddSingleton<FileRecycler>();
 
         services.AddSingleton<CleanupViewModel>();
         services.AddSingleton<MemoryViewModel>();
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<AnalyticsViewModel>();
         services.AddSingleton<ProcessesViewModel>();
+        services.AddSingleton<LargeFilesViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<MainViewModel>();
 

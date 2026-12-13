@@ -8,6 +8,7 @@ public sealed partial class MainViewModel : ObservableObject
         HomeViewModel home,
         CleanupViewModel cleanup,
         MemoryViewModel memory,
+        LargeFilesViewModel largeFiles,
         AnalyticsViewModel analytics,
         ProcessesViewModel processes,
         SettingsViewModel settings)
@@ -20,6 +21,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("inicio", "Início", "", home),
             new NavItem("limpeza", "Limpeza", "", cleanup),
             new NavItem("memoria", "Memória", "", memory),
+            new NavItem("arquivos", "Arquivos pesados", "", largeFiles),
             new NavItem("analise", "Análise", "", analytics),
             new NavItem("processos", "Processos", "", processes),
             new NavItem("configuracoes", "Configurações", "", settings, IsFooter: true),

@@ -73,6 +73,40 @@ public static class PathGuard
         return true;
     }
 
+    /// <summary>Último trecho do caminho no formato do Windows (funciona igual em qualquer sistema).</summary>
+    public static string FileName(string path)
+    {
+        var normalized = Normalize(path);
+        if (IsDriveRoot(normalized))
+        {
+            return string.Empty;
+        }
+
+        return normalized[(normalized.LastIndexOf(Separator) + 1)..];
+    }
+
+    /// <summary>Pasta que contém o caminho, ou null na raiz. "C:\x" devolve "C:\".</summary>
+    public static string? ParentOf(string path)
+    {
+        var normalized = Normalize(path);
+        if (IsDriveRoot(normalized))
+        {
+            return null;
+        }
+
+        var index = normalized.LastIndexOf(Separator);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        var parent = normalized[..index];
+        return parent.Length == 2 && parent[1] == ':' ? parent + Separator : parent;
+    }
+
+    /// <summary>Indica se o caminho é a raiz de uma unidade (ex.: "C:\").</summary>
+    public static bool IsRoot(string path) => IsDriveRoot(Normalize(path));
+
     private static bool IsDriveRoot(string path) =>
         (path.Length == 2 && path[1] == ':') || (path.Length == 3 && path[1] == ':' && path[2] == Separator)
         || path == Separator.ToString();

@@ -52,8 +52,19 @@ public sealed class SegmentBar : FrameworkElement
         set => SetValue(Brush2Property, value);
     }
 
+    /// <summary>Usa as seis cores da paleta de gráficos em vez de Brush0 a Brush2.</summary>
+    public static readonly DependencyProperty UsePaletteProperty = DependencyProperty.Register(
+        nameof(UsePalette), typeof(bool), typeof(SegmentBar),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public bool UsePalette
+    {
+        get => (bool)GetValue(UsePaletteProperty);
+        set => SetValue(UsePaletteProperty, value);
+    }
+
     /// <summary>A cor de uma fatia pela posição dela (repete depois da terceira).</summary>
-    public Brush BrushFor(int index) => (index % 3) switch
+    public Brush BrushFor(int index) => UsePalette ? ChartPalette.BrushAt(index) : (index % 3) switch
     {
         0 => Brush0,
         1 => Brush1,

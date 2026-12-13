@@ -1,0 +1,32 @@
+# Build
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm64/
+publish/
+artifacts/
+*.user
+*.suo
+*.rsuser
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.DotSettings.user
+
+# Testes
+TestResults/
+coverage*.xml
+*.coverage
+
+# Sistema
+Thumbs.db
+.DS_Store
+
+# Contexto e regras de assistentes
+CLAUDE.md
+.claude/

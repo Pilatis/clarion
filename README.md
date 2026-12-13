@@ -6,6 +6,12 @@ Limpador é um app para Windows que libera espaço em disco e mantém o uso de m
 
 ## O que ele faz
 
+**Tela inicial**
+
+- Índice de saúde de 0 a 100 que junta espaço livre no disco, uso de memória e o que dá para liberar, e diz em uma frase onde vale agir primeiro.
+- Memória ao vivo com gráfico do último minuto e números rápidos: temporários, navegadores, Lixeira e disco.
+- A primeira análise roda sozinha ao abrir (ela só lê arquivos).
+
 **Limpeza de armazenamento**
 
 - Analisa temporários do usuário e do Windows, Lixeira, cache de miniaturas, relatórios de erro e cache do Windows Update.
@@ -72,7 +78,9 @@ Decisões principais:
 - Chamadas nativas do Windows usam `LibraryImport` e ficam concentradas em `Limpador.Core/Native`.
 - O fluxo de limpeza tem três etapas separadas: `CleanupScanner` (só lê), `CleanupPlan` (o que o usuário confirmou) e `CleanupExecutor` (apaga, conferindo cada arquivo de novo).
 - O monitor de memória usa `TimeProvider`, o que permite testar a limpeza automática sem esperar o tempo passar.
-- A interface tem tema próprio, sem bibliotecas de UI de terceiros: estilos, mostrador em anel e gráfico foram desenhados para o app.
+- A interface tem tema próprio, sem bibliotecas de UI de terceiros: estilos, mostrador em anel animado, gráfico e barra de composição foram desenhados para o app. Visual escuro com superfícies de vidro, turquesa e roxo, e versão clara com a mesma identidade.
+- O índice de saúde (`HealthScore`) é uma regra simples e testada no Core: começa em 100 e perde até 40 pontos por disco cheio, 25 por memória alta e 20 por lixo encontrado.
+- Fontes embutidas: [Inter](https://github.com/rsms/inter) e [Space Grotesk](https://github.com/floriankarsten/space-grotesk), ambas sob a SIL Open Font License (`src/Limpador.App/Fonts`).
 
 ## Próximos passos
 

@@ -7,16 +7,40 @@
              xmlns:controls="clr-namespace:Limpador.App.Controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:MemoryViewModel}">
+  <UserControl.RenderTransform>
+    <TranslateTransform />
+  </UserControl.RenderTransform>
+  <UserControl.Triggers>
+    <EventTrigger RoutedEvent="Loaded">
+      <BeginStoryboard Storyboard="{StaticResource PageEnter}" />
+    </EventTrigger>
+  </UserControl.Triggers>
+
   <UserControl.Resources>
     <Style x:Key="LevelRing" TargetType="controls:RingGauge">
-      <Setter Property="FillBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="FillBrush" Value="{DynamicResource AccentGradientBrush}" />
       <Setter Property="TrackBrush" Value="{DynamicResource SurfaceAltBrush}" />
+      <Setter Property="Effect">
+        <Setter.Value>
+          <DropShadowEffect Color="#8B5CF6" BlurRadius="28" ShadowDepth="0" Opacity="0.55" />
+        </Setter.Value>
+      </Setter>
       <Style.Triggers>
         <DataTrigger Binding="{Binding Level}" Value="Elevated">
-          <Setter Property="FillBrush" Value="{DynamicResource WarningBrush}" />
+          <Setter Property="FillBrush" Value="{DynamicResource WarningGradientBrush}" />
+          <Setter Property="Effect">
+            <Setter.Value>
+              <DropShadowEffect Color="#F59E0B" BlurRadius="28" ShadowDepth="0" Opacity="0.5" />
+            </Setter.Value>
+          </Setter>
         </DataTrigger>
         <DataTrigger Binding="{Binding Level}" Value="High">
-          <Setter Property="FillBrush" Value="{DynamicResource DangerBrush}" />
+          <Setter Property="FillBrush" Value="{DynamicResource DangerGradientBrush}" />
+          <Setter Property="Effect">
+            <Setter.Value>
+              <DropShadowEffect Color="#F43F5E" BlurRadius="28" ShadowDepth="0" Opacity="0.5" />
+            </Setter.Value>
+          </Setter>
         </DataTrigger>
       </Style.Triggers>
     </Style>
@@ -33,161 +57,202 @@
   </UserControl.Resources>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="40,36,40,32" MaxWidth="980">
-      <TextBlock Text="Memória" Style="{StaticResource TitleText}" />
-      <TextBlock Text="Acompanhe o uso de RAM e libere memória quando ela estiver alta." Style="{StaticResource SubtitleText}"
-                 Margin="0,4,0,24" />
+    <StackPanel Margin="44,34,44,28" MaxWidth="1480">
+      <DockPanel Margin="0,0,0,26">
+        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Command="{Binding CleanNowCommand}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE945;" Style="{StaticResource IconText}" FontSize="15" Margin="0,0,10,0" />
+            <TextBlock Text="Liberar memória agora" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel>
+          <TextBlock Text="Desempenho" Style="{StaticResource EyebrowText}" FontSize="13.5" />
+          <TextBlock Text="Memória" Style="{StaticResource TitleText}" Margin="0,4,0,0" />
+        </StackPanel>
+      </DockPanel>
 
       <!-- Mostrador + gráfico -->
-      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
+      <Grid Margin="0,0,0,20">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MinWidth="330" />
+          <ColumnDefinition Width="20" />
+          <ColumnDefinition Width="1.7*" />
+        </Grid.ColumnDefinitions>
 
-          <Grid Width="176" Height="176">
-            <controls:RingGauge Value="{Binding UsedPercent}" Thickness="14" Style="{StaticResource LevelRing}" />
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-              <TextBlock Text="{Binding PercentText}" Style="{StaticResource BigNumberText}" HorizontalAlignment="Center" />
-              <TextBlock Text="em uso" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Grid>
-
-          <StackPanel Grid.Column="1" Margin="32,0,32,0" VerticalAlignment="Center" MinWidth="180">
-            <TextBlock Text="Em uso" Style="{StaticResource CaptionText}" />
-            <TextBlock Text="{Binding UsedText}" Style="{StaticResource SectionText}" Margin="0,2,0,12" />
-            <TextBlock Text="Disponível" Style="{StaticResource CaptionText}" />
-            <TextBlock Text="{Binding AvailableText}" Style="{StaticResource SectionText}" Margin="0,2,0,12" />
-            <TextBlock Text="Total" Style="{StaticResource CaptionText}" />
-            <TextBlock Text="{Binding TotalText}" Style="{StaticResource SectionText}" Margin="0,2,0,20" />
-            <Button Content="Liberar agora" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
-                    Command="{Binding CleanNowCommand}" />
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <Grid Width="210" Height="210" HorizontalAlignment="Center" Margin="0,6,0,26">
+              <controls:RingGauge Value="{Binding UsedPercent}" Thickness="15" Style="{StaticResource LevelRing}"
+                                  AutomationProperties.Name="Memória em uso" />
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{Binding PercentText}" Style="{StaticResource BigNumberText}" FontSize="54" HorizontalAlignment="Center" />
+                <TextBlock Text="em uso" Style="{StaticResource CaptionText}" FontSize="13" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <UniformGrid Columns="3">
+              <StackPanel>
+                <TextBlock Text="Em uso" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding UsedText}" Style="{StaticResource NumberText}" FontSize="19" HorizontalAlignment="Center" Margin="0,4,0,0" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="Disponível" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding AvailableText}" Style="{StaticResource NumberText}" FontSize="19" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource AccentTextBrush}" Margin="0,4,0,0" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="Total" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding TotalText}" Style="{StaticResource NumberText}" FontSize="19" HorizontalAlignment="Center" Margin="0,4,0,0" />
+              </StackPanel>
+            </UniformGrid>
           </StackPanel>
+        </Border>
 
-          <DockPanel Grid.Column="2">
-            <TextBlock DockPanel.Dock="Top" Text="Últimos 60 segundos" Style="{StaticResource CaptionText}" Margin="0,0,0,8" />
-            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0"
-                        Visibility="{Binding LastResultTitle, Converter={StaticResource EmptyToCollapsed}}">
-              <TextBlock Text="{Binding LastResultTitle}" Style="{StaticResource BodyText}" FontWeight="SemiBold"
-                         Foreground="{DynamicResource SuccessBrush}" />
-              <TextBlock Text="{Binding LastResultDetail}" Style="{StaticResource CaptionText}" />
-            </StackPanel>
-            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="2" MinHeight="120">
-              <controls:Sparkline Values="{Binding History}" Capacity="{Binding HistoryCapacity}" Maximum="100"
-                                  Threshold="{Binding ChartThreshold}"
-                                  Stroke="{DynamicResource AccentBrush}" GridBrush="{DynamicResource StrokeBrush}"
-                                  AutomationProperties.Name="Gráfico do uso de memória" />
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="14" Height="3" CornerRadius="1.5" Background="{DynamicResource Accent2Brush}" VerticalAlignment="Center" />
+                <TextBlock Text="Em uso" Style="{StaticResource CaptionText}" Margin="8,0,18,0" />
+                <TextBlock Text="- - -" Style="{StaticResource CaptionText}" Foreground="{DynamicResource Accent2Brush}" />
+                <TextBlock Text="Limite automático" Style="{StaticResource CaptionText}" Margin="8,0,0,0" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="Uso de memória" Style="{StaticResource SectionText}" />
+                <TextBlock Text="último minuto, atualizado a cada segundo" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+              </StackPanel>
+            </DockPanel>
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="16,12" Margin="0,18,0,0"
+                    Visibility="{Binding LastResultTitle, Converter={StaticResource EmptyToCollapsed}}">
+              <DockPanel>
+                <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,12,0" />
+                <TextBlock Style="{StaticResource BodyText}">
+                  <Run Text="{Binding LastResultTitle, Mode=OneWay}" FontWeight="SemiBold" />
+                  <Run Text="  " />
+                  <Run Text="{Binding LastResultDetail, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </TextBlock>
+              </DockPanel>
             </Border>
+            <controls:Sparkline Values="{Binding History}" Capacity="{Binding HistoryCapacity}" Maximum="100" MinHeight="200"
+                                Threshold="{Binding ChartThreshold}"
+                                Stroke="{DynamicResource Accent2Brush}" Fill="{DynamicResource ChartFillBrush}"
+                                GridBrush="{DynamicResource StrokeBrush}"
+                                AutomationProperties.Name="Gráfico do uso de memória" />
           </DockPanel>
-        </Grid>
-      </Border>
+        </Border>
+      </Grid>
 
-      <!-- O que liberar -->
-      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-        <StackPanel>
-          <DockPanel Margin="0,0,0,16">
-            <Button DockPanel.Dock="Right" Content="Reiniciar como administrador" Style="{StaticResource SecondaryButton}"
-                    Command="{Binding RestartAsAdministratorCommand}"
-                    Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
-            <TextBlock Text="O que liberar" Style="{StaticResource SectionText}" VerticalAlignment="Center" />
-          </DockPanel>
+      <!-- Opções -->
+      <Grid Margin="0,0,0,20">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="20" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
-          <CheckBox IsChecked="{Binding CleanWorkingSets}">
-            <StackPanel>
-              <TextBlock Text="Memória dos programas abertos" Style="{StaticResource BodyText}" />
-              <TextBlock Text="Pede aos programas que devolvam a memória que não estão usando agora. Nenhum programa é fechado."
-                         Style="{StaticResource CaptionText}" />
-            </StackPanel>
-          </CheckBox>
-          <CheckBox IsChecked="{Binding CleanStandbyList}" Margin="0,14,0,0">
-            <StackPanel>
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Lista em espera" Style="{StaticResource BodyText}" />
-                <Border Style="{StaticResource AdminBadge}">
-                  <TextBlock Text="Requer administrador" Style="{StaticResource CaptionText}" />
-                </Border>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,20">
+              <Button DockPanel.Dock="Right" Content="Reiniciar como administrador" Style="{StaticResource GhostButton}"
+                      Command="{Binding RestartAsAdministratorCommand}"
+                      Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+              <TextBlock Text="O que liberar" Style="{StaticResource SectionText}" VerticalAlignment="Center" />
+            </DockPanel>
+            <CheckBox IsChecked="{Binding CleanWorkingSets}">
+              <StackPanel>
+                <TextBlock Text="Memória dos programas abertos" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                <TextBlock Text="Pede aos programas que devolvam a memória que não estão usando agora. Nenhum programa é fechado."
+                           Style="{StaticResource LabelText}" Margin="0,3,0,0" />
               </StackPanel>
-              <TextBlock Text="Arquivos que o Windows guardou na RAM por terem sido usados antes."
-                         Style="{StaticResource CaptionText}" />
-            </StackPanel>
-          </CheckBox>
-          <CheckBox IsChecked="{Binding CleanSystemCache}" Margin="0,14,0,0">
-            <StackPanel>
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Cache de arquivos do sistema" Style="{StaticResource BodyText}" />
-                <Border Style="{StaticResource AdminBadge}">
-                  <TextBlock Text="Requer administrador" Style="{StaticResource CaptionText}" />
-                </Border>
+            </CheckBox>
+            <CheckBox IsChecked="{Binding CleanStandbyList}" Margin="0,18,0,0">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="Lista em espera" Style="{StaticResource BodyText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Border Style="{StaticResource AdminBadge}">
+                    <TextBlock Text="Requer administrador" Style="{StaticResource CaptionText}" />
+                  </Border>
+                </StackPanel>
+                <TextBlock Text="Arquivos que o Windows guardou na RAM por terem sido usados antes."
+                           Style="{StaticResource LabelText}" Margin="0,3,0,0" />
               </StackPanel>
-              <TextBlock Text="Reduz o cache de leitura de disco. Abrir arquivos pode ficar um pouco mais lento logo depois."
-                         Style="{StaticResource CaptionText}" />
-            </StackPanel>
-          </CheckBox>
-        </StackPanel>
-      </Border>
-
-      <!-- Limpeza automática -->
-      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-        <StackPanel>
-          <DockPanel>
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoCleanEnabled}"
-                      AutomationProperties.Name="Limpeza automática por limite" />
-            <StackPanel>
-              <TextBlock Text="Limpeza automática" Style="{StaticResource SectionText}" />
-              <TextBlock Text="Libera memória sozinho quando o uso passar do limite." Style="{StaticResource CaptionText}" />
-            </StackPanel>
-          </DockPanel>
-
-          <StackPanel Margin="0,20,0,0" IsEnabled="{Binding AutoCleanEnabled}">
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Style="{StaticResource BodyText}" FontWeight="SemiBold"
-                         Text="{Binding ThresholdPercent, StringFormat={}{0:0}%}" />
-              <TextBlock Text="Limpar quando o uso passar de" Style="{StaticResource BodyText}" />
-            </DockPanel>
-            <Slider Minimum="50" Maximum="95" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,6,0,16"
-                    Value="{Binding ThresholdPercent}" AutomationProperties.Name="Limite de uso" />
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Style="{StaticResource BodyText}" FontWeight="SemiBold"
-                         Text="{Binding CooldownMinutes, StringFormat={}{0:0} min}" />
-              <TextBlock Text="Esperar pelo menos, entre uma limpeza e outra" Style="{StaticResource BodyText}" />
-            </DockPanel>
-            <Slider Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,6,0,0"
-                    Value="{Binding CooldownMinutes}" AutomationProperties.Name="Intervalo mínimo" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding CleanSystemCache}" Margin="0,18,0,0">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="Cache de arquivos do sistema" Style="{StaticResource BodyText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Border Style="{StaticResource AdminBadge}">
+                    <TextBlock Text="Requer administrador" Style="{StaticResource CaptionText}" />
+                  </Border>
+                </StackPanel>
+                <TextBlock Text="Reduz o cache de leitura de disco. Abrir arquivos pode ficar um pouco mais lento logo depois."
+                           Style="{StaticResource LabelText}" Margin="0,3,0,0" />
+              </StackPanel>
+            </CheckBox>
           </StackPanel>
+        </Border>
 
-          <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,20" />
-
-          <DockPanel>
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ScheduleEnabled}"
-                      AutomationProperties.Name="Limpeza agendada" />
-            <StackPanel>
-              <TextBlock Text="Limpeza agendada" Style="{StaticResource SectionText}" />
-              <TextBlock Text="Libera memória de tempos em tempos, mesmo abaixo do limite." Style="{StaticResource CaptionText}" />
-            </StackPanel>
-          </DockPanel>
-          <StackPanel Margin="0,20,0,0" IsEnabled="{Binding ScheduleEnabled}">
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+          <StackPanel>
             <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Style="{StaticResource BodyText}" FontWeight="SemiBold"
-                         Text="{Binding ScheduleIntervalMinutes, StringFormat={}{0:0} min}" />
-              <TextBlock Text="A cada" Style="{StaticResource BodyText}" />
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoCleanEnabled}"
+                        AutomationProperties.Name="Limpeza automática por limite" />
+              <StackPanel>
+                <TextBlock Text="Limpeza automática" Style="{StaticResource SectionText}" />
+                <TextBlock Text="Libera memória sozinho quando o uso passar do limite." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
+              </StackPanel>
             </DockPanel>
-            <Slider Minimum="15" Maximum="240" TickFrequency="15" IsSnapToTickEnabled="True" Margin="0,6,0,0"
-                    Value="{Binding ScheduleIntervalMinutes}" AutomationProperties.Name="Intervalo da limpeza agendada" />
+
+            <StackPanel Margin="0,20,0,0" IsEnabled="{Binding AutoCleanEnabled}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BodyText}" FontWeight="SemiBold"
+                           Text="{Binding ThresholdPercent, StringFormat={}{0:0}%}" />
+                <TextBlock Text="Limpar quando o uso passar de" Style="{StaticResource BodyText}" />
+              </DockPanel>
+              <Slider Minimum="50" Maximum="95" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,6,0,16"
+                      Value="{Binding ThresholdPercent}" AutomationProperties.Name="Limite de uso" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BodyText}" FontWeight="SemiBold"
+                           Text="{Binding CooldownMinutes, StringFormat={}{0:0} min}" />
+                <TextBlock Text="Esperar pelo menos, entre uma limpeza e outra" Style="{StaticResource BodyText}" />
+              </DockPanel>
+              <Slider Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,6,0,0"
+                      Value="{Binding CooldownMinutes}" AutomationProperties.Name="Intervalo mínimo" />
+            </StackPanel>
+
+            <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,24" />
+
+            <DockPanel>
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ScheduleEnabled}"
+                        AutomationProperties.Name="Limpeza agendada" />
+              <StackPanel>
+                <TextBlock Text="Limpeza agendada" Style="{StaticResource SectionText}" />
+                <TextBlock Text="Libera memória de tempos em tempos, mesmo abaixo do limite." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
+              </StackPanel>
+            </DockPanel>
+            <StackPanel Margin="0,20,0,0" IsEnabled="{Binding ScheduleEnabled}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BodyText}" FontWeight="SemiBold"
+                           Text="{Binding ScheduleIntervalMinutes, StringFormat={}{0:0} min}" />
+                <TextBlock Text="A cada" Style="{StaticResource BodyText}" />
+              </DockPanel>
+              <Slider Minimum="15" Maximum="240" TickFrequency="15" IsSnapToTickEnabled="True" Margin="0,6,0,0"
+                      Value="{Binding ScheduleIntervalMinutes}" AutomationProperties.Name="Intervalo da limpeza agendada" />
+            </StackPanel>
           </StackPanel>
-        </StackPanel>
-      </Border>
+        </Border>
+      </Grid>
 
       <!-- Programas ignorados -->
       <Border Style="{StaticResource Card}">
-        <StackPanel>
-          <TextBlock Text="Programas ignorados" Style="{StaticResource SectionText}" />
-          <TextBlock Text="Nomes separados por vírgula. Útil para jogos e programas de gravação. Ex.: obs64, steam"
-                     Style="{StaticResource CaptionText}" Margin="0,2,0,12" />
-          <TextBox Text="{Binding ExcludedProcessesText, UpdateSourceTrigger=LostFocus}"
-                   AutomationProperties.Name="Programas ignorados" />
-        </StackPanel>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Left" Width="320" Margin="0,0,30,0" VerticalAlignment="Center">
+            <TextBlock Text="Programas ignorados" Style="{StaticResource SectionText}" />
+            <TextBlock Text="Nomes separados por vírgula. Útil para jogos e programas de gravação."
+                       Style="{StaticResource LabelText}" Margin="0,4,0,0" />
+          </StackPanel>
+          <TextBox Text="{Binding ExcludedProcessesText, UpdateSourceTrigger=LostFocus}" VerticalAlignment="Center"
+                   AutomationProperties.Name="Programas ignorados" ToolTip="Ex.: obs64, steam" />
+        </DockPanel>
       </Border>
     </StackPanel>
   </ScrollViewer>

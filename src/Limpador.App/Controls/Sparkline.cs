@@ -24,6 +24,10 @@ public sealed class Sparkline : FrameworkElement
         nameof(Stroke), typeof(Brush), typeof(Sparkline),
         new FrameworkPropertyMetadata(Brushes.Teal, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
+        nameof(Fill), typeof(Brush), typeof(Sparkline),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
     public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(
         nameof(GridBrush), typeof(Brush), typeof(Sparkline),
         new FrameworkPropertyMetadata(Brushes.Transparent, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -55,6 +59,13 @@ public sealed class Sparkline : FrameworkElement
     {
         get => (Brush)GetValue(StrokeProperty);
         set => SetValue(StrokeProperty, value);
+    }
+
+    /// <summary>Preenchimento da área sob a linha. Nulo usa a cor da linha bem transparente.</summary>
+    public Brush? Fill
+    {
+        get => (Brush?)GetValue(FillProperty);
+        set => SetValue(FillProperty, value);
     }
 
     public Brush GridBrush
@@ -144,11 +155,15 @@ public sealed class Sparkline : FrameworkElement
 
         area.Freeze();
 
-        var fill = Stroke.Clone();
-        fill.Opacity = 0.14;
-        fill.Freeze();
+        var fill = Fill;
+        if (fill is null)
+        {
+            fill = Stroke.Clone();
+            fill.Opacity = 0.14;
+            fill.Freeze();
+        }
 
         drawingContext.DrawGeometry(fill, null, area);
-        drawingContext.DrawGeometry(null, new Pen(Stroke, 2) { LineJoin = PenLineJoin.Round }, line);
+        drawingContext.DrawGeometry(null, new Pen(Stroke, 2.5) { LineJoin = PenLineJoin.Round }, line);
     }
 }

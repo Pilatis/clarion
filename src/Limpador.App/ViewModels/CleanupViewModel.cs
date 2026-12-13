@@ -42,6 +42,10 @@ public sealed partial class CleanupViewModel : ObservableObject
 
     public ICollectionView CategoriesView { get; }
 
+    /// <summary>Quanto cada grupo (Windows, Navegadores, Sistema) representa do total encontrado.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<GroupSummary> Groups { get; set; } = [];
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBusy), nameof(HasResults), nameof(IsNotAnalyzed))]
     [NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(CleanCommand))]
@@ -222,6 +226,14 @@ public sealed partial class CleanupViewModel : ObservableObject
         }
 
         FoundBytes = results.Where(r => r.CanClean).Sum(r => r.TotalBytes);
+        var total = Math.Max(1, FoundBytes);
+        Groups = [.. Categories
+            .Where(c => c.IsAvailable)
+            .GroupBy(c => c.GroupName)
+            .Select(g => (Name: g.Key, Bytes: g.Sum(c => c.Bytes)))
+            .Where(g => g.Bytes > 0)
+            .OrderByDescending(g => g.Bytes)
+            .Select((g, i) => new GroupSummary(g.Name, ByteSize.Format(g.Bytes), (double)g.Bytes / total, i))];
         HasElevationNeeded = results.Any(r => r.NeedsElevation);
         UpdateSelection();
     }
@@ -247,3 +259,6 @@ public sealed partial class CleanupViewModel : ObservableObject
             : $"{ByteSize.Format(SelectedBytes)} em {selected.Count} {(selected.Count == 1 ? "categoria" : "categorias")}";
     }
 }
+
+/// <summary>Uma fatia da barra de composição. <see cref="Index"/> escolhe a cor.</summary>
+public sealed record GroupSummary(string Name, string SizeText, double Fraction, int Index);

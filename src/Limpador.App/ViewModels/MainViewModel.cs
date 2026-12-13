@@ -16,6 +16,8 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("memoria", "Memória", "", memory),
             new NavItem("configuracoes", "Configurações", "", settings),
         ];
+        PrimaryItems = [.. Items.Take(3)];
+        FooterItems = [Items[3]];
         SelectedItem = Items[0];
         home.NavigateRequested += (_, key) => Navigate(key);
     }
@@ -27,6 +29,12 @@ public sealed partial class MainViewModel : ObservableObject
     public MemoryViewModel Memory { get; }
 
     public IReadOnlyList<NavItem> Items { get; }
+
+    /// <summary>Telas no topo do trilho lateral.</summary>
+    public IReadOnlyList<NavItem> PrimaryItems { get; }
+
+    /// <summary>Telas no pé do trilho lateral (configurações).</summary>
+    public IReadOnlyList<NavItem> FooterItems { get; }
 
     [ObservableProperty]
     public partial NavItem SelectedItem { get; set; }

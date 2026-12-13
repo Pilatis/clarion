@@ -4,54 +4,94 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:Limpador.App.ViewModels"
+             xmlns:controls="clr-namespace:Limpador.App.Controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:CleanupViewModel}">
+  <UserControl.RenderTransform>
+    <TranslateTransform />
+  </UserControl.RenderTransform>
+  <UserControl.Triggers>
+    <EventTrigger RoutedEvent="Loaded">
+      <BeginStoryboard Storyboard="{StaticResource PageEnter}" />
+    </EventTrigger>
+  </UserControl.Triggers>
+
+  <UserControl.Resources>
+    <!-- Mesmas cores da barra de composição, pela posição do grupo -->
+    <Style x:Key="LegendDot" TargetType="Ellipse">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="Height" Value="10" />
+      <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Index}" Value="1">
+          <Setter Property="Fill" Value="{DynamicResource Accent2Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Index}" Value="2">
+          <Setter Property="Fill" Value="{DynamicResource TextSecondaryBrush}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <DropShadowEffect x:Key="TealGlow" Color="#2DD4BF" BlurRadius="24" ShadowDepth="0" Opacity="0.55" />
+  </UserControl.Resources>
+
   <DockPanel>
-    <!-- Rodapé com a seleção e o botão de limpar -->
-    <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}"
-            BorderThickness="0,1,0,0" Padding="40,16"
+    <!-- Barra de ação flutuante -->
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Background="{DynamicResource DialogBrush}" Padding="24,14"
+            Margin="44,0,44,24" MaxWidth="1480"
             Visibility="{Binding HasResults, Converter={StaticResource BoolToVisibility}}">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Content="Limpar" Style="{StaticResource PrimaryButton}" MinWidth="140"
-                Command="{Binding CleanCommand}" />
+        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" MinWidth="170" Command="{Binding CleanCommand}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" FontSize="15" Margin="0,0,10,0" />
+            <TextBlock Text="Limpar selecionados" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <TextBlock Text="{Binding SelectionText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Content="Marcar tudo" Style="{StaticResource GhostButton}" Margin="16,0,0,0" Command="{Binding SelectAllCommand}" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Selecionado" Style="{StaticResource CaptionText}" />
+            <TextBlock Text="{Binding SelectionText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" FontSize="15" />
+          </StackPanel>
+          <Border Width="1" Background="{DynamicResource StrokeBrush}" Margin="24,4" />
+          <Button Content="Marcar tudo" Style="{StaticResource GhostButton}" Command="{Binding SelectAllCommand}" />
           <Button Content="Desmarcar" Style="{StaticResource GhostButton}" Command="{Binding SelectNoneCommand}" />
         </StackPanel>
       </DockPanel>
     </Border>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="40,36,40,32" MaxWidth="980">
-        <DockPanel Margin="0,0,0,24">
+      <StackPanel Margin="44,34,44,24" MaxWidth="1480">
+        <DockPanel Margin="0,0,0,26">
           <Button DockPanel.Dock="Right" Content="Analisar de novo" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
                   Command="{Binding AnalyzeCommand}"
                   Visibility="{Binding HasResults, Converter={StaticResource BoolToVisibility}}" />
           <StackPanel>
-            <TextBlock Text="Limpeza" Style="{StaticResource TitleText}" />
-            <TextBlock Text="Nada é apagado sem você revisar e confirmar." Style="{StaticResource SubtitleText}" Margin="0,4,0,0" />
+            <TextBlock Text="Armazenamento" Style="{StaticResource EyebrowText}" FontSize="13.5" />
+            <TextBlock Text="Limpeza" Style="{StaticResource TitleText}" Margin="0,4,0,0" />
           </StackPanel>
         </DockPanel>
 
         <!-- Resultado da última limpeza -->
-        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="{StaticResource CardRadius}" Padding="20,16" Margin="0,0,0,16"
+        <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}" BorderThickness="1"
+                CornerRadius="{StaticResource TileRadius}" Padding="22,16" Margin="0,0,0,16"
                 Visibility="{Binding ResultTitle, Converter={StaticResource EmptyToCollapsed}}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding DismissResultCommand}"
                     AutomationProperties.Name="Fechar aviso">
               <TextBlock Text="&#xE711;" Style="{StaticResource IconText}" FontSize="12" />
             </Button>
-            <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{DynamicResource SuccessBrush}" FontSize="20" Margin="0,0,14,0" />
-            <StackPanel>
+            <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,16,0">
+              <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{DynamicResource SuccessBrush}" FontSize="18"
+                         HorizontalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{Binding ResultTitle}" Style="{StaticResource SectionText}" />
-              <TextBlock Text="{Binding ResultDetail}" Style="{StaticResource SubtitleText}" Margin="0,2,0,0" />
+              <TextBlock Text="{Binding ResultDetail}" Style="{StaticResource LabelText}" Margin="0,2,0,0" />
             </StackPanel>
           </DockPanel>
         </Border>
 
         <!-- Aviso de administrador -->
-        <Border Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,16"
+        <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="{StaticResource TileRadius}" Padding="22,14" Margin="0,0,0,16"
                 Visibility="{Binding HasElevationNeeded, Converter={StaticResource BoolToVisibility}}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="Reiniciar como administrador" Style="{StaticResource SecondaryButton}"
@@ -63,47 +103,89 @@
         </Border>
 
         <!-- Estado inicial -->
-        <Border Style="{StaticResource Card}" Padding="40,48"
+        <Border Style="{StaticResource Card}" Padding="40,56"
                 Visibility="{Binding IsNotAnalyzed, Converter={StaticResource BoolToVisibility}}">
-          <StackPanel HorizontalAlignment="Center">
-            <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
-              <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="26" Foreground="{DynamicResource AccentBrush}"
-                         HorizontalAlignment="Center" />
-            </Border>
-            <TextBlock Text="Encontre o que está ocupando espaço" Style="{StaticResource SectionText}" FontSize="18"
-                       HorizontalAlignment="Center" Margin="0,20,0,6" />
-            <TextBlock Text="A análise só lê os arquivos. Você escolhe o que apagar depois."
-                       Style="{StaticResource SubtitleText}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,24" />
-            <Button Content="Analisar" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" MinWidth="160"
+          <StackPanel HorizontalAlignment="Center" MaxWidth="460">
+            <Grid Width="132" Height="132" HorizontalAlignment="Center">
+              <controls:RingGauge Value="72" Thickness="8" TrackBrush="{DynamicResource SurfaceAltBrush}"
+                                  FillBrush="{DynamicResource AccentGradientBrush}" Effect="{StaticResource TealGlow}" />
+              <Border Width="84" Height="84" CornerRadius="42" Background="{DynamicResource AccentSoftBrush}">
+                <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="32" Foreground="{DynamicResource AccentTextBrush}"
+                           HorizontalAlignment="Center" />
+              </Border>
+            </Grid>
+            <TextBlock Text="Encontre o que está ocupando espaço" Style="{StaticResource HeadlineText}" TextAlignment="Center"
+                       Margin="0,28,0,10" />
+            <TextBlock Text="Arquivos temporários, caches de navegadores, a Lixeira e relatórios de erro. A análise só lê os arquivos: você escolhe o que apagar depois."
+                       Style="{StaticResource SubtitleText}" TextAlignment="Center" Margin="0,0,0,28" />
+            <Button Content="Analisar agora" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" MinWidth="200"
                     Command="{Binding AnalyzeCommand}" />
           </StackPanel>
         </Border>
 
         <!-- Progresso -->
-        <Border Style="{StaticResource Card}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,16">
-          <StackPanel>
-            <DockPanel Margin="0,0,0,12">
-              <Button DockPanel.Dock="Right" Content="Cancelar" Style="{StaticResource GhostButton}" Command="{Binding CancelCommand}" />
-              <TextBlock Text="{Binding ProgressText}" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
-            </DockPanel>
-            <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" />
-          </StackPanel>
+        <Border Style="{StaticResource Card}" Padding="34,30" Margin="0,0,0,16"
+                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+          <DockPanel>
+            <Grid Width="96" Height="96" Margin="0,0,28,0">
+              <controls:RingGauge Value="{Binding Progress}" Thickness="8" TrackBrush="{DynamicResource SurfaceAltBrush}"
+                                  FillBrush="{DynamicResource AccentGradientBrush}" Effect="{StaticResource TealGlow}" />
+              <TextBlock Text="{Binding Progress, StringFormat={}{0:0}%}" Style="{StaticResource NumberText}" FontSize="22"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+            <Button DockPanel.Dock="Right" Content="Cancelar" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
+                    Command="{Binding CancelCommand}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SectionText}" />
+              <TextBlock Text="Pode continuar usando o PC enquanto isso." Style="{StaticResource LabelText}" Margin="0,6,0,0" />
+            </StackPanel>
+          </DockPanel>
         </Border>
 
-        <!-- Lista de categorias -->
+        <!-- Resumo + lista -->
         <StackPanel Visibility="{Binding HasResults, Converter={StaticResource BoolToVisibility}}">
-          <DockPanel Margin="0,0,0,4">
-            <TextBlock Text="{Binding FoundText}" Style="{StaticResource BigNumberText}" FontSize="32" />
-            <TextBlock Text="encontrados para liberar" Style="{StaticResource SubtitleText}" VerticalAlignment="Bottom" Margin="12,0,0,8" />
-          </DockPanel>
+          <Border Style="{StaticResource Card}" Padding="32,26" Margin="0,0,0,8">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="48" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding FoundText}" Style="{StaticResource BigNumberText}" FontSize="52" />
+                <TextBlock Text="encontrados para liberar" Style="{StaticResource LabelText}" FontSize="14" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <controls:SegmentBar Height="12" Segments="{Binding Groups}" TrackBrush="{DynamicResource SurfaceAltBrush}"
+                                     Brush0="{DynamicResource AccentBrush}" Brush1="{DynamicResource Accent2Brush}"
+                                     Brush2="{DynamicResource TextSecondaryBrush}"
+                                     AutomationProperties.Name="Divisão do espaço encontrado por grupo" />
+                <ItemsControl ItemsSource="{Binding Groups}" Focusable="False" Margin="0,16,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:GroupSummary}">
+                      <StackPanel Orientation="Horizontal" Margin="0,0,28,4">
+                        <Ellipse Style="{StaticResource LegendDot}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource LabelText}" Margin="10,0,8,0" />
+                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" FontSize="13" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Grid>
+          </Border>
 
           <ItemsControl ItemsSource="{Binding CategoriesView}" Focusable="False">
             <ItemsControl.GroupStyle>
               <GroupStyle>
                 <GroupStyle.HeaderTemplate>
                   <DataTemplate>
-                    <TextBlock Text="{Binding Name}" Style="{StaticResource CaptionText}" FontWeight="SemiBold"
-                               Margin="4,24,0,10" />
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource EyebrowText}" FontSize="13" Margin="6,24,0,12" />
                   </DataTemplate>
                 </GroupStyle.HeaderTemplate>
               </GroupStyle>
@@ -111,18 +193,18 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:CategoryItemViewModel}">
                 <Border x:Name="Row" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}"
-                        BorderThickness="1" CornerRadius="10" Padding="18,14" Margin="0,0,0,8">
+                        BorderThickness="1" CornerRadius="{StaticResource TileRadius}" Padding="22,18" Margin="0,0,0,10">
                   <Grid>
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="Auto" />
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsAvailable}" VerticalAlignment="Top" Margin="0,2,0,0"
+                    <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsAvailable}" VerticalAlignment="Top"
                               AutomationProperties.Name="{Binding Name}" />
-                    <StackPanel Grid.Column="1" Margin="14,0,16,0">
-                      <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
-                      <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                    <StackPanel Grid.Column="1" Margin="16,0,20,0">
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" FontSize="15" />
+                      <TextBlock Text="{Binding Description}" Style="{StaticResource LabelText}" Margin="0,3,0,0" />
                       <WrapPanel Margin="0,8,0,0">
                         <Border Style="{StaticResource Badge}" Visibility="{Binding NeedsElevation, Converter={StaticResource BoolToVisibility}}">
                           <StackPanel Orientation="Horizontal">
@@ -145,17 +227,21 @@
                       </WrapPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding SizeText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                      <TextBlock x:Name="Size" Text="{Binding SizeText}" Style="{StaticResource NumberText}" FontSize="19"
+                                 HorizontalAlignment="Right" />
                       <TextBlock Text="{Binding ItemsText}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" />
                     </StackPanel>
                   </Grid>
                 </Border>
                 <DataTemplate.Triggers>
                   <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentStrokeBrush}" />
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+                    <Setter TargetName="Size" Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
                   </DataTrigger>
                   <DataTrigger Binding="{Binding IsEmpty}" Value="True">
-                    <Setter TargetName="Row" Property="Opacity" Value="0.55" />
+                    <Setter TargetName="Row" Property="Opacity" Value="0.5" />
+                    <Setter TargetName="Size" Property="FontSize" Value="14" />
                   </DataTrigger>
                 </DataTemplate.Triggers>
               </DataTemplate>

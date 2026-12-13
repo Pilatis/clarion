@@ -7,124 +7,220 @@
              xmlns:controls="clr-namespace:Limpador.App.Controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:HomeViewModel}">
+  <UserControl.RenderTransform>
+    <TranslateTransform />
+  </UserControl.RenderTransform>
+  <UserControl.Triggers>
+    <EventTrigger RoutedEvent="Loaded">
+      <BeginStoryboard Storyboard="{StaticResource PageEnter}" />
+    </EventTrigger>
+  </UserControl.Triggers>
+
   <UserControl.Resources>
-    <Style x:Key="LevelRing" TargetType="controls:RingGauge">
-      <Setter Property="FillBrush" Value="{DynamicResource AccentBrush}" />
+    <!-- Cor e brilho do anel conforme o índice -->
+    <Style x:Key="HealthRing" TargetType="controls:RingGauge">
+      <Setter Property="FillBrush" Value="{DynamicResource AccentGradientBrush}" />
       <Setter Property="TrackBrush" Value="{DynamicResource SurfaceAltBrush}" />
+      <Setter Property="Effect">
+        <Setter.Value>
+          <DropShadowEffect Color="#2DD4BF" BlurRadius="26" ShadowDepth="0" Opacity="0.55" />
+        </Setter.Value>
+      </Setter>
       <Style.Triggers>
-        <DataTrigger Binding="{Binding Memory.Level}" Value="Elevated">
-          <Setter Property="FillBrush" Value="{DynamicResource WarningBrush}" />
+        <DataTrigger Binding="{Binding HealthLevel}" Value="Fair">
+          <Setter Property="FillBrush" Value="{DynamicResource WarningGradientBrush}" />
+          <Setter Property="Effect">
+            <Setter.Value>
+              <DropShadowEffect Color="#F59E0B" BlurRadius="26" ShadowDepth="0" Opacity="0.5" />
+            </Setter.Value>
+          </Setter>
         </DataTrigger>
-        <DataTrigger Binding="{Binding Memory.Level}" Value="High">
-          <Setter Property="FillBrush" Value="{DynamicResource DangerBrush}" />
+        <DataTrigger Binding="{Binding HealthLevel}" Value="Poor">
+          <Setter Property="FillBrush" Value="{DynamicResource DangerGradientBrush}" />
+          <Setter Property="Effect">
+            <Setter.Value>
+              <DropShadowEffect Color="#F43F5E" BlurRadius="26" ShadowDepth="0" Opacity="0.5" />
+            </Setter.Value>
+          </Setter>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ProtectionDot" TargetType="Ellipse">
+      <Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsProtectionOn}" Value="True">
+          <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+          <Setter Property="Effect">
+            <Setter.Value>
+              <DropShadowEffect Color="#2DD4BF" BlurRadius="10" ShadowDepth="0" Opacity="0.9" />
+            </Setter.Value>
+          </Setter>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ProtectionPill" TargetType="Button" BasedOn="{StaticResource PillButton}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsProtectionOn}" Value="False">
+          <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+          <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="TileMeter" TargetType="ProgressBar" BasedOn="{StaticResource Meter}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Tone}" Value="Accent">
+          <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Tone}" Value="Accent2">
+          <Setter Property="Foreground" Value="{DynamicResource Accent2Brush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Tone}" Value="Neutral">
+          <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Tone}" Value="Warning">
+          <Setter Property="Foreground" Value="{DynamicResource WarningGradientBrush}" />
         </DataTrigger>
       </Style.Triggers>
     </Style>
   </UserControl.Resources>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="40,36,40,32" MaxWidth="980">
-      <TextBlock Text="{Binding Greeting}" Style="{StaticResource SubtitleText}" />
-      <TextBlock Text="{Binding Headline}" Style="{StaticResource TitleText}" Margin="0,4,0,28" />
+    <Grid Margin="44,34,44,28" MaxWidth="1480">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
 
-      <Grid>
+      <!-- Cabeçalho -->
+      <DockPanel Margin="0,0,0,26">
+        <Button DockPanel.Dock="Right" Style="{StaticResource ProtectionPill}" VerticalAlignment="Center"
+                Command="{Binding NavigateCommand}" CommandParameter="memoria"
+                ToolTip="Ajustar a limpeza automática de memória">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse Width="8" Height="8" Style="{StaticResource ProtectionDot}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ProtectionText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel>
+          <TextBlock Text="{Binding DateText}" Style="{StaticResource EyebrowText}" FontSize="13.5" />
+          <TextBlock Text="{Binding Greeting}" Style="{StaticResource TitleText}" Margin="0,4,0,0" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Índice de saúde + memória -->
+      <Grid Grid.Row="1" Margin="0,0,0,20">
         <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="1.4*" />
           <ColumnDefinition Width="20" />
-          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" MinWidth="300" />
         </Grid.ColumnDefinitions>
 
-        <!-- Armazenamento -->
-        <Border Style="{StaticResource Card}" MinHeight="300">
-          <DockPanel>
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
-              <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" Foreground="{DynamicResource AccentBrush}" />
-              <TextBlock Text="Armazenamento" Style="{StaticResource SectionText}" Margin="10,0,0,0" />
-            </StackPanel>
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding DriveText}" Style="{StaticResource CaptionText}" />
+        <Border Style="{StaticResource Card}" Padding="32,30">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-            <Grid Margin="0,20">
-              <!-- Ainda não analisou -->
-              <StackPanel VerticalAlignment="Center"
-                          Visibility="{Binding Cleanup.IsNotAnalyzed, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Text="Veja quanto espaço os arquivos temporários, caches e a Lixeira estão ocupando."
-                           Style="{StaticResource SubtitleText}" Margin="0,0,0,20" />
-                <Button Content="Analisar agora" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
-                        Command="{Binding AnalyzeCommand}" />
-              </StackPanel>
-
-              <!-- Analisando ou limpando -->
-              <StackPanel VerticalAlignment="Center"
-                          Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Text="{Binding Cleanup.ProgressText}" Style="{StaticResource BodyText}" Margin="0,0,0,12" />
-                <ProgressBar Value="{Binding Cleanup.Progress, Mode=OneWay}" Maximum="100" />
-              </StackPanel>
-
-              <!-- Resultado -->
-              <StackPanel VerticalAlignment="Center">
-                <StackPanel.Style>
-                  <Style TargetType="StackPanel">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding Cleanup.State}" Value="Ready">
-                        <Setter Property="Visibility" Value="Visible" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </StackPanel.Style>
-                <TextBlock Text="{Binding Cleanup.FoundText}" Style="{StaticResource BigNumberText}" />
-                <TextBlock Text="podem ser liberados" Style="{StaticResource SubtitleText}" Margin="0,0,0,20" />
-                <StackPanel Orientation="Horizontal">
-                  <Button Content="Revisar e limpar" Style="{StaticResource PrimaryButton}"
-                          Command="{Binding NavigateCommand}" CommandParameter="limpeza" />
-                  <Button Content="Analisar de novo" Style="{StaticResource GhostButton}" Margin="8,0,0,0"
-                          Command="{Binding AnalyzeCommand}" />
-                </StackPanel>
+            <Grid Width="200" Height="200" VerticalAlignment="Center" Margin="0,0,34,0">
+              <controls:RingGauge Value="{Binding HealthScoreValue}" Thickness="14" Style="{StaticResource HealthRing}"
+                                  AutomationProperties.Name="Índice de saúde" />
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{Binding HealthScoreValue}" Style="{StaticResource BigNumberText}" FontSize="60"
+                           HorizontalAlignment="Center" LineHeight="62" LineStackingStrategy="BlockLineHeight" />
+                <TextBlock Text="índice de saúde" Style="{StaticResource CaptionText}" FontSize="13" HorizontalAlignment="Center" />
               </StackPanel>
             </Grid>
-          </DockPanel>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{Binding HealthTitle}" Style="{StaticResource HeadlineText}" />
+              <TextBlock Text="{Binding HealthMessage}" Style="{StaticResource SubtitleText}" Margin="0,12,0,22" />
+
+              <!-- Analisando -->
+              <StackPanel Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}}">
+                <ProgressBar Value="{Binding Cleanup.Progress, Mode=OneWay}" />
+                <TextBlock Text="{Binding Cleanup.ProgressText}" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+              </StackPanel>
+
+              <WrapPanel Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <Button Content="Revisar e limpar" Style="{StaticResource PrimaryButton}" Margin="0,0,12,0"
+                        Command="{Binding NavigateCommand}" CommandParameter="limpeza"
+                        Visibility="{Binding Cleanup.HasResults, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Analisar agora" Style="{StaticResource PrimaryButton}" Margin="0,0,12,0"
+                        Command="{Binding AnalyzeCommand}"
+                        Visibility="{Binding Cleanup.IsNotAnalyzed, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Nova análise" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding AnalyzeCommand}"
+                        Visibility="{Binding Cleanup.HasResults, Converter={StaticResource BoolToVisibility}}" />
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
         </Border>
 
-        <!-- Memória -->
-        <Border Grid.Column="2" Style="{StaticResource Card}" MinHeight="300">
+        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="28,26">
           <DockPanel>
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
-              <TextBlock Text="&#xE9D2;" Style="{StaticResource IconText}" Foreground="{DynamicResource AccentBrush}" />
-              <TextBlock Text="Memória" Style="{StaticResource SectionText}" Margin="10,0,0,0" />
+            <DockPanel DockPanel.Dock="Top">
+              <TextBlock DockPanel.Dock="Right" Text="último minuto" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+              <TextBlock Text="Memória RAM" Style="{StaticResource LabelText}" FontSize="14" />
+            </DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,10,0,0">
+              <TextBlock Text="{Binding Memory.PercentText}" Style="{StaticResource BigNumberText}" />
+              <TextBlock Style="{StaticResource LabelText}" FontSize="14" VerticalAlignment="Bottom" Margin="12,0,0,10">
+                <Run Text="{Binding Memory.UsedText, Mode=OneWay}" />
+                <Run Text="de" />
+                <Run Text="{Binding Memory.TotalText, Mode=OneWay}" />
+              </TextBlock>
             </StackPanel>
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Memory.LastResultDetail}" Style="{StaticResource CaptionText}" />
-
-            <Grid Margin="0,20">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <Grid Width="140" Height="140" VerticalAlignment="Center">
-                <controls:RingGauge Value="{Binding Memory.UsedPercent}" Thickness="12" Style="{StaticResource LevelRing}" />
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <TextBlock Text="{Binding Memory.PercentText}" Style="{StaticResource BigNumberText}" FontSize="32"
-                             HorizontalAlignment="Center" />
-                  <TextBlock Text="em uso" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
-                </StackPanel>
-              </Grid>
-              <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource BodyText}">
-                  <Run Text="{Binding Memory.UsedText, Mode=OneWay}" FontWeight="SemiBold" />
-                  <Run Text="de" Foreground="{DynamicResource TextSecondaryBrush}" />
-                  <Run Text="{Binding Memory.TotalText, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                </TextBlock>
-                <TextBlock Text="{Binding Memory.LastResultTitle}" Style="{StaticResource CaptionText}"
-                           Foreground="{DynamicResource SuccessBrush}" Margin="0,6,0,0"
-                           Visibility="{Binding Memory.LastResultTitle, Converter={StaticResource EmptyToCollapsed}}" />
-                <Button Content="Liberar memória" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
-                        Margin="0,18,0,0" Command="{Binding Memory.CleanNowCommand}" />
-                <Button Content="Ver detalhes" Style="{StaticResource GhostButton}" HorizontalAlignment="Left"
-                        Margin="-10,8,0,0" Command="{Binding NavigateCommand}" CommandParameter="memoria" />
-              </StackPanel>
-            </Grid>
+            <Button DockPanel.Dock="Bottom" Content="Otimizar memória agora" Style="{StaticResource Accent2Button}"
+                    HorizontalAlignment="Stretch" Command="{Binding Memory.CleanNowCommand}" />
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Memory.LastResultTitle}" Style="{StaticResource CaptionText}"
+                       Foreground="{DynamicResource SuccessBrush}" Margin="0,0,0,10"
+                       Visibility="{Binding Memory.LastResultTitle, Converter={StaticResource EmptyToCollapsed}}" />
+            <controls:Sparkline Values="{Binding Memory.History}" Capacity="{Binding Memory.HistoryCapacity}" Maximum="100"
+                                Stroke="{DynamicResource Accent2Brush}" Fill="{DynamicResource ChartFillBrush}"
+                                MinHeight="90" Margin="0,14,0,16"
+                                AutomationProperties.Name="Gráfico do uso de memória" />
           </DockPanel>
         </Border>
       </Grid>
-    </StackPanel>
+
+      <!-- Números rápidos -->
+      <ItemsControl Grid.Row="2" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,20">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="4" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:StatTile}">
+            <Border Style="{StaticResource Tile}" Margin="8,0">
+              <StackPanel>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource LabelText}" />
+                <TextBlock Text="{Binding Value}" Style="{StaticResource NumberText}" Margin="0,6,0,12" TextTrimming="CharacterEllipsis" />
+                <ProgressBar Value="{Binding Fraction, Mode=OneWay}" Style="{StaticResource TileMeter}" />
+                <TextBlock Text="{Binding Caption}" Style="{StaticResource CaptionText}" Margin="0,10,0,0" TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap" ToolTip="{Binding Caption}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Rodapé -->
+      <DockPanel Grid.Row="3">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <TextBlock Text="&#xE83D;" Style="{StaticResource IconText}" FontSize="13" Foreground="{DynamicResource AccentTextBrush}" />
+          <TextBlock Text="Nada é apagado sem você revisar e confirmar" Style="{StaticResource CaptionText}" Margin="8,0,0,0"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Text="{Binding FooterText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+      </DockPanel>
+    </Grid>
   </ScrollViewer>
 </UserControl>

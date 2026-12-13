@@ -1,13 +1,24 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace Limpador.App.Controls;
 
-/// <summary>Anel de progresso desenhado à mão, usado para o uso de memória.</summary>
+/// <summary>
+/// Anel de progresso desenhado à mão. Quando o valor muda, o arco desliza até o novo valor
+/// em vez de pular, o que deixa as leituras de memória e o índice de saúde mais legíveis.
+/// </summary>
 public sealed class RingGauge : FrameworkElement
 {
+    private static readonly Duration s_animation = new(TimeSpan.FromMilliseconds(700));
+
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
         nameof(Value), typeof(double), typeof(RingGauge),
+        new FrameworkPropertyMetadata(0.0, OnValueChanged));
+
+    /// <summary>O valor que está sendo desenhado agora (anima até <see cref="Value"/>).</summary>
+    private static readonly DependencyProperty DisplayValueProperty = DependencyProperty.Register(
+        "DisplayValue", typeof(double), typeof(RingGauge),
         new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public static readonly DependencyProperty ThicknessProperty = DependencyProperty.Register(
@@ -47,6 +58,25 @@ public sealed class RingGauge : FrameworkElement
         set => SetValue(FillBrushProperty, value);
     }
 
+    private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var gauge = (RingGauge)d;
+        var target = Math.Clamp((double)e.NewValue, 0, 100);
+        if (SystemParameters.ClientAreaAnimation)
+        {
+            var animation = new DoubleAnimation(target, s_animation)
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            };
+            gauge.BeginAnimation(DisplayValueProperty, animation);
+        }
+        else
+        {
+            gauge.BeginAnimation(DisplayValueProperty, null);
+            gauge.SetValue(DisplayValueProperty, target);
+        }
+    }
+
     protected override void OnRender(DrawingContext drawingContext)
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
@@ -62,7 +92,7 @@ public sealed class RingGauge : FrameworkElement
         var track = new Pen(TrackBrush, Thickness);
         drawingContext.DrawEllipse(null, track, center, radius, radius);
 
-        var fraction = Math.Clamp(Value / 100.0, 0, 1);
+        var fraction = Math.Clamp((double)GetValue(DisplayValueProperty) / 100.0, 0, 1);
         if (fraction <= 0)
         {
             return;

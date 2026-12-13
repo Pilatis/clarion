@@ -6,21 +6,31 @@
              xmlns:vm="clr-namespace:Limpador.App.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}">
+  <UserControl.RenderTransform>
+    <TranslateTransform />
+  </UserControl.RenderTransform>
+  <UserControl.Triggers>
+    <EventTrigger RoutedEvent="Loaded">
+      <BeginStoryboard Storyboard="{StaticResource PageEnter}" />
+    </EventTrigger>
+  </UserControl.Triggers>
+
   <UserControl.Resources>
     <Style x:Key="SettingRow" TargetType="DockPanel">
-      <Setter Property="Margin" Value="0,0,0,18" />
+      <Setter Property="Margin" Value="0,0,0,22" />
     </Style>
   </UserControl.Resources>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="40,36,40,32" MaxWidth="980">
-      <TextBlock Text="Configurações" Style="{StaticResource TitleText}" Margin="0,0,0,24" />
+    <StackPanel Margin="44,34,44,28" MaxWidth="1000" HorizontalAlignment="Left">
+      <TextBlock Text="Preferências" Style="{StaticResource EyebrowText}" FontSize="13.5" />
+      <TextBlock Text="Configurações" Style="{StaticResource TitleText}" Margin="0,4,0,26" />
 
-      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,20">
         <StackPanel>
-          <TextBlock Text="Aparência" Style="{StaticResource SectionText}" Margin="0,0,0,16" />
+          <TextBlock Text="Aparência" Style="{StaticResource SectionText}" Margin="0,0,0,20" />
           <DockPanel>
-            <Border DockPanel.Dock="Right" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="3">
+            <Border DockPanel.Dock="Right" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="4">
               <StackPanel Orientation="Horizontal">
                 <RadioButton Content="Sistema" GroupName="Tema" Style="{StaticResource Segment}"
                              IsChecked="{Binding Theme, Converter={StaticResource EnumEquals}, ConverterParameter=System}" />
@@ -31,38 +41,38 @@
               </StackPanel>
             </Border>
             <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="Tema" Style="{StaticResource BodyText}" />
-              <TextBlock Text="Sistema segue o modo claro ou escuro do Windows." Style="{StaticResource CaptionText}" />
+              <TextBlock Text="Tema" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+              <TextBlock Text="Sistema segue o modo claro ou escuro do Windows." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
         </StackPanel>
       </Border>
 
-      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,20">
         <StackPanel>
-          <TextBlock Text="Comportamento" Style="{StaticResource SectionText}" Margin="0,0,0,16" />
+          <TextBlock Text="Comportamento" Style="{StaticResource SectionText}" Margin="0,0,0,20" />
           <DockPanel Style="{StaticResource SettingRow}">
             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}"
                       AutomationProperties.Name="Iniciar com o Windows" />
             <StackPanel>
-              <TextBlock Text="Iniciar com o Windows" Style="{StaticResource BodyText}" />
-              <TextBlock Text="Abre minimizado na bandeja para monitorar a memória." Style="{StaticResource CaptionText}" />
+              <TextBlock Text="Iniciar com o Windows" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+              <TextBlock Text="Abre minimizado na bandeja para monitorar a memória." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
           <DockPanel Style="{StaticResource SettingRow}">
             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding MinimizeToTray}"
                       AutomationProperties.Name="Continuar na bandeja ao fechar" />
             <StackPanel>
-              <TextBlock Text="Continuar na bandeja ao fechar" Style="{StaticResource BodyText}" />
-              <TextBlock Text="Fechar a janela mantém o monitor de memória rodando." Style="{StaticResource CaptionText}" />
+              <TextBlock Text="Continuar na bandeja ao fechar" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+              <TextBlock Text="Fechar a janela mantém o monitor de memória rodando." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
           <DockPanel>
             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding NotifyOnClean}"
                       AutomationProperties.Name="Avisar após limpeza automática" />
             <StackPanel>
-              <TextBlock Text="Avisar após limpeza automática" Style="{StaticResource BodyText}" />
-              <TextBlock Text="Mostra uma notificação com quanto foi liberado." Style="{StaticResource CaptionText}" />
+              <TextBlock Text="Avisar após limpeza automática" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+              <TextBlock Text="Mostra uma notificação com quanto foi liberado." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
         </StackPanel>
@@ -72,12 +82,17 @@
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="Ver no GitHub" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
                   Command="{Binding OpenRepositoryCommand}" />
-          <StackPanel>
-            <TextBlock Text="Sobre" Style="{StaticResource SectionText}" />
-            <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0">
-              <Run Text="Limpador" />
+          <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="15" Background="{DynamicResource AccentGradientBrush}"
+                  Margin="0,0,18,0">
+            <Path Data="M12,2 L14.6,9.4 L22,12 L14.6,14.6 L12,22 L9.4,14.6 L2,12 L9.4,9.4 Z" Fill="{DynamicResource BackgroundBrush}"
+                  Width="22" Height="22" Stretch="Uniform" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Limpador" Style="{StaticResource SectionText}" />
+            <TextBlock Style="{StaticResource LabelText}" Margin="0,3,0,0">
+              <Run Text="Versão" />
               <Run Text="{Binding Version, Mode=OneWay}" />
-              <Run Text="· código aberto" />
+              <Run Text="· código aberto, licença MIT" />
             </TextBlock>
           </StackPanel>
         </DockPanel>

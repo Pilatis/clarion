@@ -56,4 +56,16 @@ public sealed partial class CategoryItemViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
+
+    /// <summary>Em que ponto da limpeza esta categoria está (usado pela animação).</summary>
+    [ObservableProperty]
+    public partial CleanPhase Phase { get; set; }
+}
+
+public enum CleanPhase
+{
+    None,
+    Waiting,
+    Cleaning,
+    Done,
 }

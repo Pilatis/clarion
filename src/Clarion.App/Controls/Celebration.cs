@@ -135,7 +135,7 @@ public sealed class Celebration : FrameworkElement
     }
 
     // Mesma estrela de quatro pontas da logo, em miniatura.
-    private static StreamGeometry SparkleAt(Point c, double r)
+    internal static StreamGeometry SparkleAt(Point c, double r)
     {
         var k = r * 0.22;
         var geometry = new StreamGeometry();

@@ -57,7 +57,7 @@ public sealed partial class CleanupViewModel : ObservableObject
     public partial IReadOnlyList<GroupSummary> Groups { get; set; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBusy), nameof(HasResults), nameof(IsNotAnalyzed))]
+    [NotifyPropertyChangedFor(nameof(IsBusy), nameof(IsScanning), nameof(IsCleaning), nameof(HasResults), nameof(IsNotAnalyzed))]
     [NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(CleanCommand))]
     public partial CleanupState State { get; set; } = CleanupState.NotAnalyzed;
 
@@ -98,6 +98,31 @@ public sealed partial class CleanupViewModel : ObservableObject
     public partial DateTimeOffset? LastScan { get; set; }
 
     public bool IsBusy => State is CleanupState.Scanning or CleanupState.Cleaning;
+
+    public bool IsScanning => State == CleanupState.Scanning;
+
+    public bool IsCleaning => State == CleanupState.Cleaning;
+
+    /// <summary>As categorias que estão sendo limpas agora, na ordem da limpeza.</summary>
+    public ObservableCollection<CategoryItemViewModel> CleaningQueue { get; } = [];
+
+    /// <summary>Quanto ainda falta remover; a tela conta para baixo até zero.</summary>
+    [ObservableProperty]
+    public partial long RemainingBytes { get; set; }
+
+    /// <summary>Sobe a cada categoria removida; a animação solta uma onda a cada valor novo.</summary>
+    [ObservableProperty]
+    public partial int CleaningPulse { get; set; }
+
+    /// <summary>Fica verdadeiro enquanto a animação da limpeza está na tela.</summary>
+    [ObservableProperty]
+    public partial bool IsVortexActive { get; set; }
+
+    [ObservableProperty]
+    public partial string CleaningText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CleaningCountText { get; set; } = string.Empty;
 
     public bool HasResults => State is CleanupState.Ready or CleanupState.Cleaning;
 
@@ -165,24 +190,12 @@ public sealed partial class CleanupViewModel : ObservableObject
             return;
         }
 
-        _cancellation = new CancellationTokenSource();
-        State = CleanupState.Cleaning;
-        Progress = 0;
-        ProgressText = "Limpando...";
-        CleanupReport report;
-        try
+        var report = await RunCleanupAsync(plan, selected);
+        if (report is null)
         {
-            var progress = new Progress<CleanupProgress>(p =>
-            {
-                Progress = p.TotalItems == 0 ? 100 : p.ProcessedItems * 100.0 / p.TotalItems;
-                ProgressText = $"Limpando {p.CurrentCategory}...";
-            });
-            report = await _executor.ExecuteAsync(plan, progress, _cancellation.Token);
-        }
-        finally
-        {
-            _cancellation.Dispose();
-            _cancellation = null;
+            State = CleanupState.Ready;
+            await AnalyzeAsync();
+            return;
         }
 
         FreedBytes = report.FreedBytes;
@@ -208,6 +221,99 @@ public sealed partial class CleanupViewModel : ObservableObject
         State = CleanupState.Ready;
         await AnalyzeAsync();
     }
+
+    /// <summary>
+    /// Roda a limpeza e conduz a animação. A tela avança uma categoria por vez, nunca à frente
+    /// do que já foi apagado de verdade, e cada categoria fica pelo menos um instante na tela para
+    /// que dê para ver o lixo saindo, mesmo quando o disco apaga tudo em milissegundos.
+    /// </summary>
+    private async Task<CleanupReport?> RunCleanupAsync(CleanupPlan plan, List<CategoryItemViewModel> selected)
+    {
+        var order = selected.Where(c => plan.Categories.Any(p => p.Category.Id == c.Id)).ToList();
+        CleaningQueue.Clear();
+        foreach (var item in order)
+        {
+            item.Phase = CleanPhase.Waiting;
+            CleaningQueue.Add(item);
+        }
+
+        _cancellation = new CancellationTokenSource();
+        RemainingBytes = plan.TotalBytes;
+        CleaningText = "Preparando a limpeza";
+        CleaningCountText = $"0 de {order.Count}";
+        Progress = 0;
+        State = CleanupState.Cleaning;
+        IsVortexActive = true;
+        var reached = 0; // quantas categorias o executor já terminou de verdade
+        var progress = new Progress<CleanupProgress>(p =>
+        {
+            var index = order.FindIndex(c => c.Name == p.CurrentCategory);
+            reached = Math.Max(reached, index); // a categoria atual ainda pode estar no meio
+        });
+
+        var shown = 0;
+        var removed = 0L;
+        try
+        {
+            var work = _executor.ExecuteAsync(plan, progress, _cancellation.Token);
+            await Task.Delay(MotionDelay(650));
+
+            while (shown < order.Count)
+            {
+                var item = order[shown];
+                item.Phase = CleanPhase.Cleaning;
+                CleaningText = $"Removendo {item.Name}";
+                CleaningCountText = $"{shown + 1} de {order.Count}";
+
+                // Espera o executor passar desta categoria (ou terminar tudo)
+                while (!work.IsCompleted && reached <= shown)
+                {
+                    await Task.Delay(60);
+                }
+
+                if (work.IsCompleted && !work.IsCompletedSuccessfully)
+                {
+                    await work; // repassa o cancelamento ou o erro
+                }
+
+                await Task.Delay(MotionDelay(order.Count > 8 ? 380 : 620));
+                removed += item.Bytes;
+                RemainingBytes = Math.Max(0, plan.TotalBytes - removed);
+                item.Phase = CleanPhase.Done;
+                CleaningPulse++;
+                shown++;
+                Progress = shown * 100.0 / order.Count;
+            }
+
+            var report = await work;
+            RemainingBytes = 0;
+            CleaningText = "Tudo limpo";
+            CleaningCountText = $"{order.Count} de {order.Count}";
+            await Task.Delay(MotionDelay(500));
+            IsVortexActive = false; // implosão final
+            await Task.Delay(MotionDelay(900));
+            return report;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        finally
+        {
+            IsVortexActive = false;
+            foreach (var item in order)
+            {
+                item.Phase = CleanPhase.None;
+            }
+
+            CleaningQueue.Clear();
+            _cancellation?.Dispose();
+            _cancellation = null;
+        }
+    }
+
+    private static TimeSpan MotionDelay(int milliseconds) =>
+        System.Windows.SystemParameters.ClientAreaAnimation ? TimeSpan.FromMilliseconds(milliseconds) : TimeSpan.Zero;
 
     [RelayCommand]
     private void Cancel() => _cancellation?.Cancel();

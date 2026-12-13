@@ -129,9 +129,105 @@
           </StackPanel>
         </Border>
 
-        <!-- Progresso -->
+        <!-- Limpeza em andamento: o lixo sendo sugado pelo anel -->
+        <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,0,16" ClipToBounds="True"
+                Visibility="{Binding IsCleaning, Converter={StaticResource BoolToVisibility}}">
+          <Grid Height="320">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="5*" />
+              <ColumnDefinition Width="6*" />
+            </Grid.ColumnDefinitions>
+            <controls:CleaningVortex IsActive="{Binding IsVortexActive}" Pulse="{Binding CleaningPulse}" ClipToBounds="True"
+                                     AutomationProperties.Name="Animação da limpeza" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,28,40,28">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding CleaningCountText}" Style="{StaticResource CaptionText}"
+                           VerticalAlignment="Bottom" />
+                <TextBlock Text="Limpando" Style="{StaticResource EyebrowText}" FontSize="13" />
+              </DockPanel>
+              <TextBlock controls:Motion.CountTo="{Binding RemainingBytes}" controls:Motion.CountFormat="bytes"
+                         Style="{StaticResource BigNumberText}" FontSize="56" Margin="0,6,0,0" />
+              <TextBlock Text="ainda para remover" Style="{StaticResource LabelText}" FontSize="14" />
+              <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" Height="6" Margin="0,20,0,16" />
+              <TextBlock Text="{Binding CleaningText}" Style="{StaticResource SectionText}" FontSize="17" Margin="0,0,0,12" />
+              <ItemsControl ItemsSource="{Binding CleaningQueue}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:CategoryItemViewModel}">
+                    <Border x:Name="Chip" CornerRadius="13" Padding="10,5,12,5" Margin="0,0,8,8" BorderThickness="1"
+                            Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource StrokeBrush}"
+                            RenderTransformOrigin="0.5,0.5">
+                      <Border.RenderTransform>
+                        <ScaleTransform />
+                      </Border.RenderTransform>
+                      <StackPanel Orientation="Horizontal">
+                        <Grid Width="14" Height="14" Margin="0,0,8,0">
+                          <Ellipse x:Name="Dot" Width="7" Height="7" Fill="{DynamicResource TextTertiaryBrush}" />
+                          <TextBlock x:Name="Check" Text="&#xE73E;" Style="{StaticResource IconText}" FontSize="12"
+                                     Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" Visibility="Collapsed" />
+                        </Grid>
+                        <TextBlock x:Name="Label" Text="{Binding Name}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding Phase}" Value="Cleaning">
+                        <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource AccentStrokeBrush}" />
+                        <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource AccentBrush}" />
+                        <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                        <DataTrigger.EnterActions>
+                          <BeginStoryboard x:Name="Blink">
+                            <Storyboard>
+                              <DoubleAnimation Storyboard.TargetName="Dot" Storyboard.TargetProperty="Opacity" From="1" To="0.25"
+                                               Duration="0:0:0.45" AutoReverse="True" RepeatBehavior="Forever" />
+                            </Storyboard>
+                          </BeginStoryboard>
+                        </DataTrigger.EnterActions>
+                        <DataTrigger.ExitActions>
+                          <StopStoryboard BeginStoryboardName="Blink" />
+                        </DataTrigger.ExitActions>
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding Phase}" Value="Done">
+                        <Setter TargetName="Chip" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                        <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource AccentStrokeBrush}" />
+                        <Setter TargetName="Dot" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                        <DataTrigger.EnterActions>
+                          <BeginStoryboard>
+                            <Storyboard>
+                              <DoubleAnimation Storyboard.TargetName="Chip" Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                               From="1.18" To="1" Duration="0:0:0.4">
+                                <DoubleAnimation.EasingFunction>
+                                  <BackEase EasingMode="EaseOut" Amplitude="0.6" />
+                                </DoubleAnimation.EasingFunction>
+                              </DoubleAnimation>
+                              <DoubleAnimation Storyboard.TargetName="Chip" Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                               From="1.18" To="1" Duration="0:0:0.4">
+                                <DoubleAnimation.EasingFunction>
+                                  <BackEase EasingMode="EaseOut" Amplitude="0.6" />
+                                </DoubleAnimation.EasingFunction>
+                              </DoubleAnimation>
+                            </Storyboard>
+                          </BeginStoryboard>
+                        </DataTrigger.EnterActions>
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="Cancelar" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="-12,6,0,0"
+                      Command="{Binding CancelCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Progresso da análise -->
         <Border Style="{StaticResource Card}" Padding="34,30" Margin="0,0,0,16"
-                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
           <DockPanel>
             <Grid Width="96" Height="96" Margin="0,0,28,0">
               <controls:RingGauge Value="{Binding Progress}" Thickness="8" TrackBrush="{DynamicResource SurfaceAltBrush}"
@@ -202,6 +298,9 @@
               <DataTemplate DataType="{x:Type vm:CategoryItemViewModel}">
                 <Border x:Name="Row" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}"
                         BorderThickness="1" CornerRadius="{StaticResource TileRadius}" Padding="22,18" Margin="0,0,0,10">
+                  <Border.RenderTransform>
+                    <TranslateTransform />
+                  </Border.RenderTransform>
                   <Grid>
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="Auto" />
@@ -235,8 +334,15 @@
                       </WrapPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
-                      <TextBlock x:Name="Size" Text="{Binding SizeText}" Style="{StaticResource NumberText}" FontSize="19"
-                                 HorizontalAlignment="Right" />
+                      <Grid HorizontalAlignment="Right">
+                        <TextBlock x:Name="Size" Text="{Binding SizeText}" Style="{StaticResource NumberText}" FontSize="19"
+                                   HorizontalAlignment="Right" />
+                        <StackPanel x:Name="Removed" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="Collapsed">
+                          <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" FontSize="14" Foreground="{DynamicResource SuccessBrush}"
+                                     Margin="0,0,8,0" />
+                          <TextBlock Text="Removido" Style="{StaticResource NumberText}" FontSize="17" Foreground="{DynamicResource SuccessBrush}" />
+                        </StackPanel>
+                      </Grid>
                       <TextBlock Text="{Binding ItemsText}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" />
                     </StackPanel>
                   </Grid>
@@ -246,6 +352,40 @@
                     <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentStrokeBrush}" />
                     <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
                     <Setter TargetName="Size" Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Phase}" Value="Cleaning">
+                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    <DataTrigger.EnterActions>
+                      <BeginStoryboard x:Name="RowPulse">
+                        <Storyboard>
+                          <DoubleAnimation Storyboard.TargetName="Row" Storyboard.TargetProperty="Opacity" From="1" To="0.7"
+                                           Duration="0:0:0.35" AutoReverse="True" RepeatBehavior="Forever" />
+                        </Storyboard>
+                      </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                      <StopStoryboard BeginStoryboardName="RowPulse" />
+                    </DataTrigger.ExitActions>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Phase}" Value="Done">
+                    <Setter TargetName="Size" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Removed" Property="Visibility" Value="Visible" />
+                    <DataTrigger.EnterActions>
+                      <BeginStoryboard x:Name="RowGone">
+                        <Storyboard>
+                          <DoubleAnimation Storyboard.TargetName="Row" Storyboard.TargetProperty="RenderTransform.X" From="0" To="28"
+                                           Duration="0:0:0.45">
+                            <DoubleAnimation.EasingFunction>
+                              <CubicEase EasingMode="EaseOut" />
+                            </DoubleAnimation.EasingFunction>
+                          </DoubleAnimation>
+                          <DoubleAnimation Storyboard.TargetName="Row" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0:0:0.45" />
+                        </Storyboard>
+                      </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                      <StopStoryboard BeginStoryboardName="RowGone" />
+                    </DataTrigger.ExitActions>
                   </DataTrigger>
                   <DataTrigger Binding="{Binding IsEmpty}" Value="True">
                     <Setter TargetName="Row" Property="Opacity" Value="0.5" />

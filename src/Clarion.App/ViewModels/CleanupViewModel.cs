@@ -114,9 +114,12 @@ public sealed partial class CleanupViewModel : ObservableObject
     [ObservableProperty]
     public partial int CleaningPulse { get; set; }
 
-    /// <summary>Fica verdadeiro enquanto a animação da limpeza está na tela.</summary>
+    /// <summary>Verdadeiro enquanto o lixo está sendo removido; falso dispara a cena final do pop-up.</summary>
     [ObservableProperty]
-    public partial bool IsVortexActive { get; set; }
+    public partial bool IsSceneActive { get; set; }
+
+    [ObservableProperty]
+    public partial string CleaningTitle { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string CleaningText { get; set; } = string.Empty;
@@ -239,11 +242,12 @@ public sealed partial class CleanupViewModel : ObservableObject
 
         _cancellation = new CancellationTokenSource();
         RemainingBytes = plan.TotalBytes;
+        CleaningTitle = "Limpando seu PC";
         CleaningText = "Preparando a limpeza";
         CleaningCountText = $"0 de {order.Count}";
         Progress = 0;
         State = CleanupState.Cleaning;
-        IsVortexActive = true;
+        IsSceneActive = true;
         var reached = 0; // quantas categorias o executor já terminou de verdade
         var progress = new Progress<CleanupProgress>(p =>
         {
@@ -256,7 +260,11 @@ public sealed partial class CleanupViewModel : ObservableObject
         try
         {
             var work = _executor.ExecuteAsync(plan, progress, _cancellation.Token);
-            await Task.Delay(MotionDelay(650));
+
+            // Tempo mínimo da animação: cerca de 5 s no total, entre 0,75 s e 1,7 s por categoria,
+            // mesmo quando o disco apaga tudo num piscar de olhos.
+            var step = Math.Clamp(5200 / Math.Max(1, order.Count), 750, 1700);
+            await Task.Delay(900);
 
             while (shown < order.Count)
             {
@@ -276,7 +284,15 @@ public sealed partial class CleanupViewModel : ObservableObject
                     await work; // repassa o cancelamento ou o erro
                 }
 
-                await Task.Delay(MotionDelay(order.Count > 8 ? 380 : 620));
+                // O contador desce aos poucos enquanto a categoria está na tela
+                const int Ticks = 8;
+                for (var tick = 1; tick <= Ticks; tick++)
+                {
+                    await Task.Delay(step / Ticks);
+                    RemainingBytes = Math.Max(0, plan.TotalBytes - removed - (item.Bytes * tick / Ticks));
+                    Progress = (shown + (tick / (double)Ticks)) * 100.0 / order.Count;
+                }
+
                 removed += item.Bytes;
                 RemainingBytes = Math.Max(0, plan.TotalBytes - removed);
                 item.Phase = CleanPhase.Done;
@@ -287,11 +303,12 @@ public sealed partial class CleanupViewModel : ObservableObject
 
             var report = await work;
             RemainingBytes = 0;
-            CleaningText = "Tudo limpo";
+            await Task.Delay(400);
+            IsSceneActive = false; // cena final: a tampa fecha e o check aparece
+            CleaningTitle = "Tudo limpo!";
+            CleaningText = $"{ByteSize.Format(report.FreedBytes)} liberados";
             CleaningCountText = $"{order.Count} de {order.Count}";
-            await Task.Delay(MotionDelay(500));
-            IsVortexActive = false; // implosão final
-            await Task.Delay(MotionDelay(900));
+            await Task.Delay(2100);
             return report;
         }
         catch (OperationCanceledException)
@@ -300,7 +317,7 @@ public sealed partial class CleanupViewModel : ObservableObject
         }
         finally
         {
-            IsVortexActive = false;
+            IsSceneActive = false;
             foreach (var item in order)
             {
                 item.Phase = CleanPhase.None;
@@ -311,9 +328,6 @@ public sealed partial class CleanupViewModel : ObservableObject
             _cancellation = null;
         }
     }
-
-    private static TimeSpan MotionDelay(int milliseconds) =>
-        System.Windows.SystemParameters.ClientAreaAnimation ? TimeSpan.FromMilliseconds(milliseconds) : TimeSpan.Zero;
 
     [RelayCommand]
     private void Cancel() => _cancellation?.Cancel();

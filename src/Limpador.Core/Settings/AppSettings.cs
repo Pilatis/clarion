@@ -25,6 +25,8 @@ public sealed record AppSettings
 
     public bool StartWithWindows { get; init; }
 
+    public ThemePreference Theme { get; init; } = ThemePreference.System;
+
     /// <summary>Categorias marcadas pelo usuário na última vez. Vazio usa o padrão de cada categoria.</summary>
     public IReadOnlyList<string> SelectedCategories { get; init; } = [];
 
@@ -36,4 +38,12 @@ public sealed record AppSettings
         ScheduleEnabled = ScheduleEnabled,
         ScheduleInterval = TimeSpan.FromMinutes(Math.Max(5, ScheduleIntervalMinutes)),
     };
+}
+
+/// <summary>Tema da interface.</summary>
+public enum ThemePreference
+{
+    System,
+    Light,
+    Dark,
 }

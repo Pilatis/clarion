@@ -132,6 +132,7 @@ public sealed class CleanupCatalog(IKnownFolders folders, IFileSystem fileSystem
             Description = "Imagens e arquivos de sites guardados para abrir mais rápido. O navegador baixa de novo quando precisar.",
             Group = CategoryGroup.Navegadores,
             SelectedByDefault = true,
+            ApplicationName = browser.DisplayName,
             BlockingProcesses = [browser.Process],
             Targets =
             [
@@ -152,6 +153,7 @@ public sealed class CleanupCatalog(IKnownFolders folders, IFileSystem fileSystem
             Description = "Lista de sites visitados e downloads. Favoritos e senhas não são tocados.",
             Group = CategoryGroup.Navegadores,
             SelectedByDefault = false,
+            ApplicationName = browser.DisplayName,
             BlockingProcesses = [browser.Process],
             Warning = "O histórico de sites visitados será apagado.",
             Targets =
@@ -172,6 +174,7 @@ public sealed class CleanupCatalog(IKnownFolders folders, IFileSystem fileSystem
             Description = "Dados que os sites guardam para lembrar de você.",
             Group = CategoryGroup.Navegadores,
             SelectedByDefault = false,
+            ApplicationName = browser.DisplayName,
             BlockingProcesses = [browser.Process],
             Warning = "Você será desconectado dos sites em que estiver logado.",
             Targets =
@@ -200,6 +203,7 @@ public sealed class CleanupCatalog(IKnownFolders folders, IFileSystem fileSystem
                 Description = "Imagens e arquivos de sites guardados para abrir mais rápido.",
                 Group = CategoryGroup.Navegadores,
                 SelectedByDefault = true,
+                ApplicationName = "Firefox",
                 BlockingProcesses = ["firefox"],
                 Targets = [.. cacheProfiles.Select(profile => new DirectoryTarget(Path.Combine(profile, "cache2")))],
             };
@@ -217,6 +221,7 @@ public sealed class CleanupCatalog(IKnownFolders folders, IFileSystem fileSystem
                 Description = "Dados que os sites guardam para lembrar de você.",
                 Group = CategoryGroup.Navegadores,
                 SelectedByDefault = false,
+                ApplicationName = "Firefox",
                 BlockingProcesses = ["firefox"],
                 Warning = "Você será desconectado dos sites em que estiver logado.",
                 Targets =

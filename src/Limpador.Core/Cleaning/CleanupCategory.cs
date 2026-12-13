@@ -18,6 +18,9 @@ public sealed record CleanupCategory
     /// <summary>Aviso exibido quando o usuário marca a categoria (ex.: "você será deslogado").</summary>
     public string? Warning { get; init; }
 
+    /// <summary>Nome do programa a que a categoria pertence (ex.: "Google Chrome").</summary>
+    public string? ApplicationName { get; init; }
+
     /// <summary>Processos que precisam estar fechados para limpar (ex.: "chrome").</summary>
     public IReadOnlyList<string> BlockingProcesses { get; init; } = [];
 

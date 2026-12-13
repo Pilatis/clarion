@@ -1,0 +1,249 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Limpador.App.Services;
+using Limpador.Core.Cleaning;
+using Limpador.Core.Formatting;
+
+namespace Limpador.App.ViewModels;
+
+public sealed partial class CleanupViewModel : ObservableObject
+{
+    private readonly CleanupCatalog _catalog;
+    private readonly CleanupScanner _scanner;
+    private readonly CleanupExecutor _executor;
+    private readonly DialogService _dialogs;
+    private readonly ElevationService _elevation;
+    private readonly SettingsService _settings;
+    private CancellationTokenSource? _cancellation;
+
+    public CleanupViewModel(
+        CleanupCatalog catalog,
+        CleanupScanner scanner,
+        CleanupExecutor executor,
+        DialogService dialogs,
+        ElevationService elevation,
+        SettingsService settings)
+    {
+        _catalog = catalog;
+        _scanner = scanner;
+        _executor = executor;
+        _dialogs = dialogs;
+        _elevation = elevation;
+        _settings = settings;
+
+        CategoriesView = CollectionViewSource.GetDefaultView(Categories);
+        CategoriesView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(CategoryItemViewModel.GroupName)));
+    }
+
+    public ObservableCollection<CategoryItemViewModel> Categories { get; } = [];
+
+    public ICollectionView CategoriesView { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy), nameof(HasResults), nameof(IsNotAnalyzed))]
+    [NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(CleanCommand))]
+    public partial CleanupState State { get; set; } = CleanupState.NotAnalyzed;
+
+    [ObservableProperty]
+    public partial double Progress { get; set; }
+
+    [ObservableProperty]
+    public partial string ProgressText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial long FoundBytes { get; set; }
+
+    [ObservableProperty]
+    public partial string SelectionText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CleanCommand))]
+    public partial long SelectedBytes { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasElevationNeeded { get; set; }
+
+    [ObservableProperty]
+    public partial string? ResultTitle { get; set; }
+
+    [ObservableProperty]
+    public partial string? ResultDetail { get; set; }
+
+    [ObservableProperty]
+    public partial DateTimeOffset? LastScan { get; set; }
+
+    public bool IsBusy => State is CleanupState.Scanning or CleanupState.Cleaning;
+
+    public bool HasResults => State is CleanupState.Ready or CleanupState.Cleaning;
+
+    public bool IsNotAnalyzed => State == CleanupState.NotAnalyzed;
+
+    public string FoundText => ByteSize.Format(FoundBytes);
+
+    partial void OnFoundBytesChanged(long value) => OnPropertyChanged(nameof(FoundText));
+
+    private bool CanAnalyze() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanAnalyze))]
+    private async Task AnalyzeAsync()
+    {
+        _cancellation = new CancellationTokenSource();
+        State = CleanupState.Scanning;
+        Progress = 0;
+        ProgressText = "Preparando a análise...";
+
+        try
+        {
+            var categories = _catalog.Build();
+            var progress = new Progress<ScanProgress>(p =>
+            {
+                Progress = p.TotalCategories == 0 ? 100 : p.CompletedCategories * 100.0 / p.TotalCategories;
+                ProgressText = string.IsNullOrEmpty(p.CurrentCategory) ? "Concluindo..." : $"Analisando {p.CurrentCategory}...";
+            });
+
+            var results = await _scanner.ScanAsync(categories, progress, _cancellation.Token);
+            LoadResults(results);
+            LastScan = DateTimeOffset.Now;
+            State = CleanupState.Ready;
+        }
+        catch (OperationCanceledException)
+        {
+            State = Categories.Count > 0 ? CleanupState.Ready : CleanupState.NotAnalyzed;
+        }
+        finally
+        {
+            _cancellation.Dispose();
+            _cancellation = null;
+        }
+    }
+
+    private bool CanClean() => State == CleanupState.Ready && SelectedBytes > 0;
+
+    [RelayCommand(CanExecute = nameof(CanClean))]
+    private async Task CleanAsync()
+    {
+        var selected = Categories.Where(c => c.IsSelected).ToList();
+        var plan = CleanupPlan.From(selected.Select(c => c.Result), selected.Select(c => c.Id));
+        if (plan.IsEmpty)
+        {
+            return;
+        }
+
+        var request = new ConfirmRequest(
+            Title: $"Liberar {ByteSize.Format(plan.TotalBytes)}?",
+            Message: "Estes itens serão apagados definitivamente. Arquivos em uso serão pulados.",
+            Details: [.. plan.Categories.Select(c => $"{c.Category.Name}  ·  {ByteSize.Format(c.TotalBytes)}")],
+            Warnings: [.. plan.Categories.Select(c => c.Category.Warning).OfType<string>().Distinct()],
+            ConfirmText: "Limpar agora");
+        if (!_dialogs.Confirm(request))
+        {
+            return;
+        }
+
+        _cancellation = new CancellationTokenSource();
+        State = CleanupState.Cleaning;
+        Progress = 0;
+        ProgressText = "Limpando...";
+        CleanupReport report;
+        try
+        {
+            var progress = new Progress<CleanupProgress>(p =>
+            {
+                Progress = p.TotalItems == 0 ? 100 : p.ProcessedItems * 100.0 / p.TotalItems;
+                ProgressText = $"Limpando {p.CurrentCategory}...";
+            });
+            report = await _executor.ExecuteAsync(plan, progress, _cancellation.Token);
+        }
+        finally
+        {
+            _cancellation.Dispose();
+            _cancellation = null;
+        }
+
+        ResultTitle = $"{ByteSize.Format(report.FreedBytes)} liberados";
+        var details = new List<string> { $"{report.DeletedItems:N0} itens apagados" };
+        if (report.SkippedCount > 0)
+        {
+            details.Add($"{report.SkippedCount:N0} em uso ou protegidos foram mantidos");
+        }
+
+        details.AddRange(report.Categories.Select(c => c.SkippedReason).OfType<string>());
+        ResultDetail = string.Join("  ·  ", details);
+
+        State = CleanupState.Ready;
+        await AnalyzeAsync();
+    }
+
+    [RelayCommand]
+    private void Cancel() => _cancellation?.Cancel();
+
+    [RelayCommand]
+    private void DismissResult()
+    {
+        ResultTitle = null;
+        ResultDetail = null;
+    }
+
+    [RelayCommand]
+    private void SelectAll() => SetSelection(true);
+
+    [RelayCommand]
+    private void SelectNone() => SetSelection(false);
+
+    [RelayCommand]
+    private void RestartAsAdministrator() => _elevation.RestartAsAdministrator("limpeza");
+
+    private void SetSelection(bool value)
+    {
+        foreach (var item in Categories.Where(c => c.IsAvailable))
+        {
+            item.IsSelected = value;
+        }
+    }
+
+    private void LoadResults(IReadOnlyList<CategoryScanResult> results)
+    {
+        foreach (var item in Categories)
+        {
+            item.PropertyChanged -= OnItemChanged;
+        }
+
+        Categories.Clear();
+        var saved = _settings.Current.SelectedCategories;
+        foreach (var result in results.OrderBy(r => r.Category.Group).ThenByDescending(r => r.TotalBytes))
+        {
+            var selected = saved.Count > 0 ? saved.Contains(result.Category.Id) : result.Category.SelectedByDefault;
+            var item = new CategoryItemViewModel(result, selected);
+            item.PropertyChanged += OnItemChanged;
+            Categories.Add(item);
+        }
+
+        FoundBytes = results.Where(r => r.CanClean).Sum(r => r.TotalBytes);
+        HasElevationNeeded = results.Any(r => r.NeedsElevation);
+        UpdateSelection();
+    }
+
+    private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(CategoryItemViewModel.IsSelected))
+        {
+            return;
+        }
+
+        UpdateSelection();
+        var ids = Categories.Where(c => c.IsSelected).Select(c => c.Id).ToList();
+        _settings.Update(s => s with { SelectedCategories = ids });
+    }
+
+    private void UpdateSelection()
+    {
+        var selected = Categories.Where(c => c.IsSelected).ToList();
+        SelectedBytes = selected.Sum(c => c.Bytes);
+        SelectionText = selected.Count == 0
+            ? "Nenhuma categoria selecionada"
+            : $"{ByteSize.Format(SelectedBytes)} em {selected.Count} {(selected.Count == 1 ? "categoria" : "categorias")}";
+    }
+}

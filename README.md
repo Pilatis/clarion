@@ -1,0 +1,86 @@
+# Limpador
+
+Limpador é um app para Windows que libera espaço em disco e mantém o uso de memória sob controle. Ele junta duas ideias em uma interface limpa: a limpeza de arquivos temporários e caches, e um monitor de RAM com limpeza manual ou automática.
+
+> Status: versão 0.1, em desenvolvimento. Limpeza de armazenamento e memória funcionando. Arquivos pesados, desempenho e drivers vêm a seguir.
+
+## O que ele faz
+
+**Limpeza de armazenamento**
+
+- Analisa temporários do usuário e do Windows, Lixeira, cache de miniaturas, relatórios de erro e cache do Windows Update.
+- Encontra cache, histórico e cookies do Chrome, Edge, Brave e Firefox, perfil por perfil.
+- Mostra quanto cada categoria ocupa antes de apagar qualquer coisa.
+- Pede confirmação com o resumo do que vai sair, e mostra no final o que foi liberado e o que foi mantido.
+
+**Memória**
+
+- Mostrador e gráfico do uso de RAM em tempo real, com o percentual também no ícone da bandeja.
+- Liberação manual em um clique: memória dos programas abertos, lista em espera e cache de arquivos do sistema.
+- Limpeza automática quando o uso passa de um limite, com intervalo mínimo entre limpezas, e limpeza agendada.
+- Lista de programas que nunca são tocados (jogos, gravação de tela).
+- Mostra quanto foi liberado de verdade, medindo antes e depois.
+
+## Segurança
+
+O app foi feito para nunca apagar o que não deve:
+
+- Nada é apagado sem o usuário revisar e confirmar. O foco do diálogo começa em "Cancelar".
+- Toda exclusão passa pelo `PathGuard`: o arquivo precisa estar dentro da pasta que autorizou a limpeza, sem `..` e sem seguir links simbólicos ou junções.
+- Pastas como Documentos, Área de Trabalho, Downloads, a pasta do usuário e a do Windows nunca podem ser raiz de uma limpeza.
+- Temporários só entram com mais de 24 horas, e arquivos modificados depois da análise são mantidos.
+- Arquivos em uso são pulados, nunca forçados. Caches de navegador só são limpos com o navegador fechado.
+- Histórico e cookies vêm desmarcados. O histórico do Firefox não é oferecido porque fica no mesmo banco que os favoritos.
+- A limpeza de memória nunca encerra processos e ignora processos do sistema.
+- O app roda sem administrador. O que precisa de permissão mostra um aviso e um botão para reiniciar elevado.
+
+## Como rodar
+
+Requisitos: Windows 10 ou 11 e o [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+```powershell
+git clone https://github.com/Pilatis/limpador.git
+cd limpador
+dotnet run --project src/Limpador.App
+```
+
+Rodar os testes:
+
+```powershell
+dotnet test
+```
+
+Gerar um executável único:
+
+```powershell
+dotnet publish src/Limpador.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
+```
+
+Cada push na `main` também gera o executável pelo GitHub Actions (aba Actions, artefato `Limpador-win-x64`).
+
+## Arquitetura
+
+| Projeto | Responsabilidade |
+| --- | --- |
+| `Limpador.Core` | Regras de limpeza, análise, monitor e limpeza de memória, preferências. Não depende de interface. |
+| `Limpador.App` | Interface WPF (MVVM), temas claro e escuro, bandeja, injeção de dependências. |
+| `Limpador.Core.Tests` | Testes xUnit do Core com sistema de arquivos em memória e relógio falso. |
+
+Decisões principais:
+
+- Acesso ao disco, processos, Lixeira e memória fica atrás de interfaces (`IFileSystem`, `IRecycleBin`, `IMemoryInfo`...). Por isso o motor é testado sem tocar no PC real, inclusive em Linux.
+- Chamadas nativas do Windows usam `LibraryImport` e ficam concentradas em `Limpador.Core/Native`.
+- O fluxo de limpeza tem três etapas separadas: `CleanupScanner` (só lê), `CleanupPlan` (o que o usuário confirmou) e `CleanupExecutor` (apaga, conferindo cada arquivo de novo).
+- O monitor de memória usa `TimeProvider`, o que permite testar a limpeza automática sem esperar o tempo passar.
+- A interface tem tema próprio, sem bibliotecas de UI de terceiros: estilos, mostrador em anel e gráfico foram desenhados para o app.
+
+## Próximos passos
+
+- Arquivos pesados: varrer um disco e listar os maiores arquivos e pastas.
+- Desempenho: programas que iniciam com o Windows e uso de CPU e disco.
+- Drivers: lista dos drivers instalados com versão e data.
+- Instalador e atualização automática.
+
+## Licença
+
+[MIT](LICENSE)

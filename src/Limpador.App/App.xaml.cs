@@ -11,6 +11,7 @@ using Limpador.Core.Platform;
 using Limpador.Core.DiskUsage;
 using Limpador.Core.History;
 using Limpador.Core.Processes;
+using Limpador.Core.QuickActions;
 using Limpador.Core.Startup;
 using Limpador.Core.Settings;
 using Microsoft.Extensions.DependencyInjection;
@@ -68,7 +69,7 @@ public partial class App : Application
             Shutdown();
         };
 
-        SetUpTray(main.Memory, monitor, theme, settings);
+        SetUpTray(main, monitor, theme, settings);
 
         if (startPage is not null)
         {
@@ -155,11 +156,22 @@ public partial class App : Application
         return services.BuildServiceProvider();
     }
 
-    private void SetUpTray(MemoryViewModel memory, MemoryMonitor monitor, ThemeService theme, SettingsService settings)
+    private void SetUpTray(MainViewModel main, MemoryMonitor monitor, ThemeService theme, SettingsService settings)
     {
+        var memory = main.Memory;
         var tray = _services!.GetRequiredService<TrayService>();
         tray.OpenRequested += (_, _) => ShowWindow();
         tray.CleanMemoryRequested += async (_, _) => await memory.CleanNowCommand.ExecuteAsync(null);
+        tray.QuickCleanRequested += async (_, _) =>
+        {
+            ShowWindow();
+            await main.QuickCleanAsync();
+        };
+        tray.PaletteRequested += (_, _) =>
+        {
+            ShowWindow();
+            main.OpenPaletteCommand.Execute(null);
+        };
         tray.ExitRequested += (_, _) =>
         {
             ExitRequested = true;
@@ -181,7 +193,60 @@ public partial class App : Application
             }
         };
 
+        SetUpAlerts(main, monitor, settings, tray);
         tray.Show();
+    }
+
+    /// <summary>Avisos do Windows quando a memória fica alta por um tempo ou o disco do sistema quase enche.</summary>
+    private void SetUpAlerts(MainViewModel main, MemoryMonitor monitor, SettingsService settings, TrayService tray)
+    {
+        var alerts = new UsageAlerts();
+        var time = _services!.GetRequiredService<TimeProvider>();
+
+        void Show(UsageAlert alert, string page) => tray.Notify(alert.Title, alert.Message, () =>
+        {
+            ShowWindow();
+            main.Navigate(page);
+        });
+
+        monitor.SampleTaken += (_, snapshot) => Dispatcher.BeginInvoke(() =>
+        {
+            if (settings.Current.AlertsEnabled && alerts.OnMemory(snapshot.UsedPercent, time.GetUtcNow()) is { } alert)
+            {
+                Show(alert, "memoria");
+            }
+        });
+
+        void CheckDisk()
+        {
+            if (!settings.Current.AlertsEnabled)
+            {
+                return;
+            }
+
+            try
+            {
+                var root = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+                var drive = new DriveInfo(root);
+                if (alerts.OnDisk(drive.Name.TrimEnd('\\'), drive.AvailableFreeSpace, drive.TotalSize, time.GetUtcNow()) is { } alert)
+                {
+                    Show(alert, "limpeza");
+                }
+            }
+            catch (IOException)
+            {
+                // Unidade indisponível: tenta de novo na próxima volta.
+            }
+        }
+
+        // Primeira checagem um minuto depois de abrir, depois a cada 30 minutos.
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Interval = TimeSpan.FromMinutes(30);
+            CheckDisk();
+        };
+        timer.Start();
     }
 
     private void ShowWindow()

@@ -68,6 +68,15 @@
               <TextBlock Text="Fechar a janela mantém o monitor de memória rodando." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
+          <DockPanel Style="{StaticResource SettingRow}">
+            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AlertsEnabled}"
+                      AutomationProperties.Name="Avisar quando a memória ou o disco passarem do limite" />
+            <StackPanel>
+              <TextBlock Text="Avisar quando passar do limite" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+              <TextBlock Text="Notificação quando a memória fica acima de 90% por um minuto ou o disco fica com menos de 10% livre."
+                         Style="{StaticResource LabelText}" Margin="0,3,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
           <DockPanel>
             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding NotifyOnClean}"
                       AutomationProperties.Name="Avisar após limpeza automática" />

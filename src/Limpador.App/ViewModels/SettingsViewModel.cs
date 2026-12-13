@@ -28,6 +28,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         StartWithWindows = current.StartWithWindows;
         MinimizeToTray = current.MinimizeToTray;
         NotifyOnClean = current.NotifyOnClean;
+        AlertsEnabled = current.AlertsEnabled;
         _loading = false;
     }
 
@@ -46,6 +47,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool NotifyOnClean { get; set; }
+
+    [ObservableProperty]
+    public partial bool AlertsEnabled { get; set; }
+
+    /// <summary>Troca entre o tema escuro e o claro (atalho da busca rápida).</summary>
+    public void ToggleTheme() => Theme = Theme == ThemePreference.Light ? ThemePreference.Dark : ThemePreference.Light;
 
     [RelayCommand]
     private static void OpenRepository() => Process.Start(new ProcessStartInfo(RepositoryUrl) { UseShellExecute = true });
@@ -85,6 +92,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (!_loading)
         {
             _settings.Update(s => s with { NotifyOnClean = value });
+        }
+    }
+
+    partial void OnAlertsEnabledChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _settings.Update(s => s with { AlertsEnabled = value });
         }
     }
 }

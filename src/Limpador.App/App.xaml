@@ -17,6 +17,7 @@
       <conv:EmptyToCollapsedConverter x:Key="EmptyToCollapsed" />
       <conv:EnumEqualsConverter x:Key="EnumEquals" />
       <conv:EnumToVisibilityConverter x:Key="EnumToVisibility" />
+      <conv:ZeroToVisibleConverter x:Key="ZeroToVisible" />
       <conv:PaletteBrushConverter x:Key="PaletteBrush" />
       <conv:InvertBoolConverter x:Key="InvertBool" />
 

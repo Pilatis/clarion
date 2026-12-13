@@ -13,12 +13,15 @@ public sealed partial class TrayService : IDisposable
     private Drawing.Icon? _currentIcon;
     private int _lastPercent = -1;
     private bool _lastDark;
+    private Action? _balloonAction;
 
     public TrayService()
     {
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Abrir Limpador", null, (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty));
         menu.Items.Add("Liberar memória agora", null, (_, _) => CleanMemoryRequested?.Invoke(this, EventArgs.Empty));
+        menu.Items.Add("Limpeza rápida...", null, (_, _) => QuickCleanRequested?.Invoke(this, EventArgs.Empty));
+        menu.Items.Add("Buscar comando (Ctrl+K)", null, (_, _) => PaletteRequested?.Invoke(this, EventArgs.Empty));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Sair", null, (_, _) => ExitRequested?.Invoke(this, EventArgs.Empty));
 
@@ -27,6 +30,12 @@ public sealed partial class TrayService : IDisposable
             Text = "Limpador",
             ContextMenuStrip = menu,
             Visible = false,
+        };
+        _icon.BalloonTipClicked += (_, _) =>
+        {
+            var action = _balloonAction;
+            _balloonAction = null;
+            action?.Invoke();
         };
         _icon.MouseClick += (_, e) =>
         {
@@ -41,6 +50,11 @@ public sealed partial class TrayService : IDisposable
     public event EventHandler? OpenRequested;
 
     public event EventHandler? CleanMemoryRequested;
+
+    /// <summary>Abre o app, analisa e mostra a confirmação com a lista do que sai.</summary>
+    public event EventHandler? QuickCleanRequested;
+
+    public event EventHandler? PaletteRequested;
 
     public event EventHandler? ExitRequested;
 
@@ -75,8 +89,12 @@ public sealed partial class TrayService : IDisposable
         }
     }
 
-    public void Notify(string title, string message) =>
-        _icon.ShowBalloonTip(4000, title, message, Forms.ToolTipIcon.None);
+    /// <summary>Mostra uma notificação do Windows. <paramref name="onClick"/> roda se a pessoa clicar nela.</summary>
+    public void Notify(string title, string message, Action? onClick = null)
+    {
+        _balloonAction = onClick;
+        _icon.ShowBalloonTip(5000, title, message, Forms.ToolTipIcon.None);
+    }
 
     private static Drawing.Icon DrawIcon(int percent, bool dark)
     {

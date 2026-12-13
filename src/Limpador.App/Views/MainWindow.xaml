@@ -15,6 +15,19 @@
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Ideal"
         Icon="pack://application:,,,/Limpador;component/Assets/Limpador.ico">
+  <Window.InputBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding OpenPaletteCommand}" />
+    <KeyBinding Gesture="Ctrl+M" Command="{Binding RunByIdCommand}" CommandParameter="liberar-memoria" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding RunByIdCommand}" CommandParameter="limpeza-rapida" />
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding NavigateIndexCommand}" CommandParameter="1" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding NavigateIndexCommand}" CommandParameter="2" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding NavigateIndexCommand}" CommandParameter="3" />
+    <KeyBinding Gesture="Ctrl+D4" Command="{Binding NavigateIndexCommand}" CommandParameter="4" />
+    <KeyBinding Gesture="Ctrl+D5" Command="{Binding NavigateIndexCommand}" CommandParameter="5" />
+    <KeyBinding Gesture="Ctrl+D6" Command="{Binding NavigateIndexCommand}" CommandParameter="6" />
+    <KeyBinding Gesture="Ctrl+D7" Command="{Binding NavigateIndexCommand}" CommandParameter="7" />
+    <KeyBinding Gesture="Ctrl+D8" Command="{Binding NavigateIndexCommand}" CommandParameter="8" />
+  </Window.InputBindings>
   <Grid ClipToBounds="True">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="96" />
@@ -32,7 +45,11 @@
     <!-- Trilho lateral -->
     <Border Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,1,0">
       <DockPanel Margin="0,24,0,20">
-        <controls:LogoMark DockPanel.Dock="Top" Width="50" Height="50" Margin="0,0,0,24" ToolTip="Limpador" />
+        <controls:LogoMark DockPanel.Dock="Top" Width="50" Height="50" Margin="0,0,0,18" ToolTip="Limpador" />
+        <Button DockPanel.Dock="Top" Width="48" Height="40" Margin="0,0,0,14" Style="{StaticResource GhostButton}" Padding="0"
+                Command="{Binding OpenPaletteCommand}" ToolTip="Buscar comando (Ctrl+K)" AutomationProperties.Name="Buscar comando">
+          <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="17" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </Button>
 
         <!-- Memória ao vivo no pé do trilho -->
         <Button DockPanel.Dock="Bottom" Width="56" Height="56" Margin="0,12,0,0" Style="{StaticResource GhostButton}" Padding="0"
@@ -66,5 +83,80 @@
 
     <!-- Conteúdo da página -->
     <ContentControl Grid.Column="1" Content="{Binding SelectedItem.Page}" Focusable="False" />
+
+    <!-- Busca rápida (Ctrl+K) -->
+    <Grid x:Name="Palette" Grid.ColumnSpan="2" Visibility="{Binding IsPaletteOpen, Converter={StaticResource BoolToVisibility}}">
+      <Grid.Style>
+        <Style TargetType="Grid">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsPaletteOpen}" Value="True">
+              <DataTrigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.16" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </DataTrigger.EnterActions>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Grid.Style>
+      <Border Background="#A6000000" MouseLeftButtonDown="OnPaletteBackdropClick" />
+      <Grid Width="640" VerticalAlignment="Top" Margin="0,110,0,0">
+      <!-- Sombra separada do conteúdo, para o texto não perder nitidez -->
+      <Border Background="{DynamicResource DialogBrush}" CornerRadius="20">
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="60" ShadowDepth="10" Opacity="0.55" Color="Black" />
+        </Border.Effect>
+      </Border>
+      <Border Background="{DynamicResource DialogBrush}"
+              BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1" CornerRadius="20" Padding="10">
+        <StackPanel>
+          <Grid Margin="6,4,6,8">
+            <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="17" Foreground="{DynamicResource AccentTextBrush}"
+                       Margin="12,0,0,0" IsHitTestVisible="False" />
+            <TextBox x:Name="PaletteBox" Text="{Binding PaletteQuery, UpdateSourceTrigger=PropertyChanged}" FontSize="17"
+                     Padding="44,13,14,13" Background="Transparent" BorderThickness="0" PreviewKeyDown="OnPaletteKeyDown"
+                     AutomationProperties.Name="Buscar comando" />
+            <TextBlock Text="O que você quer fazer?" Style="{StaticResource LabelText}" FontSize="17" Margin="46,0,0,0" VerticalAlignment="Center"
+                       IsHitTestVisible="False" Foreground="{DynamicResource TextTertiaryBrush}"
+                       Visibility="{Binding PaletteQuery, Converter={StaticResource EmptyToCollapsed}, ConverterParameter=Invert}" />
+          </Grid>
+          <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="-10,0,-10,8" />
+          <TextBlock Text="Nada encontrado. Tente “memória”, “lixo” ou o nome de uma página." Style="{StaticResource LabelText}" Margin="16,10,16,14"
+                     Visibility="{Binding PaletteResults.Count, Converter={StaticResource ZeroToVisible}}" />
+          <ListBox ItemsSource="{Binding PaletteResults}" SelectedItem="{Binding SelectedResult}" Background="Transparent" BorderThickness="0"
+                   ItemContainerStyle="{StaticResource TableRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                   AutomationProperties.Name="Resultados">
+            <ListBox.Template>
+              <ControlTemplate TargetType="ListBox">
+                <ItemsPresenter />
+              </ControlTemplate>
+            </ListBox.Template>
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:PaletteItem}">
+                <DockPanel Background="Transparent" MouseLeftButtonUp="OnPaletteItemClick">
+                  <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="10" Background="{DynamicResource SurfaceAltBrush}" Margin="0,0,14,0">
+                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="15" Foreground="{DynamicResource AccentTextBrush}"
+                               HorizontalAlignment="Center" />
+                  </Border>
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="7" Padding="8,3" VerticalAlignment="Center"
+                          Visibility="{Binding HasShortcut, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding Shortcut}" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Group}" Style="{StaticResource CaptionText}" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="↑ ↓ para escolher  ·  Enter para executar  ·  Esc para fechar" Style="{StaticResource CaptionText}"
+                     HorizontalAlignment="Center" Margin="0,10,0,4" Foreground="{DynamicResource TextTertiaryBrush}" />
+        </StackPanel>
+      </Border>
+      </Grid>
+    </Grid>
   </Grid>
 </Window>

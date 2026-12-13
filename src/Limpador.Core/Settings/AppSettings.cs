@@ -21,6 +21,9 @@ public sealed record AppSettings
 
     public bool NotifyOnClean { get; init; } = true;
 
+    /// <summary>Avisos do Windows quando a memória fica alta ou o disco quase cheio.</summary>
+    public bool AlertsEnabled { get; init; } = true;
+
     public bool MinimizeToTray { get; init; } = true;
 
     public bool StartWithWindows { get; init; }

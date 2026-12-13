@@ -131,8 +131,10 @@
             <Grid Width="200" Height="200" VerticalAlignment="Center" Margin="0,0,34,0">
               <controls:RingGauge Value="{Binding HealthScoreValue}" Thickness="14" Style="{StaticResource HealthRing}"
                                   AutomationProperties.Name="Índice de saúde" />
+              <!-- Feixe girando enquanto a análise roda -->
+              <controls:ScanSweep IsActive="{Binding Cleanup.IsBusy}" Thickness="14" />
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="{Binding HealthScoreValue}" Style="{StaticResource BigNumberText}" FontSize="60"
+                <TextBlock controls:Motion.CountTo="{Binding HealthScoreValue}" Style="{StaticResource BigNumberText}" FontSize="60"
                            HorizontalAlignment="Center" LineHeight="62" LineStackingStrategy="BlockLineHeight" />
                 <TextBlock Text="índice de saúde" Style="{StaticResource CaptionText}" FontSize="13" HorizontalAlignment="Center" />
               </StackPanel>
@@ -170,7 +172,8 @@
               <TextBlock Text="Memória RAM" Style="{StaticResource LabelText}" FontSize="14" />
             </DockPanel>
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,10,0,0">
-              <TextBlock Text="{Binding Memory.PercentText}" Style="{StaticResource BigNumberText}" />
+              <TextBlock controls:Motion.CountTo="{Binding Memory.UsedPercent}" controls:Motion.CountFormat="{}{0:0}%"
+                         Style="{StaticResource BigNumberText}" />
               <TextBlock Style="{StaticResource LabelText}" FontSize="14" VerticalAlignment="Bottom" Margin="12,0,0,10">
                 <Run Text="{Binding Memory.UsedText, Mode=OneWay}" />
                 <Run Text="de" />
@@ -191,7 +194,7 @@
       </Grid>
 
       <!-- Números rápidos -->
-      <ItemsControl Grid.Row="2" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4">
+      <ItemsControl Grid.Row="2" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4" AlternationCount="100">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <UniformGrid Columns="3" />
@@ -199,7 +202,8 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:StatTile}">
-            <Border Style="{StaticResource Tile}" Margin="8,0,8,16">
+            <Border Style="{StaticResource Tile}" Margin="8,0,8,16"
+                    controls:Motion.EnterIndex="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
               <StackPanel>
                 <TextBlock Text="{Binding Title}" Style="{StaticResource LabelText}" />
                 <TextBlock Text="{Binding Value}" Style="{StaticResource NumberText}" Margin="0,6,0,6" TextTrimming="CharacterEllipsis" />

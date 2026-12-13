@@ -70,25 +70,31 @@
           </StackPanel>
         </DockPanel>
 
-        <!-- Resultado da última limpeza -->
-        <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}" BorderThickness="1"
-                CornerRadius="{StaticResource TileRadius}" Padding="22,16" Margin="0,0,0,16"
-                Visibility="{Binding ResultTitle, Converter={StaticResource EmptyToCollapsed}}">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding DismissResultCommand}"
-                    AutomationProperties.Name="Fechar aviso">
-              <TextBlock Text="&#xE711;" Style="{StaticResource IconText}" FontSize="12" />
-            </Button>
-            <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,16,0">
-              <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{DynamicResource SuccessBrush}" FontSize="18"
-                         HorizontalAlignment="Center" />
-            </Border>
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="{Binding ResultTitle}" Style="{StaticResource SectionText}" />
-              <TextBlock Text="{Binding ResultDetail}" Style="{StaticResource LabelText}" Margin="0,2,0,0" />
-            </StackPanel>
-          </DockPanel>
-        </Border>
+        <!-- Resultado da última limpeza, com comemoração -->
+        <Grid Margin="0,0,0,16" Visibility="{Binding ResultTitle, Converter={StaticResource EmptyToCollapsed}}">
+          <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}" BorderThickness="1"
+                  CornerRadius="{StaticResource TileRadius}" Padding="22,16">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding DismissResultCommand}"
+                      AutomationProperties.Name="Fechar aviso">
+                <TextBlock Text="&#xE711;" Style="{StaticResource IconText}" FontSize="12" />
+              </Button>
+              <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,16,0">
+                <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{DynamicResource SuccessBrush}" FontSize="18"
+                           HorizontalAlignment="Center" />
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock controls:Motion.CountTo="{Binding FreedBytes}" controls:Motion.CountFormat="bytes"
+                             Style="{StaticResource SectionText}" />
+                  <TextBlock Text=" liberados" Style="{StaticResource SectionText}" />
+                </StackPanel>
+                <TextBlock Text="{Binding ResultDetail}" Style="{StaticResource LabelText}" Margin="0,2,0,0" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <controls:Celebration Trigger="{Binding CelebrationCount}" Origin="0.04,0.5" />
+        </Grid>
 
         <!-- Aviso de administrador -->
         <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="{StaticResource TileRadius}" Padding="22,14" Margin="0,0,0,16"
@@ -130,6 +136,7 @@
             <Grid Width="96" Height="96" Margin="0,0,28,0">
               <controls:RingGauge Value="{Binding Progress}" Thickness="8" TrackBrush="{DynamicResource SurfaceAltBrush}"
                                   FillBrush="{DynamicResource AccentGradientBrush}" Effect="{StaticResource TealGlow}" />
+              <controls:ScanSweep IsActive="{Binding IsBusy}" Thickness="8" Color="#8B5CF6" />
               <TextBlock Text="{Binding Progress, StringFormat={}{0:0}%}" Style="{StaticResource NumberText}" FontSize="22"
                          HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Grid>
@@ -152,7 +159,8 @@
                 <ColumnDefinition Width="*" />
               </Grid.ColumnDefinitions>
               <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding FoundText}" Style="{StaticResource BigNumberText}" FontSize="52" />
+                <TextBlock controls:Motion.CountTo="{Binding FoundBytes}" controls:Motion.CountFormat="bytes"
+                           Style="{StaticResource BigNumberText}" FontSize="52" />
                 <TextBlock Text="encontrados para liberar" Style="{StaticResource LabelText}" FontSize="14" />
               </StackPanel>
               <StackPanel Grid.Column="2" VerticalAlignment="Center">

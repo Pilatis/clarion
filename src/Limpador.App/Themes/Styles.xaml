@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Limpador.App.Controls">
 
   <!-- Fontes embutidas (SIL Open Font License, ver Fonts/OFL-*.txt) -->
   <FontFamily x:Key="TextFont">pack://application:,,,/Limpador;component/Fonts/#Inter, Segoe UI</FontFamily>
@@ -12,11 +13,11 @@
 
   <!-- Entrada de página: sobe 12 px e aparece. Cada tela usa no Loaded. -->
   <Storyboard x:Key="PageEnter">
-    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.28" />
-    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="12" To="0"
-                     Duration="0:0:0.36">
+    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.32" />
+    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="18" To="0"
+                     Duration="0:0:0.5">
       <DoubleAnimation.EasingFunction>
-        <CubicEase EasingMode="EaseOut" />
+        <QuarticEase EasingMode="EaseOut" />
       </DoubleAnimation.EasingFunction>
     </DoubleAnimation>
   </Storyboard>
@@ -101,9 +102,17 @@
     <Setter Property="CornerRadius" Value="{StaticResource CardRadius}" />
     <Setter Property="Padding" Value="30" />
   </Style>
+  <!-- Bloco pequeno: levanta e acende a borda quando o mouse passa por cima -->
   <Style x:Key="Tile" TargetType="Border" BasedOn="{StaticResource Card}">
     <Setter Property="CornerRadius" Value="{StaticResource TileRadius}" />
     <Setter Property="Padding" Value="20,18" />
+    <Setter Property="controls:Motion.Lift" Value="True" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentStrokeBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+      </Trigger>
+    </Style.Triggers>
   </Style>
 
   <!-- Selo pequeno (ex.: "Requer administrador") -->
@@ -146,6 +155,7 @@
     <Setter Property="Padding" Value="22,0" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="controls:Motion.Press" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">

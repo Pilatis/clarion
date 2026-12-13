@@ -73,6 +73,14 @@ public sealed partial class CleanupViewModel : ObservableObject
     [ObservableProperty]
     public partial string? ResultTitle { get; set; }
 
+    /// <summary>Quanto a última limpeza liberou (a tela conta até esse número).</summary>
+    [ObservableProperty]
+    public partial long FreedBytes { get; set; }
+
+    /// <summary>Sobe a cada limpeza concluída; a tela usa a mudança para disparar a comemoração.</summary>
+    [ObservableProperty]
+    public partial int CelebrationCount { get; set; }
+
     [ObservableProperty]
     public partial string? ResultDetail { get; set; }
 
@@ -167,7 +175,12 @@ public sealed partial class CleanupViewModel : ObservableObject
             _cancellation = null;
         }
 
+        FreedBytes = report.FreedBytes;
         ResultTitle = $"{ByteSize.Format(report.FreedBytes)} liberados";
+        if (report.FreedBytes > 0)
+        {
+            CelebrationCount++;
+        }
         var details = new List<string> { $"{report.DeletedItems:N0} itens apagados" };
         if (report.SkippedCount > 0)
         {

@@ -134,18 +134,19 @@
         <Border Style="{StaticResource Card}" Padding="34,30" Margin="0,0,0,16"
                 Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
           <DockPanel>
-            <Grid Width="96" Height="96" Margin="0,0,28,0">
-              <controls:RingGauge Value="{Binding Progress}" Thickness="8" TrackBrush="{DynamicResource SurfaceAltBrush}"
-                                  FillBrush="{DynamicResource AccentGradientBrush}" Effect="{StaticResource TealGlow}" />
-              <controls:ScanSweep IsActive="{Binding IsBusy}" Thickness="8" Color="#8B5CF6" />
-              <TextBlock Text="{Binding Progress, StringFormat={}{0:0}%}" Style="{StaticResource NumberText}" FontSize="22"
-                         HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Grid>
+            <controls:Mascot Mood="Searching" Width="120" Height="120" Margin="-10,-10,22,-10"
+                             AutomationProperties.Name="Clari procurando lixo" />
             <Button DockPanel.Dock="Right" Content="Cancelar" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
                     Command="{Binding CancelCommand}" />
             <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SectionText}" />
-              <TextBlock Text="Pode continuar usando o PC enquanto isso." Style="{StaticResource LabelText}" Margin="0,6,0,0" />
+              <StackPanel Orientation="Horizontal">
+                <TextBlock controls:Motion.CountTo="{Binding Progress}" Style="{StaticResource BigNumberText}" FontSize="40" />
+                <TextBlock Text="%" Style="{StaticResource NumberText}" FontSize="22" Margin="3,0,14,6" VerticalAlignment="Bottom"
+                           Foreground="{DynamicResource AccentTextBrush}" />
+                <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SectionText}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+              </StackPanel>
+              <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" Height="6" Margin="0,8,0,10" />
+              <TextBlock Text="Só estou lendo. Pode continuar usando o PC enquanto isso." Style="{StaticResource LabelText}" />
             </StackPanel>
           </DockPanel>
         </Border>

@@ -65,6 +65,42 @@ public sealed partial class LargeFilesViewModel : ObservableObject
     [ObservableProperty]
     public partial long TotalBytes { get; set; }
 
+    /// <summary>De 0 a 100, ou -1 quando não dá para saber o total (a barra fica indeterminada).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPercent))]
+    public partial double Percent { get; set; } = -1;
+
+    public bool HasPercent => Percent >= 0;
+
+    [ObservableProperty]
+    public partial string EtaText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ReadText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string FilesReadText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ElapsedText { get; set; } = string.Empty;
+
+    /// <summary>Frase do mascote, que muda de tempos em tempos durante a leitura.</summary>
+    [ObservableProperty]
+    public partial string TipText { get; set; } = string.Empty;
+
+    private static readonly string[] s_tips =
+    [
+        "Procurando os arquivos que mais ocupam espaço...",
+        "Só estou lendo. Nada é apagado sem você marcar e confirmar.",
+        "Pastas de download e vídeos costumam guardar os maiores.",
+        "Instaladores antigos e arquivos .zip esquecidos aparecem bastante.",
+        "Quase sempre poucos arquivos ocupam a maior parte do disco.",
+        "Pode continuar usando o PC enquanto eu procuro.",
+    ];
+
+    // Tamanho lido em leituras anteriores, para estimar pastas cujo total não se conhece
+    private static readonly Dictionary<string, long> s_lastSizes = new(StringComparer.OrdinalIgnoreCase);
+
     [ObservableProperty]
     public partial string SummaryText { get; set; } = string.Empty;
 
@@ -118,20 +154,58 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         }
 
         _cancellation = new CancellationTokenSource();
-        IsScanning = true;
         StatusText = null;
-        ProgressTitle = $"Lendo {location.Label}...";
-        ProgressDetail = "Isso pode levar alguns minutos em um disco cheio.";
+        ProgressTitle = $"Lendo {location.Label}";
+        ProgressDetail = "Preparando...";
+        var expected = location.ExpectedBytes ?? (s_lastSizes.TryGetValue(location.Path, out var last) ? last : null);
+        var estimator = new ScanEstimator(expected);
+        var clock = Stopwatch.StartNew();
+        DiskScanProgress latest = new(0, 0, 0, string.Empty);
+        var tip = 0;
+        TipText = s_tips[0];
+        Percent = expected is null ? -1 : 0;
+        EtaText = expected is null ? "Calculando o tempo..." : "Estimando o tempo...";
+        UpdateScanTexts(latest, clock.Elapsed);
+        IsScanning = true;
+
         var progress = new Progress<DiskScanProgress>(p =>
         {
-            ProgressTitle = $"{ByteSize.Format(p.Bytes)} lidos em {p.Files:N0} arquivos";
+            latest = p;
             ProgressDetail = p.CurrentFolder;
         });
+
+        // Um relógio de 1 s atualiza porcentagem, tempo e frases mesmo quando uma pasta demora.
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) =>
+        {
+            var elapsed = clock.Elapsed;
+            UpdateScanTexts(latest, elapsed);
+            var estimate = estimator.Update(latest.Bytes, elapsed);
+            if (estimate.Fraction is double fraction)
+            {
+                Percent = Math.Max(Percent, Math.Floor(fraction * 100)); // nunca volta
+            }
+
+            if (estimate.Remaining is TimeSpan remaining)
+            {
+                EtaText = Duration.Remaining(remaining);
+            }
+
+            if ((int)elapsed.TotalSeconds % 5 == 0)
+            {
+                tip = (tip + 1) % s_tips.Length;
+                TipText = s_tips[tip];
+            }
+        };
+        timer.Start();
 
         try
         {
             var token = _cancellation.Token;
             var report = await Task.Run(() => _scanner.Scan(location.Path, 600, progress, token), token);
+            s_lastSizes[location.Path] = report.Root.Size;
+            Percent = 100;
+            EtaText = "Pronto!";
             Load(report);
             Scanned = true;
         }
@@ -141,6 +215,7 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         }
         finally
         {
+            timer.Stop();
             IsScanning = false;
             _cancellation.Dispose();
             _cancellation = null;
@@ -148,6 +223,13 @@ public sealed partial class LargeFilesViewModel : ObservableObject
     }
 
     private bool CanScan() => !IsScanning && SelectedLocation is not null;
+
+    private void UpdateScanTexts(DiskScanProgress progress, TimeSpan elapsed)
+    {
+        ReadText = ByteSize.Format(progress.Bytes);
+        FilesReadText = progress.Files.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+        ElapsedText = Duration.Elapsed(elapsed);
+    }
 
     [RelayCommand]
     private void Cancel() => _cancellation?.Cancel();

@@ -5,7 +5,8 @@ using Clarion.Core.Formatting;
 namespace Clarion.App.ViewModels;
 
 /// <summary>Um lugar que dá para analisar: uma unidade ou a pasta do usuário.</summary>
-public sealed record ScanLocation(string Label, string Path, string Detail, string Glyph);
+/// <param name="ExpectedBytes">Espaço ocupado da unidade, para estimar o progresso; nulo quando não se sabe.</param>
+public sealed record ScanLocation(string Label, string Path, string Detail, string Glyph, long? ExpectedBytes = null);
 
 /// <summary>Um bloco do mapa: uma pasta, os arquivos soltos ou o resto.</summary>
 public sealed record TreemapBlock(string Label, long Size, int ColorIndex, FolderUsage? Folder)

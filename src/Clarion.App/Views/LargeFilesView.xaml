@@ -136,14 +136,8 @@
       <!-- Antes da primeira análise -->
       <Border Style="{StaticResource Card}" Padding="40,52" Visibility="{Binding IsIdle, Converter={StaticResource BoolToVisibility}}">
         <StackPanel HorizontalAlignment="Center" MaxWidth="500">
-          <Grid Width="132" Height="132" HorizontalAlignment="Center">
-            <controls:RingGauge Value="64" Thickness="8" TrackBrush="{DynamicResource SurfaceAltBrush}"
-                                FillBrush="{DynamicResource AccentGradientBrush}" Effect="{StaticResource TealGlow}" />
-            <Border Width="84" Height="84" CornerRadius="42" Background="{DynamicResource AccentSoftBrush}">
-              <TextBlock Text="&#xEDA2;" Style="{StaticResource IconText}" FontSize="32" Foreground="{DynamicResource AccentTextBrush}"
-                         HorizontalAlignment="Center" />
-            </Border>
-          </Grid>
+          <controls:Mascot Mood="Happy" Width="170" Height="170" HorizontalAlignment="Center"
+                           AutomationProperties.Name="Clari, o mascote do Clarion" />
           <TextBlock Text="Descubra o que está enchendo o disco" Style="{StaticResource HeadlineText}" TextAlignment="Center" Margin="0,28,0,10" />
           <TextBlock Text="Um mapa mostra cada pasta do tamanho que ela ocupa, e a lista traz os maiores arquivos. A análise só lê o disco."
                      Style="{StaticResource SubtitleText}" TextAlignment="Center" Margin="0,0,0,28" />
@@ -152,23 +146,103 @@
         </StackPanel>
       </Border>
 
-      <!-- Analisando -->
-      <Border Style="{StaticResource Card}" Padding="34,30" Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
-        <DockPanel>
-          <Grid Width="96" Height="96" Margin="0,0,28,0">
-            <controls:RingGauge Value="0" Thickness="8" TrackBrush="{DynamicResource SurfaceAltBrush}" />
-            <controls:ScanSweep IsActive="{Binding IsScanning}" Thickness="8" />
-            <TextBlock Text="&#xEDA2;" Style="{StaticResource IconText}" FontSize="26" Foreground="{DynamicResource AccentTextBrush}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Grid>
-          <Button DockPanel.Dock="Right" Content="Cancelar" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
-                  Command="{Binding CancelCommand}" />
-          <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-            <TextBlock Text="{Binding ProgressTitle}" Style="{StaticResource SectionText}" />
-            <TextBlock Text="{Binding ProgressDetail}" Style="{StaticResource LabelText}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
+      <!-- Analisando: o Clari procura com a lupa -->
+      <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True"
+              Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
+        <Grid MinHeight="290">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+
+          <Ellipse Width="300" Height="300" IsHitTestVisible="False">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Offset="0" Color="#332DD4BF" />
+                <GradientStop Offset="0.6" Color="#148B5CF6" />
+                <GradientStop Offset="1" Color="#008B5CF6" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <controls:Mascot Mood="Searching" Width="230" Height="230" VerticalAlignment="Center"
+                           AutomationProperties.Name="Clari procurando arquivos" />
+
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,30,40,30">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Cancelar" Style="{StaticResource SecondaryButton}" VerticalAlignment="Top"
+                      Command="{Binding CancelCommand}" />
+              <TextBlock Text="{Binding ProgressTitle}" Style="{StaticResource EyebrowText}" FontSize="13.5" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- Porcentagem e tempo restante -->
+            <WrapPanel Margin="0,4,0,0">
+              <StackPanel Orientation="Horizontal" Margin="0,0,22,0"
+                          Visibility="{Binding HasPercent, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock controls:Motion.CountTo="{Binding Percent}" Style="{StaticResource BigNumberText}" FontSize="64" />
+                <TextBlock Text="%" Style="{StaticResource BigNumberText}" FontSize="32" Margin="4,0,0,10" VerticalAlignment="Bottom"
+                           Foreground="{DynamicResource AccentTextBrush}" />
+              </StackPanel>
+              <TextBlock Text="{Binding ReadText}" Style="{StaticResource BigNumberText}" FontSize="64" Margin="0,0,22,0"
+                         Visibility="{Binding HasPercent, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+              <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,14">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="&#xE916;" Style="{StaticResource IconText}" FontSize="14" Foreground="{DynamicResource AccentTextBrush}"
+                             Margin="0,0,8,0" />
+                  <TextBlock Text="{Binding EtaText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" FontSize="16"
+                             Foreground="{DynamicResource AccentTextBrush}" />
+                </StackPanel>
+              </StackPanel>
+            </WrapPanel>
+
+            <!-- Barra: com porcentagem quando se sabe o total; senão, um brilho que corre -->
+            <Grid Height="8" Margin="0,6,0,20">
+              <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="8"
+                           Visibility="{Binding HasPercent, Converter={StaticResource BoolToVisibility}}" />
+              <Border CornerRadius="4" Background="{DynamicResource SurfaceAltBrush}" ClipToBounds="True"
+                      Visibility="{Binding HasPercent, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <Border Width="160" HorizontalAlignment="Left" CornerRadius="4" Background="{DynamicResource AccentGradientBrush}">
+                  <Border.RenderTransform>
+                    <TranslateTransform x:Name="Runner" />
+                  </Border.RenderTransform>
+                  <Border.Triggers>
+                    <EventTrigger RoutedEvent="Loaded">
+                      <BeginStoryboard>
+                        <Storyboard>
+                          <DoubleAnimation Storyboard.TargetName="Runner" Storyboard.TargetProperty="X" From="-160" To="900"
+                                           Duration="0:0:1.6" RepeatBehavior="Forever" />
+                        </Storyboard>
+                      </BeginStoryboard>
+                    </EventTrigger>
+                  </Border.Triggers>
+                </Border>
+              </Border>
+            </Grid>
+
+            <!-- Números da leitura -->
+            <UniformGrid Columns="3" Margin="0,0,0,18">
+              <StackPanel>
+                <TextBlock Text="{Binding ReadText}" Style="{StaticResource NumberText}" FontSize="20" />
+                <TextBlock Text="lidos" Style="{StaticResource CaptionText}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="{Binding FilesReadText}" Style="{StaticResource NumberText}" FontSize="20" />
+                <TextBlock Text="arquivos" Style="{StaticResource CaptionText}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="{Binding ElapsedText}" Style="{StaticResource NumberText}" FontSize="20" />
+                <TextBlock Text="decorridos" Style="{StaticResource CaptionText}" />
+              </StackPanel>
+            </UniformGrid>
+
+            <!-- Balão de fala do Clari -->
+            <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}" BorderThickness="1"
+                    CornerRadius="4,16,16,16" Padding="16,11" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding TipText}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
+            </Border>
+            <TextBlock Text="{Binding ProgressDetail}" Style="{StaticResource CaptionText}" Margin="2,12,0,0" TextTrimming="CharacterEllipsis"
                        TextWrapping="NoWrap" />
           </StackPanel>
-        </DockPanel>
+        </Grid>
       </Border>
 
       <!-- Resultado -->

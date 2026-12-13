@@ -1,0 +1,50 @@
+<Application x:Class="Clarion.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Clarion.App.ViewModels"
+             xmlns:views="clr-namespace:Clarion.App.Views"
+             xmlns:conv="clr-namespace:Clarion.App.Converters"
+             ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- A paleta (claro/escuro) é trocada pelo ThemeService na inicialização. -->
+        <ResourceDictionary Source="Themes/Dark.xaml" />
+        <ResourceDictionary Source="Themes/Styles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+      <conv:EmptyToCollapsedConverter x:Key="EmptyToCollapsed" />
+      <conv:EnumEqualsConverter x:Key="EnumEquals" />
+      <conv:EnumToVisibilityConverter x:Key="EnumToVisibility" />
+      <conv:ZeroToVisibleConverter x:Key="ZeroToVisible" />
+      <conv:PaletteBrushConverter x:Key="PaletteBrush" />
+      <conv:InvertBoolConverter x:Key="InvertBool" />
+
+      <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+        <views:HomeView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:CleanupViewModel}">
+        <views:CleanupView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:MemoryViewModel}">
+        <views:MemoryView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:AnalyticsViewModel}">
+        <views:AnalyticsView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:StartupViewModel}">
+        <views:StartupView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:LargeFilesViewModel}">
+        <views:LargeFilesView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ProcessesViewModel}">
+        <views:ProcessesView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+        <views:SettingsView />
+      </DataTemplate>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

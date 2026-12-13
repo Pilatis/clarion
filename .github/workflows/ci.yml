@@ -26,12 +26,12 @@ jobs:
 
       - name: Publicar executável
         run: >
-          dotnet publish src/Limpador.App/Limpador.App.csproj
+          dotnet publish src/Clarion.App/Clarion.App.csproj
           --configuration Release --runtime win-x64 --self-contained true
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           --output artifacts/win-x64
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Limpador-win-x64
+          name: Clarion-win-x64
           path: artifacts/win-x64

@@ -1,9 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Limpador.App/Limpador.App.csproj" />
-    <Project Path="src/Limpador.Core/Limpador.Core.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/Limpador.Core.Tests/Limpador.Core.Tests.csproj" />
-  </Folder>
-</Solution>

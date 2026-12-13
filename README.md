@@ -1,8 +1,8 @@
-# Limpador
+# Clarion
 
-![Limpador](assets/brand/banner.png)
+![Clarion](assets/brand/banner.png)
 
-Limpador é um app para Windows que libera espaço em disco e mantém o uso de memória sob controle. Ele junta duas ideias em uma interface limpa: a limpeza de arquivos temporários e caches, e um monitor de RAM com limpeza manual ou automática.
+Clarion é um app para Windows que libera espaço em disco e mantém o uso de memória sob controle. Ele junta duas ideias em uma interface limpa: a limpeza de arquivos temporários e caches, e um monitor de RAM com limpeza manual ou automática.
 
 > Status: versão 0.1, em desenvolvimento. Limpeza de armazenamento e memória funcionando. Arquivos pesados, desempenho e drivers vêm a seguir.
 
@@ -59,9 +59,9 @@ O app foi feito para nunca apagar o que não deve:
 Requisitos: Windows 10 ou 11 e o [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
-git clone https://github.com/Pilatis/limpador.git
-cd limpador
-dotnet run --project src/Limpador.App
+git clone https://github.com/Pilatis/clarion.git
+cd clarion
+dotnet run --project src/Clarion.App
 ```
 
 Rodar os testes:
@@ -73,41 +73,50 @@ dotnet test
 Gerar um executável único:
 
 ```powershell
-dotnet publish src/Limpador.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
+dotnet publish src/Clarion.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
 ```
 
-Cada push na `main` também gera o executável pelo GitHub Actions (aba Actions, artefato `Limpador-win-x64`).
+Cada push na `main` também gera o executável pelo GitHub Actions (aba Actions, artefato `Clarion-win-x64`).
+
+## Instalador
+
+`src/Clarion.Setup` é um instalador próprio, com a identidade do app, feito em WPF sobre o .NET Framework 4.8 (já vem no Windows 10 e 11, então o instalador não precisa de nada antes). Ele instala por usuário em `%LocalAppData%\Programs\Clarion`, sem pedir administrador, cria atalhos no Menu Iniciar e, se o usuário quiser, na Área de Trabalho, e aparece em "Aplicativos instalados" com um desinstalador que também tem a identidade do app.
+
+```bash
+bash tools/gerar_instalador.sh   # gera artifacts/Clarion-Setup-<versão>.exe
+```
+
+O script publica o app, compacta a publicação, compila o desinstalador e embute os dois no instalador. O desinstalador só apaga uma pasta que contém o `Clarion.exe` e pergunta antes de remover as preferências.
 
 ## Arquitetura
 
 | Projeto | Responsabilidade |
 | --- | --- |
-| `Limpador.Core` | Regras de limpeza, análise, monitor e limpeza de memória, preferências. Não depende de interface. |
-| `Limpador.App` | Interface WPF (MVVM), temas claro e escuro, bandeja, injeção de dependências. |
-| `Limpador.Core.Tests` | Testes xUnit do Core com sistema de arquivos em memória e relógio falso. |
+| `Clarion.Core` | Regras de limpeza, análise, monitor e limpeza de memória, preferências. Não depende de interface. |
+| `Clarion.App` | Interface WPF (MVVM), temas claro e escuro, bandeja, injeção de dependências. |
+| `Clarion.Core.Tests` | Testes xUnit do Core com sistema de arquivos em memória e relógio falso. |
 
 Decisões principais:
 
 - Acesso ao disco, processos, Lixeira e memória fica atrás de interfaces (`IFileSystem`, `IRecycleBin`, `IMemoryInfo`...). Por isso o motor é testado sem tocar no PC real, inclusive em Linux.
-- Chamadas nativas do Windows usam `LibraryImport` e ficam concentradas em `Limpador.Core/Native`.
+- Chamadas nativas do Windows usam `LibraryImport` e ficam concentradas em `Clarion.Core/Native`.
 - O fluxo de limpeza tem três etapas separadas: `CleanupScanner` (só lê), `CleanupPlan` (o que o usuário confirmou) e `CleanupExecutor` (apaga, conferindo cada arquivo de novo).
 - O monitor de memória usa `TimeProvider`, o que permite testar a limpeza automática sem esperar o tempo passar.
 - A interface tem tema próprio, sem bibliotecas de UI de terceiros: estilos, mostrador em anel animado, gráfico e barra de composição foram desenhados para o app. Visual escuro com superfícies de vidro, turquesa e roxo, e versão clara com a mesma identidade.
 - O índice de saúde (`HealthScore`) é uma regra simples e testada no Core: começa em 100 e perde até 40 pontos por disco cheio, 25 por memória alta e 20 por lixo encontrado.
-- Fontes embutidas: [Inter](https://github.com/rsms/inter) e [Space Grotesk](https://github.com/floriankarsten/space-grotesk), ambas sob a SIL Open Font License (`src/Limpador.App/Fonts`).
+- Fontes embutidas: [Inter](https://github.com/rsms/inter) e [Space Grotesk](https://github.com/floriankarsten/space-grotesk), ambas sob a SIL Open Font License (`src/Clarion.App/Fonts`).
 
 ## Identidade visual
 
 O símbolo é um anel com uma abertura e um brilho de quatro pontas: o círculo do índice de saúde que se abre quando o PC fica limpo. Gradiente turquesa `#2DD4BF` para roxo `#8B5CF6` sobre o fundo `#07080C`; títulos em Space Grotesk e texto em Inter.
 
-Os arquivos ficam em `assets/brand` (SVG e PNG) e o ícone do app em `src/Limpador.App/Assets/Limpador.ico`. Todos são gerados por `tools/gerar_marca.py`, então uma mudança no desenho vale para tudo de uma vez.
+São quatro logos: nome, nome com ícone (horizontal e empilhada) e ícone. Os arquivos ficam em `assets/brand` (SVG e PNG, em versão clara e escura) e o ícone do app em `src/Clarion.App/Assets/Clarion.ico`. Todos são gerados por `tools/gerar_marca.py`, então uma mudança no desenho vale para tudo de uma vez.
 
 ## Próximos passos
 
-- Arquivos pesados: varrer um disco e listar os maiores arquivos e pastas.
-- Desempenho: programas que iniciam com o Windows e uso de CPU e disco.
 - Drivers: lista dos drivers instalados com versão e data.
-- Instalador e atualização automática.
+- Atualização automática.
+- Assinatura de código do instalador.
 
 ## Licença
 

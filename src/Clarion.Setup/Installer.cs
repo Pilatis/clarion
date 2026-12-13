@@ -1,0 +1,309 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+
+namespace Clarion.Setup;
+
+/// <summary>
+/// Instala e remove o Clarion só para o usuário atual (sem administrador):
+/// arquivos em %LocalAppData%\Programs\Clarion, atalhos, e a entrada em "Aplicativos instalados".
+/// </summary>
+public static class Installer
+{
+    public const string AppName = "Clarion";
+    public const string Publisher = "Pilatis";
+    public const string ExeName = "Clarion.exe";
+    public const string UninstallerName = "Desinstalar Clarion.exe";
+    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Clarion";
+    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+
+    public static string DefaultFolder =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", AppName);
+
+    public static string DataFolder =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppName);
+
+    public static string Version =>
+        Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.1.0";
+
+    /// <summary>true quando este arquivo traz o app dentro (instalador); false no desinstalador.</summary>
+    public static bool HasPayload => Assembly.GetExecutingAssembly().GetManifestResourceInfo("payload.zip") is not null;
+
+    public static bool IsInstalled => File.Exists(Path.Combine(InstalledFolder ?? DefaultFolder, ExeName));
+
+    public static string? InstalledFolder
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(UninstallKey);
+            return key?.GetValue("InstallLocation") as string;
+        }
+    }
+
+    public static Process[] RunningApp() => Process.GetProcessesByName(AppName);
+
+    public static void CloseRunningApp()
+    {
+        foreach (var process in RunningApp())
+        {
+            using (process)
+            {
+                try
+                {
+                    process.Kill();
+                    process.WaitForExit(5000);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                    // Já fechou.
+                }
+            }
+        }
+    }
+
+    public static void Install(string folder, bool desktopShortcut, IProgress<(double Fraction, string Text)> progress)
+    {
+        var assembly = Assembly.GetExecutingAssembly();
+        Directory.CreateDirectory(folder);
+
+        // Uma instalação anterior do Clarion na mesma pasta é substituída. Só apagamos se
+        // a pasta for mesmo do Clarion, para nunca limpar uma pasta errada.
+        if (File.Exists(Path.Combine(folder, ExeName)))
+        {
+            progress.Report((0.02, "Removendo a versão anterior..."));
+            ClearFolder(folder);
+        }
+
+        using (var stream = assembly.GetManifestResourceStream("payload.zip")!)
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
+        {
+            var total = zip.Entries.Sum(e => e.Length);
+            long done = 0;
+            var root = Path.GetFullPath(folder) + Path.DirectorySeparatorChar;
+            foreach (var entry in zip.Entries)
+            {
+                var target = Path.GetFullPath(Path.Combine(folder, entry.FullName));
+                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue; // nunca escreve fora da pasta escolhida
+                }
+
+                if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                {
+                    Directory.CreateDirectory(target);
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                entry.ExtractToFile(target, overwrite: true);
+                done += entry.Length;
+                progress.Report((0.05 + (0.85 * done / Math.Max(1, total)), $"Copiando {entry.Name}"));
+            }
+        }
+
+        progress.Report((0.92, "Criando atalhos..."));
+        using (var uninstaller = assembly.GetManifestResourceStream("uninstall.exe"))
+        {
+            if (uninstaller is not null)
+            {
+                using var file = File.Create(Path.Combine(folder, UninstallerName));
+                uninstaller.CopyTo(file);
+            }
+        }
+
+        var exe = Path.Combine(folder, ExeName);
+        CreateShortcut(StartMenuShortcut, exe, "Limpeza de disco e memória");
+        if (desktopShortcut)
+        {
+            CreateShortcut(DesktopShortcut, exe, "Limpeza de disco e memória");
+        }
+
+        progress.Report((0.97, "Registrando no Windows..."));
+        using (var key = Registry.CurrentUser.CreateSubKey(UninstallKey))
+        {
+            key.SetValue("DisplayName", AppName);
+            key.SetValue("DisplayVersion", Version);
+            key.SetValue("Publisher", Publisher);
+            key.SetValue("DisplayIcon", exe);
+            key.SetValue("InstallLocation", folder);
+            key.SetValue("UninstallString", $"\"{Path.Combine(folder, UninstallerName)}\"");
+            key.SetValue("URLInfoAbout", "https://github.com/Pilatis/clarion");
+            key.SetValue("NoModify", 1, RegistryValueKind.DWord);
+            key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+            key.SetValue("EstimatedSize", (int)(FolderSize(folder) / 1024), RegistryValueKind.DWord);
+        }
+
+        progress.Report((1, "Pronto"));
+    }
+
+    public static void Uninstall(string folder, bool removeData, IProgress<(double Fraction, string Text)> progress)
+    {
+        progress.Report((0.1, "Removendo atalhos..."));
+        TryDelete(StartMenuShortcut);
+        TryDelete(DesktopShortcut);
+
+        using (var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true))
+        {
+            run?.DeleteValue(AppName, throwOnMissingValue: false);
+        }
+
+        progress.Report((0.3, "Apagando os arquivos do app..."));
+        if (File.Exists(Path.Combine(folder, ExeName)))
+        {
+            ClearFolder(folder);
+            TryDeleteDirectory(folder);
+        }
+
+        if (removeData)
+        {
+            progress.Report((0.8, "Apagando preferências e histórico..."));
+            TryDeleteDirectory(DataFolder);
+            TryDeleteDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName));
+        }
+
+        Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);
+        progress.Report((1, "Pronto"));
+    }
+
+    public static void Launch(string folder) =>
+        Process.Start(new ProcessStartInfo(Path.Combine(folder, ExeName)) { UseShellExecute = true })?.Dispose();
+
+    private static string StartMenuShortcut =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk");
+
+    private static string DesktopShortcut =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk");
+
+    private static void ClearFolder(string folder)
+    {
+        var self = Path.GetFullPath(Assembly.GetExecutingAssembly().Location);
+        foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+        {
+            if (!string.Equals(Path.GetFullPath(file), self, StringComparison.OrdinalIgnoreCase))
+            {
+                TryDelete(file);
+            }
+        }
+
+        foreach (var dir in Directory.EnumerateDirectories(folder, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length))
+        {
+            TryDeleteDirectory(dir);
+        }
+    }
+
+    private static long FolderSize(string folder) =>
+        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length);
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.SetAttributes(path, FileAttributes.Normal);
+                File.Delete(path);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Arquivo em uso: fica para trás, sem travar o resto.
+        }
+    }
+
+    private static void TryDeleteDirectory(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Pasta em uso.
+        }
+    }
+
+    /// <summary>Cria um atalho .lnk usando a interface IShellLink do Windows.</summary>
+    private static void CreateShortcut(string path, string target, string description)
+    {
+        var link = (IShellLinkW)new ShellLink();
+        link.SetPath(target);
+        link.SetWorkingDirectory(Path.GetDirectoryName(target)!);
+        link.SetDescription(description);
+        link.SetIconLocation(target, 0);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        ((IPersistFile)link).Save(path, true);
+        Marshal.FinalReleaseComObject(link);
+    }
+
+    [ComImport]
+    [Guid("00021401-0000-0000-C000-000000000046")]
+    private class ShellLink
+    {
+    }
+
+    [ComImport]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [Guid("000214F9-0000-0000-C000-000000000046")]
+    private interface IShellLinkW
+    {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder file, int maxPath, IntPtr findData, int flags);
+
+        void GetIDList(out IntPtr idList);
+
+        void SetIDList(IntPtr idList);
+
+        void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder name, int maxName);
+
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
+
+        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder dir, int maxPath);
+
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string dir);
+
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder args, int maxPath);
+
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
+
+        void GetHotkey(out short hotkey);
+
+        void SetHotkey(short hotkey);
+
+        void GetShowCmd(out int showCmd);
+
+        void SetShowCmd(int showCmd);
+
+        void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder iconPath, int maxPath, out int iconIndex);
+
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string iconPath, int iconIndex);
+
+        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string relativePath, int reserved);
+
+        void Resolve(IntPtr hwnd, int flags);
+
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
+    }
+
+    [ComImport]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [Guid("0000010b-0000-0000-C000-000000000046")]
+    private interface IPersistFile
+    {
+        void GetClassID(out Guid classId);
+
+        [PreserveSig]
+        int IsDirty();
+
+        void Load([MarshalAs(UnmanagedType.LPWStr)] string fileName, int mode);
+
+        void Save([MarshalAs(UnmanagedType.LPWStr)] string fileName, [MarshalAs(UnmanagedType.Bool)] bool remember);
+
+        void SaveCompleted([MarshalAs(UnmanagedType.LPWStr)] string fileName);
+
+        void GetCurFile([MarshalAs(UnmanagedType.LPWStr)] out string fileName);
+    }
+}

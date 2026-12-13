@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Clarion.App/Clarion.App.csproj" />
+    <Project Path="src/Clarion.Core/Clarion.Core.csproj" />
+    <Project Path="src/Clarion.Setup/Clarion.Setup.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Clarion.Core.Tests/Clarion.Core.Tests.csproj" />
+  </Folder>
+</Solution>

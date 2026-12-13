@@ -1,0 +1,366 @@
+using System.Windows;
+using System.Windows.Threading;
+using Clarion.App.Services;
+using Clarion.App.ViewModels;
+using Clarion.App.Views;
+using Clarion.Core.Cleaning;
+using Clarion.Core.Formatting;
+using Clarion.Core.IO;
+using Clarion.Core.Memory;
+using Clarion.Core.Platform;
+using Clarion.Core.DiskUsage;
+using Clarion.Core.History;
+using Clarion.Core.Processes;
+using Clarion.Core.QuickActions;
+using Clarion.Core.Startup;
+using Clarion.Core.Settings;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Clarion.App;
+
+public partial class App : Application
+{
+    private const string InstanceName = "Clarion.SingleInstance";
+    private const string ActivateEventName = "Clarion.Activate";
+
+    private Mutex? _instanceMutex;
+    private EventWaitHandle? _activateEvent;
+    private ServiceProvider? _services;
+    private MainWindow? _window;
+
+    /// <summary>true quando o usuário escolheu sair (e não só fechar a janela).</summary>
+    public static bool ExitRequested { get; set; }
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnStartup(e);
+
+        var args = e.Args;
+        var startPage = ReadArgument(args, "--page");
+        var startMinimized = args.Contains("--minimized");
+
+        if (!AcquireSingleInstance(waitForPrevious: startPage is not null))
+        {
+            Shutdown();
+            return;
+        }
+
+        DispatcherUnhandledException += OnUnhandledException;
+        _services = ConfigureServices();
+
+        var settings = _services.GetRequiredService<SettingsService>();
+        var theme = _services.GetRequiredService<ThemeService>();
+        theme.Apply(settings.Current.Theme);
+
+        if (settings.Current.StartWithWindows)
+        {
+            // Regrava a entrada de inicialização com o nome e o caminho atuais.
+            _services.GetRequiredService<StartupService>().SetEnabled(true);
+        }
+
+        var monitor = _services.GetRequiredService<MemoryMonitor>();
+        _services.GetRequiredService<AutoCleanService>();
+        monitor.Start();
+
+        var main = _services.GetRequiredService<MainViewModel>();
+        _window = new MainWindow(main) { HideOnClose = settings.Current.MinimizeToTray };
+        theme.Attach(_window);
+        MainWindow = _window;
+        settings.Changed += (_, s) => _window.HideOnClose = s.MinimizeToTray;
+        _window.Closed += (_, _) =>
+        {
+            // Só chega aqui quando a janela fecha de verdade (sem bandeja ou ao sair).
+            ExitRequested = true;
+            Shutdown();
+        };
+
+        SetUpTray(main, monitor, theme, settings);
+
+        if (startPage is not null)
+        {
+            main.Navigate(startPage);
+        }
+
+        if (!startMinimized)
+        {
+            ShowWindow();
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _services?.Dispose();
+        _activateEvent?.Dispose();
+        if (_instanceMutex is not null)
+        {
+            _instanceMutex.ReleaseMutex();
+            _instanceMutex.Dispose();
+        }
+
+        base.OnExit(e);
+    }
+
+    /// <summary>
+    /// O app se chamava "Limpador". Na primeira vez como Clarion, traz as preferências e o
+    /// histórico da pasta antiga para a nova (a antiga fica intacta).
+    /// </summary>
+    private static void MigrateLegacyData(string dataFolder)
+    {
+        var legacy = Path.Combine(Path.GetDirectoryName(dataFolder)!, "Limpador");
+        if (Directory.Exists(dataFolder) || !Directory.Exists(legacy))
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(dataFolder);
+            foreach (var file in Directory.EnumerateFiles(legacy, "*.json"))
+            {
+                File.Copy(file, Path.Combine(dataFolder, Path.GetFileName(file)), overwrite: false);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Sem a migração o app só começa com as preferências padrão.
+        }
+    }
+
+    private static ServiceProvider ConfigureServices()
+    {
+        var dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Clarion");
+        MigrateLegacyData(dataFolder);
+        var services = new ServiceCollection();
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IFileSystem, PhysicalFileSystem>();
+        services.AddSingleton<IKnownFolders, WindowsKnownFolders>();
+        services.AddSingleton<IProcessInspector, ProcessInspector>();
+        services.AddSingleton<IElevation, WindowsElevation>();
+        services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
+        services.AddSingleton<IMemoryInfo, WindowsMemoryInfo>();
+        services.AddSingleton<IMemoryOptimizer, WindowsMemoryOptimizer>();
+        services.AddSingleton<IProcessSource, WindowsProcessSource>();
+        services.AddSingleton<IProcessActions, WindowsProcessActions>();
+        services.AddSingleton<ICpuTimesSource, WindowsCpuTimesSource>();
+        services.AddSingleton<CpuMeter>();
+        services.AddSingleton(sp => new ProcessUsageTracker(sp.GetRequiredService<IProcessSource>(), sp.GetRequiredService<TimeProvider>()));
+        services.AddSingleton<ISettingsStore>(_ => new JsonSettingsStore(Path.Combine(dataFolder, "settings.json")));
+
+        services.AddSingleton<CleanupCatalog>();
+        services.AddSingleton<CleanupScanner>();
+        services.AddSingleton<CleanupExecutor>();
+        services.AddSingleton<DiskUsageScanner>();
+        services.AddSingleton(_ => new CleanupHistory(Path.Combine(dataFolder, "history.json")));
+        services.AddSingleton(sp => new RemovalGuard(
+        [
+            sp.GetRequiredService<IKnownFolders>().WindowsDirectory,
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        ]));
+        services.AddSingleton(sp => new MemoryMonitor(sp.GetRequiredService<IMemoryInfo>(), sp.GetRequiredService<TimeProvider>(), TimeSpan.FromSeconds(1)));
+        services.AddSingleton<MemoryCleaner>();
+        services.AddSingleton<AutoCleanService>();
+
+        services.AddSingleton<SettingsService>();
+        services.AddSingleton<ThemeService>();
+        services.AddSingleton<StartupService>();
+        services.AddSingleton<ElevationService>();
+        services.AddSingleton<DialogService>();
+        services.AddSingleton<TrayService>();
+        services.AddSingleton<AppIconService>();
+        services.AddSingleton<UsageService>();
+        services.AddSingleton<FileRecycler>();
+        services.AddSingleton<IStartupPrograms, WindowsStartupPrograms>();
+
+        services.AddSingleton<CleanupViewModel>();
+        services.AddSingleton<MemoryViewModel>();
+        services.AddSingleton<HomeViewModel>();
+        services.AddSingleton<AnalyticsViewModel>();
+        services.AddSingleton<ProcessesViewModel>();
+        services.AddSingleton<LargeFilesViewModel>();
+        services.AddSingleton<StartupViewModel>();
+        services.AddSingleton<HistoryViewModel>();
+        services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<MainViewModel>();
+
+        return services.BuildServiceProvider();
+    }
+
+    private void SetUpTray(MainViewModel main, MemoryMonitor monitor, ThemeService theme, SettingsService settings)
+    {
+        var memory = main.Memory;
+        var tray = _services!.GetRequiredService<TrayService>();
+        tray.OpenRequested += (_, _) => ShowWindow();
+        tray.CleanMemoryRequested += async (_, _) => await memory.CleanNowCommand.ExecuteAsync(null);
+        tray.QuickCleanRequested += async (_, _) =>
+        {
+            ShowWindow();
+            await main.QuickCleanAsync();
+        };
+        tray.PaletteRequested += (_, _) =>
+        {
+            ShowWindow();
+            main.OpenPaletteCommand.Execute(null);
+        };
+        tray.ExitRequested += (_, _) =>
+        {
+            ExitRequested = true;
+            tray.Hide();
+            Shutdown();
+        };
+
+        monitor.SampleTaken += (_, snapshot) => Dispatcher.BeginInvoke(() =>
+            tray.Update(
+                snapshot.UsedPercent,
+                theme.IsDark,
+                $"Clarion · memória {snapshot.UsedPercent:0}% ({ByteSize.Format(snapshot.UsedBytes)} de {ByteSize.Format(snapshot.TotalBytes)})"));
+
+        memory.AutoCleaned += (_, result) =>
+        {
+            if (settings.Current.NotifyOnClean && result.FreedBytes > 0)
+            {
+                tray.Notify("Memória liberada", $"{ByteSize.Format(result.FreedBytes)} liberados automaticamente.");
+            }
+        };
+
+        SetUpAlerts(main, monitor, settings, tray);
+        tray.Show();
+    }
+
+    /// <summary>Avisos do Windows quando a memória fica alta por um tempo ou o disco do sistema quase enche.</summary>
+    private void SetUpAlerts(MainViewModel main, MemoryMonitor monitor, SettingsService settings, TrayService tray)
+    {
+        var alerts = new UsageAlerts();
+        var time = _services!.GetRequiredService<TimeProvider>();
+
+        void Show(UsageAlert alert, string page) => tray.Notify(alert.Title, alert.Message, () =>
+        {
+            ShowWindow();
+            main.Navigate(page);
+        });
+
+        monitor.SampleTaken += (_, snapshot) => Dispatcher.BeginInvoke(() =>
+        {
+            if (settings.Current.AlertsEnabled && alerts.OnMemory(snapshot.UsedPercent, time.GetUtcNow()) is { } alert)
+            {
+                Show(alert, "memoria");
+            }
+        });
+
+        void CheckDisk()
+        {
+            if (!settings.Current.AlertsEnabled)
+            {
+                return;
+            }
+
+            try
+            {
+                var root = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+                var drive = new DriveInfo(root);
+                if (alerts.OnDisk(drive.Name.TrimEnd('\\'), drive.AvailableFreeSpace, drive.TotalSize, time.GetUtcNow()) is { } alert)
+                {
+                    Show(alert, "limpeza");
+                }
+            }
+            catch (IOException)
+            {
+                // Unidade indisponível: tenta de novo na próxima volta.
+            }
+        }
+
+        // Primeira checagem um minuto depois de abrir, depois a cada 30 minutos.
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Interval = TimeSpan.FromMinutes(30);
+            CheckDisk();
+        };
+        timer.Start();
+    }
+
+    private void ShowWindow()
+    {
+        if (_window is null)
+        {
+            return;
+        }
+
+        _window.Show();
+        if (_window.WindowState == WindowState.Minimized)
+        {
+            _window.WindowState = WindowState.Normal;
+        }
+
+        _window.Activate();
+    }
+
+    /// <summary>
+    /// Garante uma única instância. Se já houver uma, pede para ela aparecer e sai.
+    /// Ao reiniciar como administrador, espera a instância anterior fechar.
+    /// </summary>
+    private bool AcquireSingleInstance(bool waitForPrevious)
+    {
+        _instanceMutex = new Mutex(initiallyOwned: false, InstanceName);
+        bool acquired;
+        try
+        {
+            acquired = _instanceMutex.WaitOne(waitForPrevious ? TimeSpan.FromSeconds(5) : TimeSpan.Zero);
+        }
+        catch (AbandonedMutexException)
+        {
+            acquired = true;
+        }
+
+        if (!acquired)
+        {
+            _instanceMutex.Dispose();
+            _instanceMutex = null;
+            if (EventWaitHandle.TryOpenExisting(ActivateEventName, out var existing))
+            {
+                existing.Set();
+                existing.Dispose();
+            }
+
+            return false;
+        }
+
+        _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
+        var thread = new Thread(() =>
+        {
+            while (_activateEvent.WaitOne())
+            {
+                Dispatcher.BeginInvoke(ShowWindow);
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "Clarion.Activate",
+        };
+        thread.Start();
+        return true;
+    }
+
+    private static string? ReadArgument(string[] args, string name)
+    {
+        var index = Array.IndexOf(args, name);
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+
+    private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        var logFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clarion");
+        Directory.CreateDirectory(logFolder);
+        File.AppendAllText(Path.Combine(logFolder, "erros.log"), $"[{DateTimeOffset.Now:O}] {e.Exception}{Environment.NewLine}");
+
+        MessageBox.Show(
+            "Algo deu errado. O erro foi registrado e o app vai continuar funcionando.",
+            "Clarion",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning);
+        e.Handled = true;
+    }
+}

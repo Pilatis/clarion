@@ -16,6 +16,9 @@
       <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
       <conv:EmptyToCollapsedConverter x:Key="EmptyToCollapsed" />
       <conv:EnumEqualsConverter x:Key="EnumEquals" />
+      <conv:EnumToVisibilityConverter x:Key="EnumToVisibility" />
+      <conv:PaletteBrushConverter x:Key="PaletteBrush" />
+      <conv:InvertBoolConverter x:Key="InvertBool" />
 
       <DataTemplate DataType="{x:Type vm:HomeViewModel}">
         <views:HomeView />
@@ -25,6 +28,12 @@
       </DataTemplate>
       <DataTemplate DataType="{x:Type vm:MemoryViewModel}">
         <views:MemoryView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:AnalyticsViewModel}">
+        <views:AnalyticsView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ProcessesViewModel}">
+        <views:ProcessesView />
       </DataTemplate>
       <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
         <views:SettingsView />

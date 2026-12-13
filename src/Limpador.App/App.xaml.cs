@@ -8,6 +8,7 @@ using Limpador.Core.Formatting;
 using Limpador.Core.IO;
 using Limpador.Core.Memory;
 using Limpador.Core.Platform;
+using Limpador.Core.Processes;
 using Limpador.Core.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -103,6 +104,11 @@ public partial class App : Application
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
         services.AddSingleton<IMemoryInfo, WindowsMemoryInfo>();
         services.AddSingleton<IMemoryOptimizer, WindowsMemoryOptimizer>();
+        services.AddSingleton<IProcessSource, WindowsProcessSource>();
+        services.AddSingleton<IProcessActions, WindowsProcessActions>();
+        services.AddSingleton<ICpuTimesSource, WindowsCpuTimesSource>();
+        services.AddSingleton<CpuMeter>();
+        services.AddSingleton(sp => new ProcessUsageTracker(sp.GetRequiredService<IProcessSource>(), sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton<ISettingsStore>(_ => new JsonSettingsStore(Path.Combine(dataFolder, "settings.json")));
 
         services.AddSingleton<CleanupCatalog>();
@@ -118,10 +124,14 @@ public partial class App : Application
         services.AddSingleton<ElevationService>();
         services.AddSingleton<DialogService>();
         services.AddSingleton<TrayService>();
+        services.AddSingleton<AppIconService>();
+        services.AddSingleton<UsageService>();
 
         services.AddSingleton<CleanupViewModel>();
         services.AddSingleton<MemoryViewModel>();
         services.AddSingleton<HomeViewModel>();
+        services.AddSingleton<AnalyticsViewModel>();
+        services.AddSingleton<ProcessesViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<MainViewModel>();
 

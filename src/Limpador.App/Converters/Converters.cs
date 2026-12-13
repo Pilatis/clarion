@@ -22,11 +22,19 @@ public sealed class BoolToVisibilityConverter : IValueConverter
         throw new NotSupportedException();
 }
 
-/// <summary>Texto vazio ou nulo vira Collapsed.</summary>
+/// <summary>Texto vazio ou nulo vira Collapsed. Com ConverterParameter="Invert", só o vazio aparece.</summary>
 public sealed class EmptyToCollapsedConverter : IValueConverter
 {
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value is string { Length: > 0 } || (value is not null and not string) ? Visibility.Visible : Visibility.Collapsed;
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var hasValue = value is string { Length: > 0 } || (value is not null and not string);
+        if (parameter is "Invert")
+        {
+            hasValue = !hasValue;
+        }
+
+        return hasValue ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
@@ -40,4 +48,32 @@ public sealed class EnumEqualsConverter : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         value is true && parameter is string name ? Enum.Parse(targetType, name) : Binding.DoNothing;
+}
+
+/// <summary>Índice de fatia vira a cor da paleta de gráficos (legendas).</summary>
+public sealed class PaletteBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Controls.ChartPalette.BrushAt(value is int i ? i : 0);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Inverte um bool (para um RadioButton representar o "falso").</summary>
+public sealed class InvertBoolConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+}
+
+/// <summary>Visible quando o enum tem o valor do ConverterParameter; senão Collapsed.</summary>
+public sealed class EnumToVisibilityConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value?.ToString() == parameter?.ToString() ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
 }

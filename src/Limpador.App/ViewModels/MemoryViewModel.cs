@@ -1,10 +1,13 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Limpador.App.Services;
 using Limpador.Core.Formatting;
 using Limpador.Core.Memory;
+using Limpador.Core.Processes;
 using Limpador.Core.Settings;
 
 namespace Limpador.App.ViewModels;
@@ -16,6 +19,8 @@ public sealed partial class MemoryViewModel : ObservableObject
     private readonly AutoCleanService _autoClean;
     private readonly SettingsService _settings;
     private readonly ElevationService _elevation;
+    private readonly IProcessSource _processes;
+    private readonly AppIconService _icons;
     private bool _loading;
 
     public MemoryViewModel(
@@ -23,13 +28,19 @@ public sealed partial class MemoryViewModel : ObservableObject
         MemoryCleaner cleaner,
         AutoCleanService autoClean,
         SettingsService settings,
-        ElevationService elevation)
+        ElevationService elevation,
+        IProcessSource processes,
+        AppIconService icons)
     {
         _monitor = monitor;
         _cleaner = cleaner;
         _autoClean = autoClean;
         _settings = settings;
         _elevation = elevation;
+        _processes = processes;
+        _icons = icons;
+        ProgramsView = CollectionViewSource.GetDefaultView(Programs);
+        ProgramsView.Filter = MatchesSearch;
 
         LoadSettings(settings.Current);
         _monitor.SampleTaken += (_, snapshot) => Application.Current?.Dispatcher.BeginInvoke(() => OnSample(snapshot));
@@ -101,8 +112,102 @@ public sealed partial class MemoryViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CleanSystemCache { get; set; }
 
+    /// <summary>Programas que a limpeza de memória nunca toca (nomes sem ".exe").</summary>
+    public ObservableCollection<string> ExcludedNames { get; } = [];
+
+    /// <summary>Programas abertos agora, para marcar quais ignorar.</summary>
+    public ObservableCollection<ProgramChoice> Programs { get; } = [];
+
+    public ICollectionView ProgramsView { get; }
+
     [ObservableProperty]
-    public partial string ExcludedProcessesText { get; set; } = string.Empty;
+    public partial string ProgramSearch { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsLoadingPrograms { get; set; }
+
+    public bool HasExcluded => ExcludedNames.Count > 0;
+
+    /// <summary>Disparado quando a lista de ignorados muda (a tela de análise acompanha).</summary>
+    public event EventHandler? ExcludedChanged;
+
+    public bool IsExcluded(string name) => ExcludedNames.Contains(name, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Marca ou desmarca um programa como ignorado e salva na hora.</summary>
+    public void SetExcluded(string name, bool excluded)
+    {
+        var current = ExcludedNames.FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+        if (excluded && current is null)
+        {
+            ExcludedNames.Add(name);
+        }
+        else if (!excluded && current is not null)
+        {
+            ExcludedNames.Remove(current);
+        }
+        else
+        {
+            return;
+        }
+
+        foreach (var program in Programs.Where(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            program.SetExcludedSilently(excluded);
+        }
+
+        OnPropertyChanged(nameof(HasExcluded));
+        SaveSettings();
+        ExcludedChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void RemoveExcluded(string name) => SetExcluded(name, false);
+
+    [RelayCommand]
+    private async Task RefreshProgramsAsync()
+    {
+        if (IsLoadingPrograms)
+        {
+            return;
+        }
+
+        IsLoadingPrograms = true;
+        try
+        {
+            var apps = await Task.Run(() =>
+            {
+                var usage = new ProcessUsageTracker(_processes, TimeProvider.System).Sample();
+                // Só programas com executável conhecido: processos protegidos do Windows ficam de fora.
+                return usage.Where(u => u.Path is not null)
+                    .Select(u => (u.Name, u.Path, u.WorkingSetBytes, Display: _icons.GetDisplayName(u.Name, u.Path), Icon: _icons.GetIcon(u.Path)))
+                    .ToList();
+            });
+
+            Programs.Clear();
+            foreach (var app in apps)
+            {
+                Programs.Add(new ProgramChoice(app.Name, app.Display, app.Icon, ByteSize.Format(app.WorkingSetBytes), IsExcluded(app.Name), SetExcluded));
+            }
+
+            // Ignorados que não estão abertos agora também aparecem, para poder desmarcar.
+            foreach (var name in ExcludedNames.Where(n => !Programs.Any(p => string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase))).ToList())
+            {
+                Programs.Add(new ProgramChoice(name, name, null, "fechado", isExcluded: true, SetExcluded));
+            }
+        }
+        finally
+        {
+            IsLoadingPrograms = false;
+        }
+    }
+
+    partial void OnProgramSearchChanged(string value) => ProgramsView.Refresh();
+
+    private bool MatchesSearch(object item) =>
+        string.IsNullOrWhiteSpace(ProgramSearch)
+        || (item is ProgramChoice p
+            && (p.Name.Contains(ProgramSearch.Trim(), StringComparison.OrdinalIgnoreCase)
+                || p.DisplayName.Contains(ProgramSearch.Trim(), StringComparison.OrdinalIgnoreCase)));
 
     public string PercentText => $"{UsedPercent:0}%";
 
@@ -194,7 +299,12 @@ public sealed partial class MemoryViewModel : ObservableObject
         CleanWorkingSets = settings.MemoryTargets.HasFlag(MemoryCleanTargets.WorkingSets);
         CleanStandbyList = settings.MemoryTargets.HasFlag(MemoryCleanTargets.StandbyList);
         CleanSystemCache = settings.MemoryTargets.HasFlag(MemoryCleanTargets.SystemFileCache);
-        ExcludedProcessesText = string.Join(", ", settings.ExcludedProcesses);
+        ExcludedNames.Clear();
+        foreach (var name in settings.ExcludedProcesses)
+        {
+            ExcludedNames.Add(name);
+        }
+
         _loading = false;
         ApplyToService(settings);
     }
@@ -213,11 +323,7 @@ public sealed partial class MemoryViewModel : ObservableObject
             return;
         }
 
-        var excluded = ExcludedProcessesText
-            .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(p => p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? p[..^4] : p)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        var excluded = ExcludedNames.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         _settings.Update(s => s with
         {
@@ -256,6 +362,4 @@ public sealed partial class MemoryViewModel : ObservableObject
     partial void OnCleanStandbyListChanged(bool value) => SaveSettings();
 
     partial void OnCleanSystemCacheChanged(bool value) => SaveSettings();
-
-    partial void OnExcludedProcessesTextChanged(string value) => SaveSettings();
 }

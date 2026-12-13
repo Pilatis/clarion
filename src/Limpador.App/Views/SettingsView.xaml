@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:Limpador.App.ViewModels"
+             xmlns:controls="clr-namespace:Limpador.App.Controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}">
   <UserControl.RenderTransform>
@@ -82,11 +83,7 @@
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="Ver no GitHub" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
                   Command="{Binding OpenRepositoryCommand}" />
-          <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="15" Background="{DynamicResource AccentGradientBrush}"
-                  Margin="0,0,18,0">
-            <Path Data="M12,2 L14.6,9.4 L22,12 L14.6,14.6 L12,22 L9.4,14.6 L2,12 L9.4,9.4 Z" Fill="{DynamicResource BackgroundBrush}"
-                  Width="22" Height="22" Stretch="Uniform" />
-          </Border>
+<controls:LogoMark DockPanel.Dock="Left" Width="56" Height="56" Margin="0,0,18,0" />
           <StackPanel VerticalAlignment="Center">
             <TextBlock Text="Limpador" Style="{StaticResource SectionText}" />
             <TextBlock Style="{StaticResource LabelText}" Margin="0,3,0,0">

@@ -244,15 +244,105 @@
 
       <!-- Programas ignorados -->
       <Border Style="{StaticResource Card}">
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Left" Width="320" Margin="0,0,30,0" VerticalAlignment="Center">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="30" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+
+          <!-- Resumo e programas já ignorados -->
+          <StackPanel>
             <TextBlock Text="Programas ignorados" Style="{StaticResource SectionText}" />
-            <TextBlock Text="Nomes separados por vírgula. Útil para jogos e programas de gravação."
-                       Style="{StaticResource LabelText}" Margin="0,4,0,0" />
+            <TextBlock Text="A limpeza de memória não mexe nesses programas. Útil para jogos e gravação de tela."
+                       Style="{StaticResource LabelText}" Margin="0,4,0,16" TextWrapping="Wrap" />
+            <TextBlock Text="Nenhum programa ignorado ainda. Marque na lista ao lado."
+                       Style="{StaticResource CaptionText}" TextWrapping="Wrap"
+                       Visibility="{Binding HasExcluded, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+            <ItemsControl ItemsSource="{Binding ExcludedNames}" Focusable="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}" BorderThickness="1"
+                          CornerRadius="10" Padding="11,4,4,4" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding}" Style="{StaticResource CaptionText}" Foreground="{DynamicResource AccentTextBrush}"
+                                 VerticalAlignment="Center" />
+                      <Button Style="{StaticResource GhostButton}" MinHeight="22" Padding="6,2" Margin="4,0,0,0"
+                              Command="{Binding DataContext.RemoveExcludedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                              CommandParameter="{Binding}" ToolTip="Voltar a incluir na limpeza"
+                              AutomationProperties.Name="Remover dos ignorados">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource IconText}" FontSize="9" />
+                      </Button>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
-          <TextBox Text="{Binding ExcludedProcessesText, UpdateSourceTrigger=LostFocus}" VerticalAlignment="Center"
-                   AutomationProperties.Name="Programas ignorados" ToolTip="Ex.: obs64, steam" />
-        </DockPanel>
+
+          <!-- Lista de programas abertos para marcar -->
+          <DockPanel Grid.Column="2">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+              <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0"
+                      Command="{Binding RefreshProgramsCommand}" ToolTip="Ler de novo os programas abertos">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="&#xE72C;" Style="{StaticResource IconText}" FontSize="13" Margin="0,0,8,0" />
+                  <TextBlock Text="Atualizar" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Grid>
+                <TextBox Text="{Binding ProgramSearch, UpdateSourceTrigger=PropertyChanged}" Padding="40,10,14,10"
+                         AutomationProperties.Name="Buscar programa" />
+                <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}"
+                           Margin="15,0,0,0" IsHitTestVisible="False" />
+                <TextBlock Text="Buscar entre os programas abertos" Style="{StaticResource LabelText}" Margin="41,0,0,0"
+                           VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource TextTertiaryBrush}"
+                           Visibility="{Binding ProgramSearch, Converter={StaticResource EmptyToCollapsed}, ConverterParameter=Invert}" />
+              </Grid>
+            </DockPanel>
+            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="14" Padding="6" Height="280">
+              <Grid>
+                <TextBlock Text="Lendo os programas abertos..." Style="{StaticResource LabelText}" HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding IsLoadingPrograms, Converter={StaticResource BoolToVisibility}}" />
+                <ListBox ItemsSource="{Binding ProgramsView}" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource TableRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True" AutomationProperties.Name="Programas abertos">
+                  <ListBox.Template>
+                    <ControlTemplate TargetType="ListBox">
+                      <ScrollViewer Focusable="False">
+                        <ItemsPresenter />
+                      </ScrollViewer>
+                    </ControlTemplate>
+                  </ListBox.Template>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ProgramChoice}">
+                      <DockPanel>
+                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsExcluded}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                  AutomationProperties.Name="{Binding DisplayName}" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding MemoryText}" Style="{StaticResource CaptionText}"
+                                   VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource AppIcon}"
+                                        Width="26" Height="26" Focusable="False" Margin="0,0,12,0" />
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding DisplayName}" Style="{StaticResource BodyText}" FontWeight="SemiBold"
+                                     TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Name, StringFormat={}{0}.exe}" Style="{StaticResource CaptionText}"
+                                     TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+          </DockPanel>
+        </Grid>
       </Border>
     </StackPanel>
   </ScrollViewer>

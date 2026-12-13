@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Limpador.App.Services;
 using Limpador.Core.Cleaning;
 using Limpador.Core.Formatting;
 using Limpador.Core.Health;
@@ -19,13 +20,19 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly StatTile _browserTile = new("Cache de navegadores", TileTone.Accent2);
     private readonly StatTile _recycleTile = new("Lixeira", TileTone.Neutral);
     private readonly StatTile _diskTile = new("Disco", TileTone.Accent);
+    private readonly StatTile _cpuTile = new("Processador", TileTone.Accent, TileVisual.Line);
+    private readonly StatTile _reclaimTile = new("Para liberar", TileTone.Accent2, TileVisual.Segments);
+    private readonly UsageService _usage;
     private DriveSnapshot _drive;
+    private bool _live;
 
-    public HomeViewModel(CleanupViewModel cleanup, MemoryViewModel memory)
+    public HomeViewModel(CleanupViewModel cleanup, MemoryViewModel memory, UsageService usage)
     {
         Cleanup = cleanup;
         Memory = memory;
-        Tiles = [_systemTile, _browserTile, _recycleTile, _diskTile];
+        _usage = usage;
+        Tiles = [_cpuTile, _reclaimTile, _diskTile, _systemTile, _browserTile, _recycleTile];
+        _cpuTile.Caption = $"{Environment.ProcessorCount} núcleos";
         Cleanup.PropertyChanged += OnCleanupChanged;
         Memory.PropertyChanged += OnMemoryChanged;
         RefreshDrive();
@@ -41,7 +48,14 @@ public sealed partial class HomeViewModel : ObservableObject
 
     public ObservableCollection<StatTile> Tiles { get; }
 
-    public string DateText => s_culture.TextInfo.ToTitleCase(DateTime.Now.ToString("dddd, d 'de' MMMM", s_culture)).Replace(" De ", " de ", StringComparison.Ordinal);
+    public string DateText
+    {
+        get
+        {
+            var text = DateTime.Now.ToString("dddd, d 'de' MMMM", s_culture);
+            return char.ToUpper(text[0], s_culture) + text[1..];
+        }
+    }
 
     public string Greeting
     {
@@ -105,12 +119,49 @@ public sealed partial class HomeViewModel : ObservableObject
         RefreshHealth();
     }
 
+    /// <summary>Começa a ler o processador enquanto a tela inicial está aberta.</summary>
+    public void StartLive()
+    {
+        if (_live)
+        {
+            return;
+        }
+
+        _live = true;
+        _usage.Updated += OnUsageUpdated;
+        _usage.Start();
+    }
+
+    public void StopLive()
+    {
+        if (!_live)
+        {
+            return;
+        }
+
+        _live = false;
+        _usage.Updated -= OnUsageUpdated;
+        _usage.Stop();
+    }
+
+    private void OnUsageUpdated(object? sender, UsageSnapshot snapshot)
+    {
+        _cpuTile.Value = $"{snapshot.CpuPercent:0}%";
+        _cpuTile.Caption = $"{Environment.ProcessorCount} núcleos · {snapshot.ProcessCount} processos";
+        _cpuTile.Tone = snapshot.CpuPercent >= 85 ? TileTone.Warning : TileTone.Accent;
+        _cpuTile.History.Add(snapshot.CpuPercent);
+        while (_cpuTile.History.Count > _cpuTile.HistoryCapacity)
+        {
+            _cpuTile.History.RemoveAt(0);
+        }
+    }
+
     [RelayCommand]
     private void Navigate(string key) => NavigateRequested?.Invoke(this, key);
 
     private void OnCleanupChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(CleanupViewModel.State) or nameof(CleanupViewModel.FoundBytes))
+        if (e.PropertyName is nameof(CleanupViewModel.State) or nameof(CleanupViewModel.FoundBytes) or nameof(CleanupViewModel.Groups))
         {
             RefreshTiles();
             RefreshHealth();
@@ -183,6 +234,20 @@ public sealed partial class HomeViewModel : ObservableObject
         _diskTile.Caption = $"de {ByteSize.Format(_drive.TotalBytes)} no disco {_drive.Name}";
         _diskTile.Fraction = _drive.UsedFraction;
         _diskTile.Tone = _drive.UsedFraction >= 0.9 ? TileTone.Warning : TileTone.Accent;
+
+        if (Cleanup.HasResults)
+        {
+            var count = categories.Count(c => c.Bytes > 0);
+            _reclaimTile.Value = Cleanup.FoundText;
+            _reclaimTile.Caption = $"em {count} {(count == 1 ? "categoria" : "categorias")} · revise antes";
+            _reclaimTile.Segments = Cleanup.Groups;
+        }
+        else
+        {
+            _reclaimTile.Value = Cleanup.IsBusy ? "..." : "-";
+            _reclaimTile.Caption = Cleanup.IsBusy ? "analisando" : "faça uma análise para ver";
+            _reclaimTile.Segments = [];
+        }
 
         void Fill(StatTile tile, long bytes, string caption)
         {

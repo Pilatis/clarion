@@ -13,7 +13,8 @@
         Background="{DynamicResource BackgroundBrush}"
         FontFamily="{StaticResource TextFont}"
         UseLayoutRounding="True"
-        TextOptions.TextFormattingMode="Ideal">
+        TextOptions.TextFormattingMode="Ideal"
+        Icon="pack://application:,,,/Limpador;component/Assets/Limpador.ico">
   <Grid ClipToBounds="True">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="96" />
@@ -31,17 +32,7 @@
     <!-- Trilho lateral -->
     <Border Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,1,0">
       <DockPanel Margin="0,24,0,20">
-        <Grid DockPanel.Dock="Top" Width="44" Height="44" Margin="0,0,0,26" ToolTip="Limpador">
-          <Border CornerRadius="14" Background="{DynamicResource AccentGradientBrush}" Opacity="0.55" Margin="4,8,4,-2">
-            <Border.Effect>
-              <BlurEffect Radius="16" />
-            </Border.Effect>
-          </Border>
-          <Border CornerRadius="14" Background="{DynamicResource AccentGradientBrush}">
-            <Path Data="M12,2 L14.6,9.4 L22,12 L14.6,14.6 L12,22 L9.4,14.6 L2,12 L9.4,9.4 Z" Fill="{DynamicResource BackgroundBrush}"
-                  Width="20" Height="20" Stretch="Uniform" />
-          </Border>
-        </Grid>
+        <controls:LogoMark DockPanel.Dock="Top" Width="50" Height="50" Margin="0,0,0,24" ToolTip="Limpador" />
 
         <!-- Memória ao vivo no pé do trilho -->
         <Button DockPanel.Dock="Bottom" Width="56" Height="56" Margin="0,12,0,0" Style="{StaticResource GhostButton}" Padding="0"
@@ -61,16 +52,7 @@
           </Grid>
         </Button>
 
-        <ListBox DockPanel.Dock="Bottom" Style="{StaticResource NavRail}" ItemsSource="{Binding FooterItems}"
-                 SelectedItem="{Binding SelectedItem}" HorizontalAlignment="Center" AutomationProperties.Name="Configurações">
-          <ListBox.ItemTemplate>
-            <DataTemplate>
-              <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="20" />
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-
-        <ListBox Style="{StaticResource NavRail}" ItemsSource="{Binding PrimaryItems}" SelectedItem="{Binding SelectedItem}"
+        <ListBox Style="{StaticResource NavRail}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
                  HorizontalAlignment="Center" AutomationProperties.Name="Navegação">
           <ListBox.ItemTemplate>
             <DataTemplate>
@@ -78,6 +60,7 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+
       </DockPanel>
     </Border>
 

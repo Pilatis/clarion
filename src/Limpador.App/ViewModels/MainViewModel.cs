@@ -4,7 +4,13 @@ namespace Limpador.App.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
-    public MainViewModel(HomeViewModel home, CleanupViewModel cleanup, MemoryViewModel memory, SettingsViewModel settings)
+    public MainViewModel(
+        HomeViewModel home,
+        CleanupViewModel cleanup,
+        MemoryViewModel memory,
+        AnalyticsViewModel analytics,
+        ProcessesViewModel processes,
+        SettingsViewModel settings)
     {
         Home = home;
         Cleanup = cleanup;
@@ -14,12 +20,13 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("inicio", "Início", "", home),
             new NavItem("limpeza", "Limpeza", "", cleanup),
             new NavItem("memoria", "Memória", "", memory),
-            new NavItem("configuracoes", "Configurações", "", settings),
+            new NavItem("analise", "Análise", "", analytics),
+            new NavItem("processos", "Processos", "", processes),
+            new NavItem("configuracoes", "Configurações", "", settings, IsFooter: true),
         ];
-        PrimaryItems = [.. Items.Take(3)];
-        FooterItems = [Items[3]];
         SelectedItem = Items[0];
         home.NavigateRequested += (_, key) => Navigate(key);
+        analytics.NavigateRequested += (_, key) => Navigate(key);
     }
 
     public HomeViewModel Home { get; }
@@ -29,12 +36,6 @@ public sealed partial class MainViewModel : ObservableObject
     public MemoryViewModel Memory { get; }
 
     public IReadOnlyList<NavItem> Items { get; }
-
-    /// <summary>Telas no topo do trilho lateral.</summary>
-    public IReadOnlyList<NavItem> PrimaryItems { get; }
-
-    /// <summary>Telas no pé do trilho lateral (configurações).</summary>
-    public IReadOnlyList<NavItem> FooterItems { get; }
 
     [ObservableProperty]
     public partial NavItem SelectedItem { get; set; }

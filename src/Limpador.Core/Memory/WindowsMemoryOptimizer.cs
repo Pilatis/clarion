@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.Versioning;
 using Limpador.Core.Native;
 using Limpador.Core.Platform;
+using Limpador.Core.Processes;
 
 namespace Limpador.Core.Memory;
 
@@ -12,12 +13,6 @@ namespace Limpador.Core.Memory;
 [SupportedOSPlatform("windows")]
 public sealed class WindowsMemoryOptimizer(IElevation elevation) : IMemoryOptimizer
 {
-    private static readonly HashSet<string> s_systemProcesses = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "System", "Idle", "Registry", "Memory Compression", "smss", "csrss", "wininit", "winlogon",
-        "services", "lsass", "MsMpEng", "audiodg",
-    };
-
     public OptimizerResult Optimize(MemoryCleanTargets targets, IReadOnlyCollection<string> excludedProcesses)
     {
         ArgumentNullException.ThrowIfNull(excludedProcesses);
@@ -62,7 +57,7 @@ public sealed class WindowsMemoryOptimizer(IElevation elevation) : IMemoryOptimi
             using (process)
             {
                 if (process.Id == currentId || process.Id <= 4
-                    || s_systemProcesses.Contains(process.ProcessName)
+                    || SystemProcesses.SkipForMemoryTrim(process.ProcessName)
                     || excludedSet.Contains(process.ProcessName))
                 {
                     skipped++;

@@ -10,6 +10,7 @@
     <AssemblyName>Limpador</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Limpador.ico</ApplicationIcon>
     <!-- Tipos públicos em app WPF são normais (XAML) e nomes com sublinhado vêm do gerador. -->
     <NoWarn>$(NoWarn);CA1515;CA1001;CA1822</NoWarn>
   </PropertyGroup>
@@ -23,6 +24,7 @@
 
   <ItemGroup>
     <Resource Include="Fonts\*.ttf" />
+    <Resource Include="Assets\Limpador.ico" />
     <None Include="Fonts\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

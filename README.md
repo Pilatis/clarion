@@ -1,5 +1,7 @@
 # Limpador
 
+![Limpador](assets/brand/banner.png)
+
 Limpador é um app para Windows que libera espaço em disco e mantém o uso de memória sob controle. Ele junta duas ideias em uma interface limpa: a limpeza de arquivos temporários e caches, e um monitor de RAM com limpeza manual ou automática.
 
 > Status: versão 0.1, em desenvolvimento. Limpeza de armazenamento e memória funcionando. Arquivos pesados, desempenho e drivers vêm a seguir.
@@ -9,7 +11,7 @@ Limpador é um app para Windows que libera espaço em disco e mantém o uso de m
 **Tela inicial**
 
 - Índice de saúde de 0 a 100 que junta espaço livre no disco, uso de memória e o que dá para liberar, e diz em uma frase onde vale agir primeiro.
-- Memória ao vivo com gráfico do último minuto e números rápidos: temporários, navegadores, Lixeira e disco.
+- Memória ao vivo com gráfico do último minuto e números rápidos: processador com minigráfico, total para liberar, disco, temporários, navegadores e Lixeira.
 - A primeira análise roda sozinha ao abrir (ela só lê arquivos).
 
 **Limpeza de armazenamento**
@@ -24,8 +26,20 @@ Limpador é um app para Windows que libera espaço em disco e mantém o uso de m
 - Mostrador e gráfico do uso de RAM em tempo real, com o percentual também no ícone da bandeja.
 - Liberação manual em um clique: memória dos programas abertos, lista em espera e cache de arquivos do sistema.
 - Limpeza automática quando o uso passa de um limite, com intervalo mínimo entre limpezas, e limpeza agendada.
-- Lista de programas que nunca são tocados (jogos, gravação de tela).
+- Programas ignorados escolhidos numa lista dos programas abertos, com busca e ícone (jogos, gravação de tela).
 - Mostra quanto foi liberado de verdade, medindo antes e depois.
+
+**Análise**
+
+- Uso de CPU e memória ao vivo em um gráfico só, e os indicadores principais.
+- Ranking dos programas que mais consomem, por memória ou CPU, com os processos de cada um somados.
+- Gráfico de rosca com a divisão da memória entre os maiores programas.
+
+**Processos**
+
+- Lista completa do que está aberto, agrupada por programa, com busca e ordenação por memória, CPU ou nome.
+- Ações: finalizar (sempre com confirmação), liberar a memória só daquele programa, mudar a prioridade, abrir o local do arquivo e ignorar na limpeza de memória.
+- Processos essenciais do Windows ficam protegidos e não podem ser finalizados.
 
 ## Segurança
 
@@ -81,6 +95,12 @@ Decisões principais:
 - A interface tem tema próprio, sem bibliotecas de UI de terceiros: estilos, mostrador em anel animado, gráfico e barra de composição foram desenhados para o app. Visual escuro com superfícies de vidro, turquesa e roxo, e versão clara com a mesma identidade.
 - O índice de saúde (`HealthScore`) é uma regra simples e testada no Core: começa em 100 e perde até 40 pontos por disco cheio, 25 por memória alta e 20 por lixo encontrado.
 - Fontes embutidas: [Inter](https://github.com/rsms/inter) e [Space Grotesk](https://github.com/floriankarsten/space-grotesk), ambas sob a SIL Open Font License (`src/Limpador.App/Fonts`).
+
+## Identidade visual
+
+O símbolo é um anel com uma abertura e um brilho de quatro pontas: o círculo do índice de saúde que se abre quando o PC fica limpo. Gradiente turquesa `#2DD4BF` para roxo `#8B5CF6` sobre o fundo `#07080C`; títulos em Space Grotesk e texto em Inter.
+
+Os arquivos ficam em `assets/brand` (SVG e PNG) e o ícone do app em `src/Limpador.App/Assets/Limpador.ico`. Todos são gerados por `tools/gerar_marca.py`, então uma mudança no desenho vale para tudo de uma vez.
 
 ## Próximos passos
 

@@ -191,19 +191,33 @@
       </Grid>
 
       <!-- Números rápidos -->
-      <ItemsControl Grid.Row="2" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,20">
+      <ItemsControl Grid.Row="2" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
-            <UniformGrid Columns="4" />
+            <UniformGrid Columns="3" />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:StatTile}">
-            <Border Style="{StaticResource Tile}" Margin="8,0">
+            <Border Style="{StaticResource Tile}" Margin="8,0,8,16">
               <StackPanel>
                 <TextBlock Text="{Binding Title}" Style="{StaticResource LabelText}" />
-                <TextBlock Text="{Binding Value}" Style="{StaticResource NumberText}" Margin="0,6,0,12" TextTrimming="CharacterEllipsis" />
-                <ProgressBar Value="{Binding Fraction, Mode=OneWay}" Style="{StaticResource TileMeter}" />
+                <TextBlock Text="{Binding Value}" Style="{StaticResource NumberText}" Margin="0,6,0,6" TextTrimming="CharacterEllipsis" />
+                <!-- Mesma altura para os três tipos, para os blocos ficarem alinhados -->
+                <Grid Height="30">
+                  <ProgressBar Value="{Binding Fraction, Mode=OneWay}" Style="{StaticResource TileMeter}" VerticalAlignment="Bottom"
+                               Visibility="{Binding Visual, Converter={StaticResource EnumToVisibility}, ConverterParameter=Bar}" />
+                  <controls:Sparkline Values="{Binding History}" Capacity="{Binding HistoryCapacity}" Maximum="100"
+                                      Stroke="{DynamicResource AccentBrush}" Fill="{DynamicResource ChartFillBrush}"
+                                      Visibility="{Binding Visual, Converter={StaticResource EnumToVisibility}, ConverterParameter=Line}"
+                                      AutomationProperties.Name="Gráfico do uso do processador" />
+                  <controls:SegmentBar Height="6" VerticalAlignment="Bottom" Segments="{Binding Segments}"
+                                       TrackBrush="{DynamicResource SurfaceAltBrush}"
+                                       Brush0="{DynamicResource AccentBrush}" Brush1="{DynamicResource Accent2Brush}"
+                                       Brush2="{DynamicResource TextSecondaryBrush}"
+                                       Visibility="{Binding Visual, Converter={StaticResource EnumToVisibility}, ConverterParameter=Segments}"
+                                       AutomationProperties.Name="Divisão do espaço para liberar" />
+                </Grid>
                 <TextBlock Text="{Binding Caption}" Style="{StaticResource CaptionText}" Margin="0,10,0,0" TextTrimming="CharacterEllipsis"
                            TextWrapping="NoWrap" ToolTip="{Binding Caption}" />
               </StackPanel>

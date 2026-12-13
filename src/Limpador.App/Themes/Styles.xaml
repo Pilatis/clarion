@@ -515,6 +515,14 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+    <!-- Itens marcados como rodapé (Configurações) vão para o pé do trilho. -->
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <DockPanel LastChildFill="False" />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
     <Setter Property="ItemContainerStyle">
       <Setter.Value>
         <Style TargetType="ListBoxItem">
@@ -525,6 +533,7 @@
           <Setter Property="ToolTip" Value="{Binding Title}" />
           <Setter Property="ToolTipService.Placement" Value="Right" />
           <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+          <Setter Property="DockPanel.Dock" Value="Top" />
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="ListBoxItem">
@@ -552,7 +561,111 @@
               </ControlTemplate>
             </Setter.Value>
           </Setter>
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsFooter}" Value="True">
+              <Setter Property="DockPanel.Dock" Value="Bottom" />
+            </DataTrigger>
+          </Style.Triggers>
         </Style>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Menu de contexto escuro (itens simples, sem submenu) -->
+  <Style TargetType="ContextMenu">
+    <Setter Property="Background" Value="{DynamicResource DialogBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="HasDropShadow" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                  CornerRadius="12" Padding="6" MinWidth="230">
+            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Root" CornerRadius="8" Padding="10,8" Background="Transparent">
+            <StackPanel Orientation="Horizontal">
+              <ContentPresenter ContentSource="Icon" Width="18" Margin="0,0,12,0" VerticalAlignment="Center" />
+              <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource HoverOverlayBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.4" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Separator">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="1" Margin="6,5" Background="{DynamicResource StrokeBrush}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Ícone de um programa; sem ícone, mostra a inicial num círculo. Espera Icon e Initial no item. -->
+  <DataTemplate x:Key="AppIcon">
+    <Grid>
+      <Border x:Name="Fallback" CornerRadius="9" Background="{DynamicResource Accent2SoftBrush}" Visibility="Collapsed">
+        <TextBlock Text="{Binding Initial}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="14"
+                   Foreground="{DynamicResource Accent2TextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <Image x:Name="Picture" Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" Margin="2" />
+    </Grid>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+        <Setter TargetName="Fallback" Property="Visibility" Value="Visible" />
+        <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- Linhas de tabela (lista de processos) -->
+  <Style x:Key="TableRow" TargetType="ListBoxItem">
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Root" CornerRadius="12" Padding="14,9" Margin="0,1" Background="Transparent" BorderThickness="1"
+                  BorderBrush="Transparent">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource HoverOverlayBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+              <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AccentStrokeBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>

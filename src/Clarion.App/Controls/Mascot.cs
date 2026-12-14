@@ -221,6 +221,7 @@ public sealed class Mascot : FrameworkElement
         var arm = new Pen(fill, 10) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         arm.Freeze();
         dc.DrawLine(arm, new Point(46, 124), new Point(30, 142));
+        dc.DrawEllipse(fill, null, new Point(29, 143), 8, 8);
     }
 
     private void DrawFace(DrawingContext dc, double look)
@@ -296,6 +297,7 @@ public sealed class Mascot : FrameworkElement
         arm.Freeze();
         var hand = new Point(lens.X + 14, lens.Y - 14);
         dc.DrawLine(arm, shoulder, hand);
+        dc.DrawEllipse(armBrush, null, hand, 7, 7);
 
         var handle = new Pen(Frozen(Color.FromRgb(0x47, 0x4F, 0x66)), 7) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         handle.Freeze();
@@ -329,6 +331,7 @@ public sealed class Mascot : FrameworkElement
         arm.Freeze();
         var swing = Math.Sin(_time * 7) * 7;
         dc.DrawLine(arm, new Point(152, 118 + bob), new Point(172 + swing, 94 + bob));
+        dc.DrawEllipse(brush, null, new Point(173 + swing, 92 + bob), 8, 8);
     }
 
     private static SolidColorBrush Frozen(Color color)

@@ -97,6 +97,7 @@ public partial class TourOverlay : UserControl
     {
         Root.BeginAnimation(OpacityProperty, null);
         Root.Opacity = 1;
+        Root.IsHitTestVisible = true;
         Root.Visibility = Visibility.Visible;
         Backdrop.SetVisible(true);
 
@@ -112,18 +113,42 @@ public partial class TourOverlay : UserControl
 
     private void Close()
     {
+        // Larga os cliques na hora: enquanto some, o tour já não pode ficar na frente do app.
+        Root.IsHitTestVisible = false;
         _typing.Stop();
         Clari.IsTalking = false;
-        Backdrop.SetVisible(false);
-        var fade = new DoubleAnimation(0, TimeSpan.FromSeconds(Animated ? 0.3 : 0));
-        fade.Completed += (_, _) =>
+        if (_flying)
         {
+            CompositionTarget.Rendering -= OnFlyFrame;
+            _flying = false;
+            _onLanded = null;
+            Clari.RenderTransform = Transform.Identity;
+        }
+
+        Backdrop.SetVisible(false);
+        Bubble.BeginAnimation(OpacityProperty, null);
+        Bubble.Opacity = 0;
+        var fade = new DoubleAnimation(0, TimeSpan.FromSeconds(Animated ? 0.3 : 0));
+        Root.BeginAnimation(OpacityProperty, fade);
+
+        // Esconde de vez logo depois do fade, sem depender do evento da animação
+        var hide = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0.35) };
+        hide.Tick += (_, _) =>
+        {
+            hide.Stop();
             if (_tour?.IsOpen != true)
             {
                 Root.Visibility = Visibility.Collapsed;
             }
         };
-        Root.BeginAnimation(OpacityProperty, fade);
+        hide.Start();
+
+        // Devolve o teclado para a janela
+        if (IsKeyboardFocusWithin && Window.GetWindow(this) is { } window)
+        {
+            window.Focus();
+            Keyboard.ClearFocus();
+        }
     }
 
     /// <summary>

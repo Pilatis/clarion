@@ -137,7 +137,7 @@
       <Border Style="{StaticResource Card}" Padding="40,52" Visibility="{Binding IsIdle, Converter={StaticResource BoolToVisibility}}">
         <StackPanel HorizontalAlignment="Center" MaxWidth="500">
           <controls:Mascot Mood="Happy" Width="170" Height="170" HorizontalAlignment="Center"
-                           AutomationProperties.Name="Clari, o mascote do Clarion" />
+                           AutomationProperties.Name="Clari, a mascote do Clarion" />
           <TextBlock Text="Descubra o que está enchendo o disco" Style="{StaticResource HeadlineText}" TextAlignment="Center" Margin="0,28,0,10" />
           <TextBlock Text="Um mapa mostra cada pasta do tamanho que ela ocupa, e a lista traz os maiores arquivos. A análise só lê o disco."
                      Style="{StaticResource SubtitleText}" TextAlignment="Center" Margin="0,0,0,28" />
@@ -146,7 +146,7 @@
         </StackPanel>
       </Border>
 
-      <!-- Analisando: o Clari procura com a lupa -->
+      <!-- Analisando: a Clari procura com a lupa -->
       <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True"
               Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
         <Grid MinHeight="290">
@@ -234,7 +234,7 @@
               </StackPanel>
             </UniformGrid>
 
-            <!-- Balão de fala do Clari -->
+            <!-- Balão de fala da Clari -->
             <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}" BorderThickness="1"
                     CornerRadius="4,16,16,16" Padding="16,11" HorizontalAlignment="Left">
               <TextBlock Text="{Binding TipText}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />

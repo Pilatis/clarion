@@ -79,6 +79,10 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     public partial HealthLevel HealthLevel { get; set; }
 
+    /// <summary>Como a Clari aparece no início: procurando, feliz, preocupada ou dormindo de madrugada.</summary>
+    [ObservableProperty]
+    public partial Controls.MascotMood ClariMood { get; set; } = Controls.MascotMood.Happy;
+
     [ObservableProperty]
     public partial string HealthTitle { get; set; } = string.Empty;
 
@@ -188,6 +192,10 @@ public sealed partial class HomeViewModel : ObservableObject
         var report = HealthScore.Evaluate(new HealthInput(_drive.UsedFraction, Memory.UsedPercent, reclaimable));
         HealthScoreValue = report.Score;
         HealthLevel = report.Level;
+        ClariMood = Cleanup.IsBusy ? Controls.MascotMood.Searching
+            : report.Level == HealthLevel.Poor ? Controls.MascotMood.Worried
+            : report.Level == HealthLevel.Good && DateTime.Now.Hour is >= 1 and < 6 ? Controls.MascotMood.Sleeping
+            : Controls.MascotMood.Happy;
         HealthTitle = report.Level switch
         {
             HealthLevel.Good => "Seu PC está em boa forma",

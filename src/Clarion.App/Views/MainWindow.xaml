@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:Clarion.App.ViewModels"
         xmlns:controls="clr-namespace:Clarion.App.Controls"
+        xmlns:local="clr-namespace:Clarion.App.Views"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="Clarion"
@@ -83,6 +84,10 @@
 
     <!-- Conteúdo da página -->
     <ContentControl Grid.Column="1" Content="{Binding SelectedItem.Page}" Focusable="False" />
+
+    <!-- Pop-ups animados da limpeza: por cima de tudo, para aparecer também nas ações rápidas -->
+    <local:CleaningPopup Grid.ColumnSpan="2" DataContext="{Binding Cleanup}" />
+    <local:MemoryPopup Grid.ColumnSpan="2" DataContext="{Binding Memory}" />
 
     <!-- Busca rápida (Ctrl+K) -->
     <Grid x:Name="Palette" Grid.ColumnSpan="2" Visibility="{Binding IsPaletteOpen, Converter={StaticResource BoolToVisibility}}">

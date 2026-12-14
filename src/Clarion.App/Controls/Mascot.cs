@@ -3,20 +3,33 @@ using System.Windows.Media;
 
 namespace Clarion.App.Controls;
 
+/// <summary>As versões da Clari. Cada uma tem pose, olhos, boca e efeitos próprios.</summary>
 public enum MascotMood
 {
     /// <summary>Procurando: varre o chão com a lupa e acompanha com os olhos.</summary>
     Searching,
 
-    /// <summary>Feliz: olhos em arco, pulinhos e a antena brilhando.</summary>
+    /// <summary>Feliz: olhos em arco, pulinhos e um aceno.</summary>
     Happy,
+
+    /// <summary>Varrendo: empurra uma vassoura de um lado para o outro, levantando poeira.</summary>
+    Sweeping,
+
+    /// <summary>Comemorando: pula com os braços para cima, olhos de estrela e brilhos em volta.</summary>
+    Celebrating,
+
+    /// <summary>Preocupada: sobrancelhas tortas, gota de suor e um tremidinho (memória alta, disco cheio).</summary>
+    Worried,
+
+    /// <summary>Dormindo: olhos fechados, respiração lenta e zzz subindo (nada para fazer).</summary>
+    Sleeping,
 }
 
 /// <summary>
-/// O Clari, mascote do Clarion: um robozinho redondo com o gradiente da marca, um visor no
-/// rosto e o brilho de quatro pontas da logo na antena. Desenhado em código, sem imagens,
-/// num quadro de 200 x 200 que se ajusta ao tamanho do controle. Só anima enquanto está
-/// visível, e fica parado se o Windows estiver com as animações desligadas.
+/// A Clari, mascote e rosto do Clarion: uma robozinha redonda com o gradiente da marca, um visor
+/// no rosto e o brilho de quatro pontas da logo na antena. Desenhada em código, sem imagens, num
+/// quadro de 200 x 200 que se ajusta ao tamanho do controle. Só anima enquanto está visível, e fica
+/// parada se o Windows estiver com as animações desligadas.
 /// </summary>
 public sealed class Mascot : FrameworkElement
 {
@@ -26,18 +39,21 @@ public sealed class Mascot : FrameworkElement
     private static readonly Color s_violet = Color.FromRgb(0x8B, 0x5C, 0xF6);
     private static readonly Color s_visor = Color.FromRgb(0x0B, 0x0E, 0x16);
     private static readonly Color s_cheek = Color.FromRgb(0xF4, 0x72, 0xB6);
+    private static readonly Color s_amber = Color.FromRgb(0xF5, 0x9E, 0x0B);
+    private static readonly Color s_dust = Color.FromRgb(0x94, 0xA3, 0xB8);
+    private static readonly Color s_drop = Color.FromRgb(0x7D, 0xD3, 0xFC);
 
     public static readonly DependencyProperty MoodProperty = DependencyProperty.Register(
         nameof(Mood), typeof(MascotMood), typeof(Mascot),
-        new FrameworkPropertyMetadata(MascotMood.Searching, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(MascotMood.Happy, FrameworkPropertyMetadataOptions.AffectsRender, OnMoodChanged));
 
-    private readonly List<Bubble> _bubbles = [];
+    private readonly List<Particle> _particles = [];
     private readonly Random _random = new();
     private bool _running;
     private TimeSpan _last;
     private double _time;
     private double _nextBlink = 2.4;
-    private double _nextBubble = 0.8;
+    private double _nextParticle = 0.6;
 
     public Mascot()
     {
@@ -51,6 +67,17 @@ public sealed class Mascot : FrameworkElement
     {
         get => (MascotMood)GetValue(MoodProperty);
         set => SetValue(MoodProperty, value);
+    }
+
+    private static void OnMoodChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var mascot = (Mascot)d;
+        mascot._particles.Clear();
+        mascot._nextParticle = mascot._time + 0.1;
+        if ((MascotMood)e.NewValue == MascotMood.Celebrating)
+        {
+            mascot.Confetti(22);
+        }
     }
 
     private void UpdateRunning() => SetRunning(IsVisible && IsLoaded && SystemParameters.ClientAreaAnimation);
@@ -71,7 +98,7 @@ public sealed class Mascot : FrameworkElement
         else
         {
             CompositionTarget.Rendering -= OnFrame;
-            _bubbles.Clear();
+            _particles.Clear();
         }
     }
 
@@ -87,28 +114,21 @@ public sealed class Mascot : FrameworkElement
         _last = now;
         _time += dt;
 
-        if (Mood == MascotMood.Searching && _time >= _nextBubble)
+        if (_time >= _nextParticle)
         {
-            // Algo "encontrado" sobe da lupa
-            _nextBubble = _time + 0.6 + (_random.NextDouble() * 0.9);
-            var lens = LensCenter();
-            _bubbles.Add(new Bubble
-            {
-                X = lens.X + ((_random.NextDouble() - 0.5) * 14),
-                Y = lens.Y - 6,
-                Drift = (_random.NextDouble() - 0.5) * 30,
-                Life = 1 + (_random.NextDouble() * 0.6),
-                Star = _random.NextDouble() < 0.5,
-                Color = _random.NextDouble() < 0.5 ? s_teal : s_violet,
-            });
+            SpawnForMood();
         }
 
-        for (var i = _bubbles.Count - 1; i >= 0; i--)
+        for (var i = _particles.Count - 1; i >= 0; i--)
         {
-            _bubbles[i].Age += dt;
-            if (_bubbles[i].Age >= _bubbles[i].Life)
+            var p = _particles[i];
+            p.Age += dt;
+            p.X += p.VelocityX * dt;
+            p.Y += p.VelocityY * dt;
+            p.VelocityY += p.Gravity * dt;
+            if (p.Age >= p.Life)
             {
-                _bubbles.RemoveAt(i);
+                _particles.RemoveAt(i);
             }
         }
 
@@ -120,14 +140,100 @@ public sealed class Mascot : FrameworkElement
         InvalidateVisual();
     }
 
-    // Para onde a lupa está apontando: de -1 (esquerda) a 1 (direita)
-    private double Look => Mood == MascotMood.Searching ? Math.Sin(_time * 1.5) : 0;
+    private void SpawnForMood()
+    {
+        switch (Mood)
+        {
+            case MascotMood.Searching:
+            {
+                // Algo "encontrado" sobe da lupa
+                _nextParticle = _time + 0.6 + (_random.NextDouble() * 0.9);
+                var lens = LensCenter();
+                Add(ParticleKind.Star, lens.X + Spread(14), lens.Y - 6, Spread(30), -46, 0, 1.2, RandomBrand());
+                break;
+            }
 
-    private double Bob => Mood == MascotMood.Happy
-        ? -Math.Abs(Math.Sin(_time * 3.2)) * 9
-        : Math.Sin(_time * 2.2) * 4;
+            case MascotMood.Sweeping:
+            {
+                // Poeira saindo da vassoura
+                _nextParticle = _time + 0.12;
+                var broom = BroomTip();
+                var direction = Math.Cos(_time * 4) > 0 ? 1 : -1;
+                Add(ParticleKind.Dust, broom.X + Spread(10), broom.Y - 4, direction * (20 + (_random.NextDouble() * 40)), -20 - (_random.NextDouble() * 30), 30, 0.7, s_dust);
+                break;
+            }
+
+            case MascotMood.Celebrating:
+                _nextParticle = _time + 0.35;
+                Confetti(2);
+                break;
+
+            case MascotMood.Worried:
+                _nextParticle = _time + 1.6;
+                Add(ParticleKind.Drop, 150, 60, 6, 10, 70, 1.1, s_drop);
+                break;
+
+            case MascotMood.Sleeping:
+                _nextParticle = _time + 1.3;
+                Add(ParticleKind.Z, 140, 46, 12, -22, 0, 2.4, Color.FromRgb(0xC4, 0xC9, 0xD6));
+                break;
+
+            default:
+                _nextParticle = _time + 1;
+                break;
+        }
+    }
+
+    private void Confetti(int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var angle = -Math.PI / 2 + Spread(2.6);
+            var speed = 90 + (_random.NextDouble() * 110);
+            Add(_random.NextDouble() < 0.5 ? ParticleKind.Star : ParticleKind.Dot, 100 + Spread(40), 70,
+                Math.Cos(angle) * speed, Math.Sin(angle) * speed, 220, 1.1 + (_random.NextDouble() * 0.5),
+                _random.NextDouble() < 0.3 ? s_amber : RandomBrand());
+        }
+    }
+
+    private void Add(ParticleKind kind, double x, double y, double vx, double vy, double gravity, double life, Color color) =>
+        _particles.Add(new Particle
+        {
+            Kind = kind,
+            X = x,
+            Y = y,
+            VelocityX = vx,
+            VelocityY = vy,
+            Gravity = gravity,
+            Life = life,
+            Color = color,
+            Size = 0.8 + (_random.NextDouble() * 0.5),
+        });
+
+    private double Spread(double range) => (_random.NextDouble() - 0.5) * range;
+
+    private Color RandomBrand() => _random.NextDouble() < 0.5 ? s_teal : s_violet;
+
+    // Para onde a Clari está olhando: de -1 (esquerda) a 1 (direita)
+    private double Look => Mood switch
+    {
+        MascotMood.Searching => Math.Sin(_time * 1.5),
+        MascotMood.Sweeping => Math.Sin(_time * 4) * 0.7,
+        _ => 0,
+    };
+
+    private double Bob => Mood switch
+    {
+        MascotMood.Happy => -Math.Abs(Math.Sin(_time * 3.2)) * 9,
+        MascotMood.Celebrating => -Math.Abs(Math.Sin(_time * 4.4)) * 20,
+        MascotMood.Sleeping => Math.Sin(_time * 1.2) * 2.5,
+        MascotMood.Sweeping => -Math.Abs(Math.Sin(_time * 8)) * 3,
+        _ => Math.Sin(_time * 2.2) * 4,
+    };
 
     private Point LensCenter() => new(100 + (Look * 56), 168 + (Math.Cos(_time * 3) * 3) + (Bob * 0.3));
+
+    private Point BroomTip() => new(112 + (Math.Sin(_time * 4) * 40), 184);
 
     protected override void OnRender(DrawingContext drawingContext)
     {
@@ -143,15 +249,32 @@ public sealed class Mascot : FrameworkElement
         var bob = Bob;
         var look = Look;
 
-        // Sombra no chão: menor quando ele sobe
-        var shadow = 1 + (bob / 40);
+        // Sombra no chão: menor quando ela sobe
+        var shadow = 1 + (bob / 50);
         drawingContext.DrawEllipse(Frozen(WithAlpha(Colors.Black, 0.32)), null, new Point(100, 188), 46 * shadow, 7 * shadow);
 
-        drawingContext.PushTransform(new TranslateTransform(0, bob));
-        drawingContext.PushTransform(new RotateTransform(look * 4, 100, 150));
+        if (Mood == MascotMood.Sweeping)
+        {
+            DrawBroom(drawingContext, bob);
+        }
+
+        var shiver = Mood == MascotMood.Worried ? Math.Sin(_time * 34) * 0.9 : 0;
+        var breath = Mood == MascotMood.Sleeping ? 1 + (Math.Sin(_time * 1.2) * 0.02) : 1;
+        var tilt = Mood switch
+        {
+            MascotMood.Sweeping => Math.Sin(_time * 4) * 5,
+            MascotMood.Sleeping => 6,
+            _ => look * 4,
+        };
+
+        drawingContext.PushTransform(new TranslateTransform(shiver, bob));
+        drawingContext.PushTransform(new ScaleTransform(breath, 2 - breath, 100, 166));
+        drawingContext.PushTransform(new RotateTransform(tilt, 100, 150));
         DrawAntenna(drawingContext);
         DrawBody(drawingContext);
         DrawFace(drawingContext, look);
+        DrawArms(drawingContext);
+        drawingContext.Pop();
         drawingContext.Pop();
         drawingContext.Pop();
 
@@ -159,24 +282,10 @@ public sealed class Mascot : FrameworkElement
         {
             DrawMagnifier(drawingContext, bob);
         }
-        else
-        {
-            DrawWave(drawingContext, bob);
-        }
 
-        foreach (var bubble in _bubbles)
+        foreach (var particle in _particles)
         {
-            var t = bubble.Age / bubble.Life;
-            var p = new Point(bubble.X + (bubble.Drift * t), bubble.Y - (46 * t));
-            var brush = Frozen(WithAlpha(bubble.Color, (1 - t) * 0.95));
-            if (bubble.Star)
-            {
-                drawingContext.DrawGeometry(brush, null, Celebration.SparkleAt(p, 6 * (1 - (t * 0.4))));
-            }
-            else
-            {
-                drawingContext.DrawEllipse(brush, null, p, 2.6, 2.6);
-            }
+            DrawParticle(drawingContext, particle);
         }
 
         drawingContext.Pop();
@@ -189,22 +298,27 @@ public sealed class Mascot : FrameworkElement
         stem.Freeze();
         dc.DrawLine(stem, new Point(100, 52), new Point(100, 34));
 
-        var twinkle = Mood == MascotMood.Happy ? 1.25 + (Math.Sin(_time * 8) * 0.15) : 1 + (Math.Sin(_time * 4) * 0.12);
-        var glow = new RadialGradientBrush(WithAlpha(s_teal, 0.55), WithAlpha(s_teal, 0));
+        var twinkle = Mood switch
+        {
+            MascotMood.Happy or MascotMood.Celebrating => 1.25 + (Math.Sin(_time * 8) * 0.15),
+            MascotMood.Sleeping => 0.75,
+            _ => 1 + (Math.Sin(_time * 4) * 0.12),
+        };
+        var light = Mood == MascotMood.Sleeping ? 0.25 : Mood == MascotMood.Worried ? 0.35 : 0.55;
+        var glow = new RadialGradientBrush(WithAlpha(Mood == MascotMood.Worried ? s_amber : s_teal, light), WithAlpha(s_teal, 0));
         glow.Freeze();
         dc.DrawEllipse(glow, null, new Point(100, 26), 18 * twinkle, 18 * twinkle);
         dc.PushTransform(new RotateTransform(Math.Sin(_time * 1.4) * 12, 100, 26));
-        dc.DrawGeometry(Frozen(Colors.White), null, Celebration.SparkleAt(new Point(100, 26), 11 * twinkle));
+        var star = Mood == MascotMood.Sleeping ? WithAlpha(Colors.White, 0.6) : Colors.White;
+        dc.DrawGeometry(Frozen(star), null, Celebration.SparkleAt(new Point(100, 26), 11 * twinkle));
         dc.Pop();
     }
 
     private static void DrawBody(DrawingContext dc)
     {
-        var fill = new LinearGradientBrush(s_teal, s_violet, new Point(0.15, 0), new Point(0.85, 1));
-        fill.Freeze();
         var body = new RectangleGeometry(new Rect(40, 50, 120, 116), 54, 52);
         body.Freeze();
-        dc.DrawGeometry(fill, null, body);
+        dc.DrawGeometry(BodyBrush(), null, body);
 
         // Brilho de cima, para dar volume
         var shine = new RadialGradientBrush(WithAlpha(Colors.White, 0.38), WithAlpha(Colors.White, 0))
@@ -216,12 +330,64 @@ public sealed class Mascot : FrameworkElement
         };
         shine.Freeze();
         dc.DrawGeometry(shine, null, body);
+    }
 
-        // Bracinho esquerdo, parado
-        var arm = new Pen(fill, 10) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+    private void DrawArms(DrawingContext dc)
+    {
+        var brush = BodyBrush();
+        var arm = new Pen(brush, 10) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         arm.Freeze();
-        dc.DrawLine(arm, new Point(46, 124), new Point(30, 142));
-        dc.DrawEllipse(fill, null, new Point(29, 143), 8, 8);
+
+        void Limb(Point from, Point to)
+        {
+            dc.DrawLine(arm, from, to);
+            dc.DrawEllipse(brush, null, to, 8, 8);
+        }
+
+        var leftShoulder = new Point(48, 122);
+        var rightShoulder = new Point(152, 122);
+        switch (Mood)
+        {
+            case MascotMood.Happy:
+            {
+                Limb(leftShoulder, new Point(30, 142));
+                var swing = Math.Sin(_time * 7) * 7;
+                Limb(new Point(152, 118), new Point(173 + swing, 92));
+                break;
+            }
+
+            case MascotMood.Celebrating:
+            {
+                var swing = Math.Sin(_time * 9) * 6;
+                Limb(new Point(48, 116), new Point(22 - swing, 82));
+                Limb(new Point(152, 116), new Point(178 + swing, 82));
+                break;
+            }
+
+            case MascotMood.Worried:
+                // Mãos juntinhas na frente, nervosa
+                Limb(leftShoulder, new Point(78, 156));
+                Limb(rightShoulder, new Point(122, 156));
+                break;
+
+            case MascotMood.Sweeping:
+            {
+                // As duas mãos seguram o cabo da vassoura
+                var grip = BroomGrip();
+                Limb(new Point(56, 140), new Point(grip.X - 10, grip.Y - 4));
+                Limb(rightShoulder, new Point(grip.X + 4, grip.Y + 6));
+                break;
+            }
+
+            case MascotMood.Searching:
+                Limb(leftShoulder, new Point(30, 142)); // o direito segura a lupa
+                break;
+
+            default:
+                Limb(leftShoulder, new Point(32, 146));
+                Limb(rightShoulder, new Point(168, 146));
+                break;
+        }
     }
 
     private void DrawFace(DrawingContext dc, double look)
@@ -230,80 +396,172 @@ public sealed class Mascot : FrameworkElement
         visor.Freeze();
         dc.DrawGeometry(Frozen(s_visor), null, visor);
 
-        // Bochechas
-        var cheek = Frozen(WithAlpha(s_cheek, 0.45));
+        var cheekAlpha = Mood is MascotMood.Happy or MascotMood.Celebrating ? 0.6 : 0.4;
+        var cheek = Frozen(WithAlpha(s_cheek, cheekAlpha));
         dc.DrawEllipse(cheek, null, new Point(52, 132), 8, 5);
         dc.DrawEllipse(cheek, null, new Point(148, 132), 8, 5);
 
-        var eyeShift = look * 7;
-        var eyeY = 99.0;
-        if (Mood == MascotMood.Happy)
+        var shift = look * 7;
+        const double eyeY = 99;
+        var white = Frozen(Colors.White);
+        var line = new Pen(white, 5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        line.Freeze();
+
+        switch (Mood)
         {
-            // Olhos fechados de alegria: dois arcos
-            var happy = new Pen(Frozen(Colors.White), 5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            happy.Freeze();
-            foreach (var x in new[] { 82.0, 118.0 })
-            {
-                var arc = new StreamGeometry();
-                using (var ctx = arc.Open())
+            case MascotMood.Happy:
+                foreach (var x in new[] { 82.0, 118.0 })
                 {
-                    ctx.BeginFigure(new Point(x - 8, eyeY + 3), false, false);
-                    ctx.QuadraticBezierTo(new Point(x, eyeY - 9), new Point(x + 8, eyeY + 3), true, false);
+                    dc.DrawGeometry(null, line, Curve(new Point(x - 8, eyeY + 3), new Point(x, eyeY - 9), new Point(x + 8, eyeY + 3)));
                 }
 
-                arc.Freeze();
-                dc.DrawGeometry(null, happy, arc);
-            }
-        }
-        else
-        {
-            var blinking = _time >= _nextBlink && _time <= _nextBlink + 0.14;
-            var height = blinking ? 3 : 20;
-            var eye = Frozen(Colors.White);
-            foreach (var x in new[] { 82.0, 118.0 })
-            {
-                var rect = new Rect(x - 6 + eyeShift, eyeY - (height / 2), 12, height);
-                dc.DrawRoundedRectangle(eye, null, rect, 6, Math.Min(6, height / 2));
-                if (!blinking)
+                break;
+
+            case MascotMood.Celebrating:
+                foreach (var x in new[] { 82.0, 118.0 })
                 {
-                    dc.DrawEllipse(Frozen(WithAlpha(s_teal, 0.9)), null, new Point(x + eyeShift + 1.5, eyeY - 4), 2.2, 2.2);
+                    dc.DrawGeometry(white, null, Celebration.SparkleAt(new Point(x, eyeY), 11 + (Math.Sin(_time * 10) * 1.5)));
                 }
+
+                break;
+
+            case MascotMood.Sleeping:
+                foreach (var x in new[] { 82.0, 118.0 })
+                {
+                    dc.DrawGeometry(null, line, Curve(new Point(x - 8, eyeY), new Point(x, eyeY + 7), new Point(x + 8, eyeY)));
+                }
+
+                break;
+
+            default:
+            {
+                var blinking = _time >= _nextBlink && _time <= _nextBlink + 0.14;
+                var height = blinking ? 3 : Mood == MascotMood.Worried ? 16 : 20;
+                foreach (var x in new[] { 82.0, 118.0 })
+                {
+                    var rect = new Rect(x - 6 + shift, eyeY - (height / 2), 12, height);
+                    dc.DrawRoundedRectangle(white, null, rect, 6, Math.Min(6, height / 2));
+                    if (!blinking)
+                    {
+                        dc.DrawEllipse(Frozen(WithAlpha(s_teal, 0.9)), null, new Point(x + shift + 1.5, eyeY - 3), 2.2, 2.2);
+                    }
+                }
+
+                if (Mood == MascotMood.Worried)
+                {
+                    // Sobrancelhas inclinadas para cima no meio
+                    var brow = new Pen(white, 3.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+                    brow.Freeze();
+                    dc.DrawLine(brow, new Point(73, 86), new Point(89, 81));
+                    dc.DrawLine(brow, new Point(127, 86), new Point(111, 81));
+                }
+
+                break;
             }
         }
 
-        // Boca: um sorrisinho
-        var mouth = new Pen(Frozen(WithAlpha(s_teal, 0.95)), 3.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        mouth.Freeze();
-        var smile = new StreamGeometry();
-        var open = Mood == MascotMood.Happy ? 7 : 4;
-        using (var ctx = smile.Open())
+        // Boca
+        var mouthPen = new Pen(Frozen(WithAlpha(s_teal, 0.95)), 3.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        mouthPen.Freeze();
+        var mx = 100 + (shift * 0.6);
+        switch (Mood)
         {
-            ctx.BeginFigure(new Point(93 + (eyeShift * 0.6), 117), false, false);
-            ctx.QuadraticBezierTo(new Point(100 + (eyeShift * 0.6), 117 + open), new Point(107 + (eyeShift * 0.6), 117), true, false);
+            case MascotMood.Celebrating:
+            {
+                // Boca aberta de alegria
+                var open = new StreamGeometry();
+                using (var ctx = open.Open())
+                {
+                    ctx.BeginFigure(new Point(mx - 9, 114), true, true);
+                    ctx.LineTo(new Point(mx + 9, 114), false, false);
+                    ctx.QuadraticBezierTo(new Point(mx, 132), new Point(mx - 9, 114), false, true);
+                }
+
+                open.Freeze();
+                dc.DrawGeometry(Frozen(s_teal), null, open);
+                break;
+            }
+
+            case MascotMood.Worried:
+            {
+                // Boquinha ondulada
+                var wave = new StreamGeometry();
+                using (var ctx = wave.Open())
+                {
+                    ctx.BeginFigure(new Point(mx - 9, 119), false, false);
+                    ctx.QuadraticBezierTo(new Point(mx - 4.5, 115), new Point(mx, 119), true, false);
+                    ctx.QuadraticBezierTo(new Point(mx + 4.5, 123), new Point(mx + 9, 119), true, false);
+                }
+
+                wave.Freeze();
+                dc.DrawGeometry(null, mouthPen, wave);
+                break;
+            }
+
+            case MascotMood.Sleeping:
+                dc.DrawEllipse(null, mouthPen, new Point(mx, 119), 3, 3 + (Math.Sin(_time * 1.2) * 0.8));
+                break;
+
+            default:
+            {
+                var open = Mood == MascotMood.Happy ? 7 : Mood == MascotMood.Sweeping ? 5 : 4;
+                dc.DrawGeometry(null, mouthPen, Curve(new Point(mx - 7, 117), new Point(mx, 117 + open), new Point(mx + 7, 117)));
+                break;
+            }
+        }
+    }
+
+    private Point BroomGrip() => new(150 + (Math.Sin(_time * 4) * 10), 150);
+
+    private void DrawBroom(DrawingContext dc, double bob)
+    {
+        var tip = BroomTip();
+        var grip = BroomGrip();
+        var top = new Point(grip.X + 14, grip.Y - 34 + bob);
+
+        var stick = new Pen(Frozen(Color.FromRgb(0xA8, 0x7B, 0x52)), 5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        stick.Freeze();
+        dc.DrawLine(stick, top, new Point(tip.X, tip.Y - 16));
+
+        // Cerdas: um trapézio âmbar com linhas
+        var angle = Math.Atan2(tip.Y - top.Y, tip.X - top.X) * 180 / Math.PI - 90;
+        dc.PushTransform(new RotateTransform(angle, tip.X, tip.Y - 12));
+        var bristles = new StreamGeometry();
+        using (var ctx = bristles.Open())
+        {
+            ctx.BeginFigure(new Point(tip.X - 7, tip.Y - 18), true, true);
+            ctx.LineTo(new Point(tip.X + 7, tip.Y - 18), false, false);
+            ctx.LineTo(new Point(tip.X + 15, tip.Y + 2), false, false);
+            ctx.LineTo(new Point(tip.X - 15, tip.Y + 2), false, false);
         }
 
-        smile.Freeze();
-        dc.DrawGeometry(null, mouth, smile);
+        bristles.Freeze();
+        dc.DrawGeometry(Frozen(s_amber), null, bristles);
+        var lines = new Pen(Frozen(WithAlpha(Color.FromRgb(0x7C, 0x4A, 0x03), 0.6)), 1.4);
+        lines.Freeze();
+        for (var i = -2; i <= 2; i++)
+        {
+            dc.DrawLine(lines, new Point(tip.X + (i * 2.4), tip.Y - 14), new Point(tip.X + (i * 5.5), tip.Y + 1));
+        }
+
+        dc.Pop();
     }
 
     private void DrawMagnifier(DrawingContext dc, double bob)
     {
         var lens = LensCenter();
         var shoulder = new Point(150, 122 + bob);
-
-        var armBrush = new LinearGradientBrush(s_teal, s_violet, 45);
-        armBrush.Freeze();
-        var arm = new Pen(armBrush, 10) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        var brush = BodyBrush();
+        var arm = new Pen(brush, 10) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         arm.Freeze();
         var hand = new Point(lens.X + 14, lens.Y - 14);
         dc.DrawLine(arm, shoulder, hand);
-        dc.DrawEllipse(armBrush, null, hand, 7, 7);
 
         var handle = new Pen(Frozen(Color.FromRgb(0x47, 0x4F, 0x66)), 7) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         handle.Freeze();
         dc.DrawLine(handle, hand, new Point(lens.X + 9, lens.Y - 9));
+        dc.DrawEllipse(brush, null, hand, 7, 7);
 
-        // Lente: vidro com brilho e aro
         var glass = new RadialGradientBrush(WithAlpha(s_teal, 0.35), WithAlpha(s_teal, 0.12));
         glass.Freeze();
         var rim = new Pen(Frozen(Color.FromRgb(0xE7, 0xEA, 0xF2)), 4.5);
@@ -322,16 +580,84 @@ public sealed class Mascot : FrameworkElement
         dc.DrawGeometry(null, glint, arc);
     }
 
-    // Feliz: o braço direito acena
-    private void DrawWave(DrawingContext dc, double bob)
+    private static void DrawParticle(DrawingContext dc, Particle p)
     {
-        var brush = new LinearGradientBrush(s_teal, s_violet, 45);
+        var t = p.Age / p.Life;
+        var fade = p.Kind == ParticleKind.Z ? Math.Min(1, t * 4) * (1 - t) : 1 - t;
+        var brush = Frozen(WithAlpha(p.Color, fade * (p.Kind == ParticleKind.Dust ? 0.6 : 0.95)));
+        var at = new Point(p.X, p.Y);
+        switch (p.Kind)
+        {
+            case ParticleKind.Star:
+                dc.DrawGeometry(brush, null, Celebration.SparkleAt(at, 6 * p.Size * (1 - (t * 0.4))));
+                break;
+
+            case ParticleKind.Dust:
+            {
+                var r = (3 + (t * 7)) * p.Size;
+                dc.DrawEllipse(brush, null, at, r, r);
+                break;
+            }
+
+            case ParticleKind.Drop:
+            {
+                var drop = new StreamGeometry();
+                using (var ctx = drop.Open())
+                {
+                    ctx.BeginFigure(new Point(at.X, at.Y - 7), true, true);
+                    ctx.QuadraticBezierTo(new Point(at.X + 6, at.Y + 1), new Point(at.X, at.Y + 4), false, true);
+                    ctx.QuadraticBezierTo(new Point(at.X - 6, at.Y + 1), new Point(at.X, at.Y - 7), false, true);
+                }
+
+                drop.Freeze();
+                dc.DrawGeometry(brush, null, drop);
+                break;
+            }
+
+            case ParticleKind.Z:
+            {
+                // Um "Z" desenhado em três traços, crescendo enquanto sobe
+                var s = 5 + (t * 6);
+                var pen = new Pen(brush, 2.6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+                pen.Freeze();
+                var z = new StreamGeometry();
+                using (var ctx = z.Open())
+                {
+                    ctx.BeginFigure(new Point(at.X - s, at.Y - s), false, false);
+                    ctx.LineTo(new Point(at.X + s, at.Y - s), true, true);
+                    ctx.LineTo(new Point(at.X - s, at.Y + s), true, true);
+                    ctx.LineTo(new Point(at.X + s, at.Y + s), true, true);
+                }
+
+                z.Freeze();
+                dc.DrawGeometry(null, pen, z);
+                break;
+            }
+
+            default:
+                dc.DrawEllipse(brush, null, at, 2.6 * p.Size, 2.6 * p.Size);
+                break;
+        }
+    }
+
+    private static StreamGeometry Curve(Point start, Point control, Point end)
+    {
+        var geometry = new StreamGeometry();
+        using (var ctx = geometry.Open())
+        {
+            ctx.BeginFigure(start, false, false);
+            ctx.QuadraticBezierTo(control, end, true, false);
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private static LinearGradientBrush BodyBrush()
+    {
+        var brush = new LinearGradientBrush(s_teal, s_violet, new Point(0.15, 0), new Point(0.85, 1));
         brush.Freeze();
-        var arm = new Pen(brush, 10) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        arm.Freeze();
-        var swing = Math.Sin(_time * 7) * 7;
-        dc.DrawLine(arm, new Point(152, 118 + bob), new Point(172 + swing, 94 + bob));
-        dc.DrawEllipse(brush, null, new Point(173 + swing, 92 + bob), 8, 8);
+        return brush;
     }
 
     private static SolidColorBrush Frozen(Color color)
@@ -344,19 +670,34 @@ public sealed class Mascot : FrameworkElement
     private static Color WithAlpha(Color color, double alpha) =>
         Color.FromArgb((byte)(255 * Math.Clamp(alpha, 0, 1)), color.R, color.G, color.B);
 
-    private sealed class Bubble
+    private enum ParticleKind
     {
-        public double X { get; init; }
+        Star,
+        Dot,
+        Dust,
+        Drop,
+        Z,
+    }
 
-        public double Y { get; init; }
+    private sealed class Particle
+    {
+        public ParticleKind Kind { get; init; }
 
-        public double Drift { get; init; }
+        public double X { get; set; }
+
+        public double Y { get; set; }
+
+        public double VelocityX { get; init; }
+
+        public double VelocityY { get; set; }
+
+        public double Gravity { get; init; }
 
         public double Life { get; init; }
 
         public double Age { get; set; }
 
-        public bool Star { get; init; }
+        public double Size { get; init; }
 
         public Color Color { get; init; }
     }

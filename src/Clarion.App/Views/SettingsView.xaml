@@ -92,7 +92,9 @@
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="Ver no GitHub" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
                   Command="{Binding OpenRepositoryCommand}" />
-<StackPanel VerticalAlignment="Center">
+          <controls:Mascot DockPanel.Dock="Right" Mood="Happy" Width="96" Height="96" Margin="0,-16,16,-16"
+                           AutomationProperties.Name="Clari, a mascote do Clarion" />
+          <StackPanel VerticalAlignment="Center">
             <Image Source="pack://application:,,,/Clarion;component/Assets/clarion-horizontal.png" Height="46" HorizontalAlignment="Left"
                    RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Clarion" />
             <TextBlock Style="{StaticResource LabelText}" Margin="2,8,0,0">

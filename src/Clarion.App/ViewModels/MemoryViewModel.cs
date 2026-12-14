@@ -224,20 +224,58 @@ public sealed partial class MemoryViewModel : ObservableObject
     private async Task CleanNowAsync()
     {
         IsCleaning = true;
+        PopupPercent = UsedPercent;
+        PopupTitle = "Liberando memória";
+        PopupText = "A Clari está tirando dos programas a memória que eles não estão usando.";
+        IsPopupWorking = true;
+        IsPopupOpen = true;
         try
         {
-            var result = await _cleaner.CleanAsync(CurrentTargets(), _autoClean.ExcludedProcesses, AutoCleanReason.Manual);
+            // A animação dura pelo menos uns 3 s, mesmo que a limpeza seja instantânea.
+            var clean = _cleaner.CleanAsync(CurrentTargets(), _autoClean.ExcludedProcesses, AutoCleanReason.Manual);
+            await Task.WhenAll(clean, Task.Delay(3000));
+            var result = await clean;
             if (result is not null)
             {
                 ShowResult(result);
                 _monitor.Sample();
+                PopupPercent = result.After.UsedPercent;
+                PopupTitle = result.FreedBytes > 0 ? $"{ByteSize.Format(result.FreedBytes)} liberados" : "A memória já estava leve";
+                PopupText = $"{result.Details.ProcessesTrimmed} programas otimizados  ·  uso foi de {result.Before.UsedPercent:0}% para {result.After.UsedPercent:0}%";
             }
+            else
+            {
+                PopupTitle = "Não deu para limpar agora";
+                PopupText = "Tente de novo em alguns segundos.";
+            }
+
+            IsPopupWorking = false;
+            await Task.Delay(2200);
         }
         finally
         {
+            IsPopupOpen = false;
+            IsPopupWorking = false;
             IsCleaning = false;
         }
     }
+
+    /// <summary>O pop-up animado da limpeza de memória está na tela.</summary>
+    [ObservableProperty]
+    public partial bool IsPopupOpen { get; set; }
+
+    /// <summary>Verdadeiro enquanto limpa; falso mostra o resultado (a Clari comemora).</summary>
+    [ObservableProperty]
+    public partial bool IsPopupWorking { get; set; }
+
+    [ObservableProperty]
+    public partial double PopupPercent { get; set; }
+
+    [ObservableProperty]
+    public partial string PopupTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string PopupText { get; set; } = string.Empty;
 
     [RelayCommand]
     private void RestartAsAdministrator() => _elevation.RestartAsAdministrator("memoria");

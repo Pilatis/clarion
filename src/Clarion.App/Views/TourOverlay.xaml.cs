@@ -48,7 +48,7 @@ public partial class TourOverlay : UserControl
         {
             if (_tour?.IsOpen == true && !_flying)
             {
-                _ = ShowStepAsync(_tour.Version, fly: false);
+                Show(_tour.Version, fly: false);
             }
         };
     }
@@ -89,7 +89,7 @@ public partial class TourOverlay : UserControl
         }
         else if (e.PropertyName == nameof(TourViewModel.Version) && _tour.IsOpen)
         {
-            _ = ShowStepAsync(_tour.Version, fly: true);
+            Show(_tour.Version, fly: true);
         }
     }
 
@@ -107,7 +107,7 @@ public partial class TourOverlay : UserControl
         Bubble.Opacity = 0;
         _shown = -1;
         Focus();
-        _ = ShowStepAsync(_tour!.Version, fly: true);
+        Show(_tour!.Version, fly: true);
     }
 
     private void Close()
@@ -124,6 +124,30 @@ public partial class TourOverlay : UserControl
             }
         };
         Root.BeginAnimation(OpacityProperty, fade);
+    }
+
+    /// <summary>
+    /// Mostra o passo sem deixar um erro sumir em silêncio: se algo falhar, o balão aparece
+    /// no meio da tela com a fala, para o tour nunca ficar só com a Clari parada.
+    /// </summary>
+    private async void Show(int version, bool fly)
+    {
+        try
+        {
+            await ShowStepAsync(version, fly);
+        }
+        catch (Exception error) when (error is InvalidOperationException or ArgumentException)
+        {
+            System.Diagnostics.Debug.WriteLine($"Tour: {error}");
+            if (_tour?.IsOpen == true)
+            {
+                Backdrop.MoveTo(Rect.Empty);
+                Bubble.Measure(new Size(Bubble.Width, double.PositiveInfinity));
+                Place(Bubble, new Point((ActualWidth - Bubble.Width) / 2, (ActualHeight - Bubble.DesiredSize.Height) / 2));
+                PopBubble();
+                StartTyping(_tour.Current.Text);
+            }
+        }
     }
 
     private async Task ShowStepAsync(int version, bool fly)
@@ -155,14 +179,7 @@ public partial class TourOverlay : UserControl
         // muda IsOpen e Version quase juntos), a que sobra ainda precisa fazer o balão aparecer.
         _shown = _tour.Index;
 
-        var target = step.Target is { } key ? Tour.Find(key) : null;
-        var hole = Rect.Empty;
-        if (target is not null)
-        {
-            hole = target.TransformToAncestor(Root).TransformBounds(new Rect(target.RenderSize));
-            hole.Inflate(10, 10);
-            hole.Intersect(new Rect(new Point(6, 6), new Size(Math.Max(0, ActualWidth - 12), Math.Max(0, ActualHeight - 12))));
-        }
+        var hole = FindHole(step.Target);
 
         Backdrop.MoveTo(hole);
 
@@ -210,6 +227,31 @@ public partial class TourOverlay : UserControl
             _clariPos = clari;
             Place(Clari, clari);
             Land();
+        }
+    }
+
+    /// <summary>
+    /// A área a destacar, em coordenadas do tour. O elemento marcado fica em outra parte da janela
+    /// (não dentro do tour), então a conversão é pelo ancestral comum; se ele não estiver na tela,
+    /// o passo aparece no meio, sem destaque, em vez de travar.
+    /// </summary>
+    private Rect FindHole(string? key)
+    {
+        if (key is null || Tour.Find(key) is not { } target || PresentationSource.FromVisual(target) is null)
+        {
+            return Rect.Empty;
+        }
+
+        try
+        {
+            var hole = target.TransformToVisual(Root).TransformBounds(new Rect(target.RenderSize));
+            hole.Inflate(10, 10);
+            hole.Intersect(new Rect(new Point(6, 6), new Size(Math.Max(0, ActualWidth - 12), Math.Max(0, ActualHeight - 12))));
+            return hole;
+        }
+        catch (InvalidOperationException)
+        {
+            return Rect.Empty;
         }
     }
 

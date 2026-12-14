@@ -28,6 +28,9 @@ public sealed record AppSettings
 
     public bool StartWithWindows { get; init; }
 
+    /// <summary>Se o tour de boas-vindas da Clari já foi visto (ou pulado).</summary>
+    public bool TourSeen { get; init; }
+
     public ThemePreference Theme { get; init; } = ThemePreference.Dark;
 
     /// <summary>Categorias marcadas pelo usuário na última vez. Vazio usa o padrão de cada categoria.</summary>

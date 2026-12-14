@@ -48,13 +48,20 @@
       <DockPanel Margin="0,24,0,20">
         <controls:LogoMark DockPanel.Dock="Top" Width="50" Height="50" Margin="0,0,0,18" ToolTip="Clarion" />
         <Button DockPanel.Dock="Top" Width="48" Height="40" Margin="0,0,0,14" Style="{StaticResource GhostButton}" Padding="0"
-                Command="{Binding OpenPaletteCommand}" ToolTip="Buscar comando (Ctrl+K)" AutomationProperties.Name="Buscar comando">
+                controls:Tour.Key="busca" Command="{Binding OpenPaletteCommand}" ToolTip="Buscar comando (Ctrl+K)" AutomationProperties.Name="Buscar comando">
           <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="17" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </Button>
+
+        <!-- Ajuda: abre o tour da Clari -->
+        <Button DockPanel.Dock="Bottom" Width="48" Height="40" Margin="0,8,0,0" Style="{StaticResource GhostButton}" Padding="0"
+                controls:Tour.Key="ajuda" Command="{Binding Tour.StartCommand}" ToolTip="Tour da Clari: como usar o app"
+                AutomationProperties.Name="Ajuda">
+          <TextBlock Text="&#xE897;" Style="{StaticResource IconText}" FontSize="17" Foreground="{DynamicResource TextSecondaryBrush}" />
         </Button>
 
         <!-- Memória ao vivo no pé do trilho -->
         <Button DockPanel.Dock="Bottom" Width="56" Height="56" Margin="0,12,0,0" Style="{StaticResource GhostButton}" Padding="0"
-                Command="{Binding Home.NavigateCommand}" CommandParameter="memoria"
+                controls:Tour.Key="memoria-mini" Command="{Binding Home.NavigateCommand}" CommandParameter="memoria"
                 AutomationProperties.Name="Uso de memória">
           <Button.ToolTip>
             <TextBlock>
@@ -70,7 +77,7 @@
           </Grid>
         </Button>
 
-        <ListBox Style="{StaticResource NavRail}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+        <ListBox Style="{StaticResource NavRail}" controls:Tour.Key="menu" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
                  HorizontalAlignment="Center" AutomationProperties.Name="Navegação">
           <ListBox.ItemTemplate>
             <DataTemplate>
@@ -163,5 +170,8 @@
       </Border>
       </Grid>
     </Grid>
+
+    <!-- Tour da Clari: por cima de tudo -->
+    <local:TourOverlay x:Name="TourLayer" Grid.ColumnSpan="2" DataContext="{Binding Tour}" />
   </Grid>
 </Window>

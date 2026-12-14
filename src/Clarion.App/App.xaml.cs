@@ -85,6 +85,16 @@ public partial class App : Application
         if (!startMinimized)
         {
             ShowWindow();
+
+            // Primeira vez (ou primeira depois de atualizar): a Clari se apresenta.
+            if (!settings.Current.TourSeen && startPage is null)
+            {
+                _window.ContentRendered += async (_, _) =>
+                {
+                    await Task.Delay(700);
+                    main.Tour.Start();
+                };
+            }
         }
     }
 

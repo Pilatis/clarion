@@ -1,0 +1,79 @@
+<UserControl x:Class="Clarion.App.Views.TourOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Clarion.App.ViewModels"
+             xmlns:controls="clr-namespace:Clarion.App.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TourViewModel}"
+             Focusable="True" FocusVisualStyle="{x:Null}">
+  <!-- O tour da Clari: escurece a janela, destaca uma parte e ela explica num balão -->
+  <Grid x:Name="Root" Visibility="Collapsed" Background="Transparent">
+    <controls:TourBackdrop x:Name="Backdrop" IsHitTestVisible="False" />
+
+    <Canvas x:Name="Stage">
+      <controls:Mascot x:Name="Clari" Width="116" Height="116" Mood="Happy" AutomationProperties.Name="Clari" />
+
+      <Border x:Name="Bubble" Width="390" Style="{StaticResource Card}" Background="{DynamicResource DialogBrush}"
+              BorderBrush="{DynamicResource AccentStrokeBrush}" Padding="24,20,24,18" Opacity="0" RenderTransformOrigin="0.5,0.5"
+              MouseLeftButtonUp="OnBubbleClick" AutomationProperties.Name="{Binding Current.Title}">
+        <Border.RenderTransform>
+          <ScaleTransform />
+        </Border.RenderTransform>
+        <Border.Effect>
+          <DropShadowEffect Color="#2DD4BF" BlurRadius="40" ShadowDepth="0" Opacity="0.25" />
+        </Border.Effect>
+        <StackPanel>
+          <TextBlock Text="{Binding Current.Title}" Style="{StaticResource HeadlineText}" FontSize="22" Margin="0,0,0,8"
+                     TextWrapping="Wrap" />
+          <Grid>
+            <!-- Texto invisível com tudo, para o balão já nascer do tamanho certo enquanto o outro "digita" -->
+            <TextBlock Text="{Binding Current.Text}" Style="{StaticResource BodyText}" FontSize="14.5" LineHeight="22"
+                       TextWrapping="Wrap" Visibility="Hidden" />
+            <TextBlock x:Name="Typed" Style="{StaticResource BodyText}" FontSize="14.5" LineHeight="22" TextWrapping="Wrap" />
+          </Grid>
+
+          <DockPanel Margin="0,18,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" MinWidth="120" Command="{Binding NextCommand}"
+                    Content="{Binding NextText}" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="Voltar" Margin="0,0,6,0"
+                    Command="{Binding BackCommand}"
+                    Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibility}}" />
+            <Button DockPanel.Dock="Left" Style="{StaticResource GhostButton}" Content="{Binding SkipText}" Margin="-12,0,0,0"
+                    Command="{Binding CloseCommand}" />
+          </DockPanel>
+
+          <!-- Pontinhos do progresso -->
+          <DockPanel Margin="0,12,0,0" Visibility="{Binding StepText, Converter={StaticResource EmptyToCollapsed}}">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding StepText}" Style="{StaticResource CaptionText}" />
+            <ItemsControl ItemsSource="{Binding Dots}" Focusable="False" VerticalAlignment="Center">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:TourDot}">
+                  <Border x:Name="Dot" Width="7" Height="7" CornerRadius="3.5" Margin="0,0,6,0"
+                          Background="{DynamicResource SurfaceAltBrush}" />
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsDone}" Value="True">
+                      <Setter TargetName="Dot" Property="Background" Value="{DynamicResource AccentStrokeBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                      <Setter TargetName="Dot" Property="Width" Value="22" />
+                      <Setter TargetName="Dot" Property="Background" Value="{DynamicResource AccentGradientBrush}" />
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Canvas>
+
+    <controls:Celebration x:Name="Confetti" Origin="0.5,0.35" />
+  </Grid>
+</UserControl>

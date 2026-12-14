@@ -15,7 +15,8 @@ public sealed partial class MainViewModel : ObservableObject
         AnalyticsViewModel analytics,
         ProcessesViewModel processes,
         StartupViewModel startup,
-        SettingsViewModel settings)
+        SettingsViewModel settings,
+        Services.SettingsService settingsService)
     {
         Home = home;
         Cleanup = cleanup;
@@ -37,7 +38,12 @@ public sealed partial class MainViewModel : ObservableObject
         home.NavigateRequested += (_, key) => Navigate(key);
         analytics.NavigateRequested += (_, key) => Navigate(key);
         _commands = BuildCommands();
+        Tour = new TourViewModel(settingsService, Navigate, () => RunAsync("analisar-lixo"));
+        settings.TourRequested += (_, _) => Tour.Start();
     }
+
+    /// <summary>O tour de boas-vindas da Clari.</summary>
+    public TourViewModel Tour { get; }
 
     private readonly LargeFilesViewModel _largeFiles;
     private readonly SettingsViewModel _settings;
@@ -175,6 +181,9 @@ public sealed partial class MainViewModel : ObservableObject
             case "tema":
                 _settings.ToggleTheme();
                 break;
+            case "tour":
+                Tour.Start();
+                break;
         }
     }
 
@@ -213,6 +222,7 @@ public sealed partial class MainViewModel : ObservableObject
         "analisar-lixo" => "\uE721",
         "arquivos-pesados" => "\uEDA2",
         "tema" => "\uE793",
+        "tour" => "\uE897",
         _ => Items.FirstOrDefault(i => "ir:" + i.Key == id)?.Glyph ?? "\uE8A7",
     };
 
@@ -225,6 +235,7 @@ public sealed partial class MainViewModel : ObservableObject
             new("analisar-lixo", "Analisar lixo", "Ações", "temporarios cache navegador lixeira"),
             new("arquivos-pesados", "Analisar arquivos pesados", "Ações", "disco espaco grandes mapa"),
             new("tema", "Alternar tema claro e escuro", "Ações", "tema escuro claro aparencia"),
+            new("tour", "Ver o tour da Clari", "Ajuda", "ajuda tutorial boas vindas como usar clari"),
         ];
         for (var i = 0; i < Items.Count; i++)
         {

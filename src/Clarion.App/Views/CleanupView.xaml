@@ -61,7 +61,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel Margin="44,34,44,24" MaxWidth="1480">
-        <DockPanel Margin="0,0,0,26">
+        <DockPanel Margin="0,0,0,26" controls:Tour.Key="limpeza">
           <Button DockPanel.Dock="Right" Content="Analisar de novo" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
                   Command="{Binding AnalyzeCommand}"
                   Visibility="{Binding HasResults, Converter={StaticResource BoolToVisibility}}" />

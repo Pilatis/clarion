@@ -9,6 +9,12 @@ namespace Clarion.App.ViewModels;
 
 public sealed partial class SettingsViewModel : ObservableObject
 {
+    /// <summary>Pedido para abrir o tour de boas-vindas (botão "Ver o tour de novo").</summary>
+    public event EventHandler? TourRequested;
+
+    [RelayCommand]
+    private void ShowTour() => TourRequested?.Invoke(this, EventArgs.Empty);
+
     public const string RepositoryUrl = "https://github.com/Pilatis/clarion";
 
     private readonly SettingsService _settings;

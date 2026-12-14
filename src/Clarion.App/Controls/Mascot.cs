@@ -23,6 +23,9 @@ public enum MascotMood
 
     /// <summary>Dormindo: olhos fechados, respiração lenta e zzz subindo (nada para fazer).</summary>
     Sleeping,
+
+    /// <summary>Apontando: estica um braço na direção de <see cref="Mascot.PointAngle"/> e olha para lá.</summary>
+    Pointing,
 }
 
 /// <summary>
@@ -47,6 +50,12 @@ public sealed class Mascot : FrameworkElement
         nameof(Mood), typeof(MascotMood), typeof(Mascot),
         new FrameworkPropertyMetadata(MascotMood.Happy, FrameworkPropertyMetadataOptions.AffectsRender, OnMoodChanged));
 
+    public static readonly DependencyProperty PointAngleProperty = DependencyProperty.Register(
+        nameof(PointAngle), typeof(double), typeof(Mascot), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty IsTalkingProperty = DependencyProperty.Register(
+        nameof(IsTalking), typeof(bool), typeof(Mascot), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
     private readonly List<Particle> _particles = [];
     private readonly Random _random = new();
     private bool _running;
@@ -68,6 +77,23 @@ public sealed class Mascot : FrameworkElement
         get => (MascotMood)GetValue(MoodProperty);
         set => SetValue(MoodProperty, value);
     }
+
+    /// <summary>Para onde apontar no modo <see cref="MascotMood.Pointing"/>, em graus (0 = direita, 90 = baixo).</summary>
+    public double PointAngle
+    {
+        get => (double)GetValue(PointAngleProperty);
+        set => SetValue(PointAngleProperty, value);
+    }
+
+    /// <summary>Enquanto verdadeiro, a boca mexe como se ela estivesse falando.</summary>
+    public bool IsTalking
+    {
+        get => (bool)GetValue(IsTalkingProperty);
+        set => SetValue(IsTalkingProperty, value);
+    }
+
+    /// <summary>Solta um punhado de brilhos (usado quando ela chega num lugar novo).</summary>
+    public void Burst() => Confetti(12);
 
     private static void OnMoodChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -219,6 +245,7 @@ public sealed class Mascot : FrameworkElement
     {
         MascotMood.Searching => Math.Sin(_time * 1.5),
         MascotMood.Sweeping => Math.Sin(_time * 4) * 0.7,
+        MascotMood.Pointing => Math.Cos(PointAngle * Math.PI / 180) * 0.9,
         _ => 0,
     };
 
@@ -383,6 +410,21 @@ public sealed class Mascot : FrameworkElement
                 Limb(leftShoulder, new Point(30, 142)); // o direito segura a lupa
                 break;
 
+            case MascotMood.Pointing:
+            {
+                // Estica o braço do lado para onde aponta, com um tremidinho de ênfase; o outro fica na cintura
+                var angle = PointAngle * Math.PI / 180;
+                var left = Math.Cos(angle) < 0;
+                var shoulder = left ? leftShoulder : rightShoulder;
+                var reach = 46 + (Math.Sin(_time * 6) * 3);
+                var hand = new Point(shoulder.X + (Math.Cos(angle) * reach), shoulder.Y + (Math.Sin(angle) * reach));
+                Limb(left ? rightShoulder : leftShoulder, left ? new Point(160, 146) : new Point(40, 146));
+                Limb(shoulder, hand);
+                dc.DrawGeometry(Frozen(Colors.White), null, Celebration.SparkleAt(
+                    new Point(hand.X + (Math.Cos(angle) * 14), hand.Y + (Math.Sin(angle) * 14)), 5 + (Math.Sin(_time * 8) * 1.5)));
+                break;
+            }
+
             default:
                 Limb(leftShoulder, new Point(32, 146));
                 Limb(rightShoulder, new Point(168, 146));
@@ -464,6 +506,14 @@ public sealed class Mascot : FrameworkElement
         var mouthPen = new Pen(Frozen(WithAlpha(s_teal, 0.95)), 3.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         mouthPen.Freeze();
         var mx = 100 + (shift * 0.6);
+        if (IsTalking && Mood is not (MascotMood.Sleeping or MascotMood.Celebrating))
+        {
+            // Falando: a boca abre e fecha em ritmo irregular
+            var talk = Math.Abs(Math.Sin(_time * 13)) * (0.6 + (0.4 * Math.Abs(Math.Sin(_time * 3.1))));
+            dc.DrawEllipse(Frozen(s_teal), null, new Point(mx, 119), 6, 1.5 + (talk * 5.5));
+            return;
+        }
+
         switch (Mood)
         {
             case MascotMood.Celebrating:

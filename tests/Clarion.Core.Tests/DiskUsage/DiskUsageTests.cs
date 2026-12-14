@@ -49,7 +49,7 @@ public class DiskUsageScannerTests
     [Fact]
     public void Keeps_only_the_largest_files_in_order()
     {
-        var report = new DiskUsageScanner(Sample()).Scan(@"C:\", maxFiles: 3);
+        var report = new DiskUsageScanner(Sample()).Scan(@"C:\", maxFiles: 3, maxPerKind: 0);
 
         Assert.Equal(["pagefile.sys", "ferias.mp4", "aula.mkv"], report.LargestFiles.Select(f => f.Name));
         Assert.Equal(@"C:\Users\ana\Videos", report.LargestFiles[1].Folder);
@@ -72,6 +72,30 @@ public class DiskUsageScannerTests
         using var cts = new CancellationTokenSource();
         cts.Cancel();
         Assert.Throws<OperationCanceledException>(() => new DiskUsageScanner(Sample()).Scan(@"C:\", cancellationToken: cts.Token));
+    }
+
+    [Fact]
+    public void Small_kinds_still_have_their_largest_files_listed()
+    {
+        // Três vídeos grandes e muitas fotos pequenas: com só 3 vagas no geral, as fotos
+        // sumiriam. As vagas por tipo garantem as maiores de cada tipo.
+        var fs = new FakeFileSystem();
+        for (var i = 0; i < 3; i++)
+        {
+            fs.AddFile($@"C:\v\filme{i}.mp4", (500 + i) * Mb, DateTime.UtcNow);
+        }
+
+        for (var i = 0; i < 20; i++)
+        {
+            fs.AddFile($@"C:\f\foto{i:00}.jpg", (i + 1) * 1024, DateTime.UtcNow);
+        }
+
+        var report = new DiskUsageScanner(fs).Scan(@"C:\", maxFiles: 3, maxPerKind: 5);
+
+        var photos = report.LargestFiles.Where(f => f.Kind == FileKind.Imagem).Select(f => f.Name).ToList();
+        Assert.Equal(["foto19.jpg", "foto18.jpg", "foto17.jpg", "foto16.jpg", "foto15.jpg"], photos);
+        Assert.Equal(3, report.LargestFiles.Count(f => f.Kind == FileKind.Video));
+        Assert.Equal(20, report.Kinds.Single(k => k.Kind == FileKind.Imagem).Count);
     }
 
     [Fact]

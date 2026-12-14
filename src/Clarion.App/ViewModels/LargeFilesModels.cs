@@ -51,6 +51,11 @@ public sealed partial class LargeFileItem(LargeFile file, string? blockedReason,
 
     public string KindName => FileKinds.DisplayName(File.Kind);
 
+    /// <summary>Imagens, vídeos, áudio e documentos podem ser abertos direto pelo menu.</summary>
+    public bool CanOpen => Services.FileActions.CanOpen(File.Kind);
+
+    public string OpenText => Services.FileActions.OpenText(File.Kind);
+
     public string Glyph => File.Kind switch
     {
         FileKind.Video => "",
@@ -74,4 +79,17 @@ public sealed partial class LargeFileItem(LargeFile file, string? blockedReason,
 
     [ObservableProperty]
     public partial bool IsChecked { get; set; }
+}
+
+/// <summary>O que aparece em "Ver origem e detalhes" de um arquivo.</summary>
+public sealed record FileDetails(
+    LargeFileItem Item,
+    string Origin,
+    string CreatedText,
+    string ModifiedText,
+    string? DownloadedFrom,
+    string? DownloadPage,
+    string? ZoneText)
+{
+    public bool HasDownload => DownloadedFrom is not null || DownloadPage is not null || ZoneText is not null;
 }

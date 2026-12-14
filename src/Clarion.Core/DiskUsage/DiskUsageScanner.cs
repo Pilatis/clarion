@@ -16,13 +16,15 @@ public sealed class DiskUsageScanner(IFileSystem fileSystem)
         string rootPath,
         int maxFiles = 500,
         IProgress<DiskScanProgress>? progress = null,
+        int maxPerKind = 150,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxFiles);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxPerKind);
 
         var stopwatch = Stopwatch.StartNew();
-        var state = new ScanState(maxFiles, progress, cancellationToken);
+        var state = new ScanState(maxFiles, maxPerKind, progress, cancellationToken);
         var normalized = PathGuard.Normalize(rootPath);
         var root = new FolderUsage(normalized, DisplayName(normalized), parent: null);
 
@@ -30,8 +32,12 @@ public sealed class DiskUsageScanner(IFileSystem fileSystem)
         root.SortAndTrim(MinimumFolderSize);
         progress?.Report(new DiskScanProgress(state.Folders, state.Files, root.Size, normalized));
 
+        // Os maiores no geral mais os maiores de cada tipo: assim um tipo com muitos arquivos
+        // pequenos (fotos, documentos) ainda tem o que mostrar quando é filtrado.
         var largest = state.Largest.UnorderedItems
+            .Concat(state.LargestByKind.Values.SelectMany(q => q.UnorderedItems))
             .Select(i => i.Element)
+            .DistinctBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
             .OrderByDescending(f => f.Size)
             .ToList();
         var kinds = state.Kinds
@@ -79,7 +85,7 @@ public sealed class DiskUsageScanner(IFileSystem fileSystem)
         return string.IsNullOrEmpty(name) ? path : name;
     }
 
-    private sealed class ScanState(int maxFiles, IProgress<DiskScanProgress>? progress, CancellationToken cancellationToken)
+    private sealed class ScanState(int maxFiles, int maxPerKind, IProgress<DiskScanProgress>? progress, CancellationToken cancellationToken)
     {
         private long _lastReport = Environment.TickCount64;
 
@@ -94,6 +100,8 @@ public sealed class DiskUsageScanner(IFileSystem fileSystem)
         // Fila de prioridade pelo tamanho: o menor sai primeiro, então sobram os maiores.
         public PriorityQueue<LargeFile, long> Largest { get; } = new();
 
+        public Dictionary<FileKind, PriorityQueue<LargeFile, long>> LargestByKind { get; } = [];
+
         public Dictionary<FileKind, (long Size, long Count)> Kinds { get; } = [];
 
         public void AddKind(FileKind kind, long size)
@@ -104,13 +112,28 @@ public sealed class DiskUsageScanner(IFileSystem fileSystem)
 
         public void OfferLargest(LargeFile file)
         {
-            if (Largest.Count < maxFiles)
+            Offer(Largest, file, maxFiles);
+            if (maxPerKind > 0)
             {
-                Largest.Enqueue(file, file.Size);
+                if (!LargestByKind.TryGetValue(file.Kind, out var queue))
+                {
+                    queue = new PriorityQueue<LargeFile, long>();
+                    LargestByKind[file.Kind] = queue;
+                }
+
+                Offer(queue, file, maxPerKind);
             }
-            else if (Largest.TryPeek(out _, out var smallest) && file.Size > smallest)
+        }
+
+        private static void Offer(PriorityQueue<LargeFile, long> queue, LargeFile file, int limit)
+        {
+            if (queue.Count < limit)
             {
-                Largest.EnqueueDequeue(file, file.Size);
+                queue.Enqueue(file, file.Size);
+            }
+            else if (queue.TryPeek(out _, out var smallest) && file.Size > smallest)
+            {
+                queue.EnqueueDequeue(file, file.Size);
             }
         }
 

@@ -135,7 +135,6 @@ public partial class TourOverlay : UserControl
 
         var step = _tour.Current;
         var sameStep = _shown == _tour.Index;
-        _shown = _tour.Index;
 
         if (!sameStep)
         {
@@ -151,6 +150,10 @@ public partial class TourOverlay : UserControl
         {
             return;
         }
+
+        // Só conta como mostrado depois da espera: se outra chamada passou na frente (abrir o tour
+        // muda IsOpen e Version quase juntos), a que sobra ainda precisa fazer o balão aparecer.
+        _shown = _tour.Index;
 
         var target = step.Target is { } key ? Tour.Find(key) : null;
         var hole = Rect.Empty;

@@ -129,6 +129,13 @@ public sealed partial class LargeFilesViewModel : ObservableObject
     [ObservableProperty]
     public partial string FilesTitle { get; set; } = string.Empty;
 
+    /// <summary>Explica quando a lista mostra menos do que o total do tipo (ou nada).</summary>
+    [ObservableProperty]
+    public partial string? FilesNotice { get; set; }
+
+    private IReadOnlyList<KindUsage> _kinds = [];
+    private long _fileCount;
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RecycleSelectedCommand))]
     public partial long SelectedBytes { get; set; }
@@ -202,7 +209,7 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         try
         {
             var token = _cancellation.Token;
-            var report = await Task.Run(() => _scanner.Scan(location.Path, 600, progress, token), token);
+            var report = await Task.Run(() => _scanner.Scan(location.Path, 600, progress, cancellationToken: token), token);
             s_lastSizes[location.Path] = report.Root.Size;
             Percent = 100;
             EtaText = "Pronto!";
@@ -275,13 +282,84 @@ public sealed partial class LargeFilesViewModel : ObservableObject
     [RelayCommand]
     private static void OpenLocation(LargeFileItem? item)
     {
+        if (item is not null)
+        {
+            FileActions.ShowInFolder(item.File.Path);
+        }
+    }
+
+    [RelayCommand]
+    private static void OpenFile(LargeFileItem? item)
+    {
+        if (item is not null)
+        {
+            FileActions.Open(item.File.Path, item.File.Kind);
+        }
+    }
+
+    [RelayCommand]
+    private static void ShowProperties(LargeFileItem? item)
+    {
+        if (item is not null)
+        {
+            FileActions.ShowProperties(item.File.Path);
+        }
+    }
+
+    [RelayCommand]
+    private static void CopyPath(LargeFileItem? item)
+    {
+        if (item is not null)
+        {
+            FileActions.CopyPath(item.File.Path);
+        }
+    }
+
+    [RelayCommand]
+    private static void ToggleMark(LargeFileItem? item)
+    {
+        if (item is { CanRemove: true })
+        {
+            item.IsChecked = !item.IsChecked;
+        }
+    }
+
+    /// <summary>O arquivo aberto em "Ver origem e detalhes", ou nulo.</summary>
+    [ObservableProperty]
+    public partial FileDetails? Details { get; set; }
+
+    [RelayCommand]
+    private void ShowDetails(LargeFileItem? item)
+    {
         if (item is null)
         {
             return;
         }
 
-        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{item.File.Path}\"") { UseShellExecute = true })?.Dispose();
+        var culture = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+        string created;
+        try
+        {
+            created = File.GetCreationTime(item.File.Path).ToString("d 'de' MMMM 'de' yyyy, HH:mm", culture);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            created = "não disponível";
+        }
+
+        var download = FileActions.ReadDownloadOrigin(item.File.Path);
+        Details = new FileDetails(
+            item,
+            FileOrigin.Describe(item.File.Path),
+            created,
+            item.File.LastWriteTimeUtc.ToLocalTime().ToString("d 'de' MMMM 'de' yyyy, HH:mm", culture),
+            download?.HostUrl,
+            download?.ReferrerUrl,
+            download is null ? null : download.ZoneName);
     }
+
+    [RelayCommand]
+    private void CloseDetails() => Details = null;
 
     [RelayCommand]
     private void DismissStatus() => StatusText = null;
@@ -345,6 +423,8 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         _root = report.Root;
         _files.Clear();
         _files.AddRange(report.LargestFiles);
+        _kinds = report.Kinds;
+        _fileCount = report.FileCount;
         TotalBytes = report.Root.Size;
         SummaryText = $"{report.FileCount:N0} arquivos em {report.FolderCount:N0} pastas  ·  lido em {report.Elapsed.TotalSeconds:0} s";
 
@@ -420,9 +500,55 @@ public sealed partial class LargeFilesViewModel : ObservableObject
             Files.Add(item);
         }
 
-        var where = folder is null || folder.Parent is null ? "no total" : $"em {folder.Name}";
+        var atRoot = folder is null || folder.Parent is null;
+        var where = atRoot ? "no total" : $"em {folder!.Name}";
         FilesTitle = matches.Count == 0 ? "Nenhum arquivo grande aqui" : $"Maiores arquivos {where}";
+        FilesNotice = BuildNotice(kind, atRoot, matches);
         UpdateSelection();
+    }
+
+    /// <summary>
+    /// A lista guarda só os maiores arquivos de cada tipo (para não virar uma lista de centenas de
+    /// milhares de linhas). Quando um tipo tem muito mais arquivos do que aparecem, ou nenhum dentro
+    /// da pasta aberta, esta frase explica o porquê.
+    /// </summary>
+    private string? BuildNotice(FileKind? kind, bool atRoot, List<LargeFile> shown)
+    {
+        var shownBytes = ByteSize.Format(shown.Sum(f => f.Size));
+        if (!atRoot)
+        {
+            return shown.Count == 0
+                ? "Nenhum dos maiores arquivos da leitura está nesta pasta. Ela é feita de arquivos menores; o tamanho dela aparece no mapa acima."
+                : "Nesta pasta aparecem só os arquivos que estão entre os maiores da leitura. Os menores entram no tamanho da pasta, mas não na lista.";
+        }
+
+        if (kind is null)
+        {
+            return shown.Count < _fileCount
+                ? $"Mostrando os {shown.Count} maiores de {_fileCount:N0} arquivos lidos ({shownBytes}). O resto são arquivos menores."
+                : null;
+        }
+
+        var usage = _kinds.FirstOrDefault(k => k.Kind == kind);
+        if (usage is null)
+        {
+            return null;
+        }
+
+        var name = FileKinds.DisplayName(kind.Value).ToLower(System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+        if (shown.Count == 0)
+        {
+            return $"Os {usage.Count:N0} arquivos de {name} somam {ByteSize.Format(usage.Size)}, mas nenhum está entre os maiores. São muitos arquivos pequenos.";
+        }
+
+        if (shown.Count >= usage.Count)
+        {
+            return null;
+        }
+
+        var average = ByteSize.Format(usage.Size / Math.Max(1, usage.Count));
+        return $"Mostrando os {shown.Count} maiores de {usage.Count:N0} arquivos de {name}: {shownBytes} de {ByteSize.Format(usage.Size)}. "
+            + $"Os outros são pequenos (em média {average} cada) e por isso ficam fora da lista.";
     }
 
     private void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

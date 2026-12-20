@@ -149,7 +149,10 @@
               <!-- Analisando -->
               <StackPanel Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}}">
                 <ProgressBar Value="{Binding Cleanup.Progress, Mode=OneWay}" />
-                <TextBlock Text="{Binding Cleanup.ProgressText}" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                  <controls:BusyRing Width="18" Height="18" Thickness="2" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Cleanup.ProgressText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                </StackPanel>
               </StackPanel>
 
               <WrapPanel Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">

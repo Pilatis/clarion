@@ -66,6 +66,7 @@
           </Ellipse>
           <controls:RingGauge Value="{Binding PopupPercent}" Thickness="12" Margin="12" TrackBrush="{DynamicResource SurfaceAltBrush}"
                               FillBrush="{DynamicResource AccentGradientBrush}" />
+          <controls:BusyRing Thickness="3" Visibility="{Binding IsPopupWorking, Converter={StaticResource BoolToVisibility}}" />
           <controls:Mascot Width="160" Height="160" AutomationProperties.Name="Clari">
             <controls:Mascot.Style>
               <Style TargetType="controls:Mascot">

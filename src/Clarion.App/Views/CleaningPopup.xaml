@@ -78,8 +78,11 @@
         <TextBlock Text="{Binding CleaningTitle}" Style="{StaticResource HeadlineText}" TextAlignment="Center" Margin="0,6,0,4" />
         <TextBlock Text="{Binding CleaningText}" Style="{StaticResource LabelText}" FontSize="14" TextAlignment="Center" />
         <StackPanel Visibility="{Binding IsSceneActive, Converter={StaticResource BoolToVisibility}}" Margin="0,16,0,0">
-          <TextBlock controls:Motion.CountTo="{Binding RemainingBytes}" controls:Motion.CountFormat="bytes"
-                     Style="{StaticResource BigNumberText}" FontSize="44" HorizontalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <controls:BusyRing Width="38" Height="38" Thickness="3.5" Margin="0,0,14,0" VerticalAlignment="Center" />
+            <TextBlock controls:Motion.CountTo="{Binding RemainingBytes}" controls:Motion.CountFormat="bytes"
+                       Style="{StaticResource BigNumberText}" FontSize="44" />
+          </StackPanel>
           <TextBlock Text="ainda para remover" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
           <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" Height="6" Margin="0,16,0,0" />
         </StackPanel>

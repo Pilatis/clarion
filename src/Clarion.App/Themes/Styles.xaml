@@ -141,9 +141,23 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <!-- Barra de uma tarefa em andamento: além de encher, tem um brilho correndo para mostrar que não travou -->
   <Style TargetType="ProgressBar" BasedOn="{StaticResource Meter}">
     <Setter Property="Maximum" Value="100" />
     <Setter Property="Foreground" Value="{DynamicResource AccentGradientBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Border Background="{TemplateBinding Background}" CornerRadius="3">
+            <Grid x:Name="PART_Track" ClipToBounds="True">
+              <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="3">
+                <controls:Shimmer />
+              </Border>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
   <!-- Botões -->

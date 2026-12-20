@@ -230,7 +230,7 @@ public sealed partial class ProcessesViewModel : ObservableObject
             }
         }
 
-        CpuText = $"{snapshot.CpuPercent:0}%";
+        CpuText = Clarion.Core.Formatting.Percent.Format(snapshot.CpuPercent);
         Summary = $"{snapshot.Apps.Count} programas · {snapshot.ProcessCount} processos · {ByteSize.Format(snapshot.Apps.Sum(a => a.WorkingSetBytes))} em uso";
         EndCommand.NotifyCanExecuteChanged();
     }

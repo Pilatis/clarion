@@ -68,7 +68,7 @@ public sealed partial class AnalyticsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsLoading { get; set; } = true;
 
-    public string CpuText => $"{CpuPercent:0}%";
+    public string CpuText => Clarion.Core.Formatting.Percent.Format(CpuPercent);
 
     public string CpuPeakText => $"pico de {CpuPeak:0}% nos últimos 2 min";
 

@@ -48,7 +48,7 @@ public sealed partial class AppUsageItem(string name) : ObservableObject
 
     public string MemoryText => ByteSize.Format(MemoryBytes);
 
-    public string CpuText => CpuPercent < 0.1 ? "0%" : CpuPercent < 10 ? $"{CpuPercent:0.0}%" : $"{CpuPercent:0}%";
+    public string CpuText => Clarion.Core.Formatting.Percent.Format(CpuPercent);
 
     public string CountText => ProcessCount == 1 ? $"{Name}.exe" : $"{Name}.exe · {ProcessCount} processos";
 

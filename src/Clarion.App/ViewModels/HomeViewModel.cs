@@ -150,7 +150,7 @@ public sealed partial class HomeViewModel : ObservableObject
 
     private void OnUsageUpdated(object? sender, UsageSnapshot snapshot)
     {
-        _cpuTile.Value = $"{snapshot.CpuPercent:0}%";
+        _cpuTile.Value = Clarion.Core.Formatting.Percent.Format(snapshot.CpuPercent);
         _cpuTile.Caption = $"{Environment.ProcessorCount} núcleos · {snapshot.ProcessCount} processos";
         _cpuTile.Tone = snapshot.CpuPercent >= 85 ? TileTone.Warning : TileTone.Accent;
         _cpuTile.History.Add(snapshot.CpuPercent);

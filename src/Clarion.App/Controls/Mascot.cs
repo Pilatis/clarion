@@ -46,6 +46,18 @@ public sealed class Mascot : FrameworkElement
     private static readonly Color s_dust = Color.FromRgb(0x94, 0xA3, 0xB8);
     private static readonly Color s_drop = Color.FromRgb(0x7D, 0xD3, 0xFC);
 
+    // Braços e mãos usam o mesmo degradê do corpo, preso às coordenadas dele, para a cor bater
+    private static readonly Brush s_limbBrush = Frozen(new LinearGradientBrush(s_teal, s_violet, new Point(52, 50), new Point(148, 166))
+    {
+        MappingMode = BrushMappingMode.Absolute,
+    });
+
+    private static readonly Brush s_outlineBrush = Frozen(new SolidColorBrush(Color.FromArgb(0x70, 0x0B, 0x0E, 0x16)));
+    private static readonly Brush s_handShine = Frozen(new SolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF)));
+
+    private static readonly Pen s_limbPen = FrozenPen(s_limbBrush, 10);
+    private static readonly Pen s_limbOutline = FrozenPen(s_outlineBrush, 13);
+
     public static readonly DependencyProperty MoodProperty = DependencyProperty.Register(
         nameof(Mood), typeof(MascotMood), typeof(Mascot),
         new FrameworkPropertyMetadata(MascotMood.Happy, FrameworkPropertyMetadataOptions.AffectsRender, OnMoodChanged));
@@ -258,9 +270,9 @@ public sealed class Mascot : FrameworkElement
         _ => Math.Sin(_time * 2.2) * 4,
     };
 
-    private Point LensCenter() => new(100 + (Look * 56), 168 + (Math.Cos(_time * 3) * 3) + (Bob * 0.3));
+    private Point LensCenter() => new(100 + (Look * 50), 152 + (Math.Cos(_time * 3) * 3));
 
-    private Point BroomTip() => new(112 + (Math.Sin(_time * 4) * 40), 184);
+    private Point BroomTip() => new(140 + (Math.Sin(_time * 4) * 26), 184);
 
     protected override void OnRender(DrawingContext drawingContext)
     {
@@ -280,11 +292,6 @@ public sealed class Mascot : FrameworkElement
         var shadow = 1 + (bob / 50);
         drawingContext.DrawEllipse(Frozen(WithAlpha(Colors.Black, 0.32)), null, new Point(100, 188), 46 * shadow, 7 * shadow);
 
-        if (Mood == MascotMood.Sweeping)
-        {
-            DrawBroom(drawingContext, bob);
-        }
-
         var shiver = Mood == MascotMood.Worried ? Math.Sin(_time * 34) * 0.9 : 0;
         var breath = Mood == MascotMood.Sleeping ? 1 + (Math.Sin(_time * 1.2) * 0.02) : 1;
         var tilt = Mood switch
@@ -297,18 +304,26 @@ public sealed class Mascot : FrameworkElement
         drawingContext.PushTransform(new TranslateTransform(shiver, bob));
         drawingContext.PushTransform(new ScaleTransform(breath, 2 - breath, 100, 166));
         drawingContext.PushTransform(new RotateTransform(tilt, 100, 150));
+        // Tudo que ela segura vai junto com o corpo (balanço, inclinação, tremor), para as mãos
+        // nunca se soltarem da vassoura ou da lupa.
+        DrawArms(drawingContext, behind: true);
         DrawAntenna(drawingContext);
         DrawBody(drawingContext);
         DrawFace(drawingContext, look);
-        DrawArms(drawingContext);
-        drawingContext.Pop();
-        drawingContext.Pop();
-        drawingContext.Pop();
+        if (Mood == MascotMood.Sweeping)
+        {
+            DrawBroom(drawingContext);
+        }
 
         if (Mood == MascotMood.Searching)
         {
-            DrawMagnifier(drawingContext, bob);
+            DrawMagnifier(drawingContext);
         }
+
+        DrawArms(drawingContext, behind: false);
+        drawingContext.Pop();
+        drawingContext.Pop();
+        drawingContext.Pop();
 
         foreach (var particle in _particles)
         {
@@ -359,77 +374,113 @@ public sealed class Mascot : FrameworkElement
         dc.DrawGeometry(shine, null, body);
     }
 
-    private void DrawArms(DrawingContext dc)
+    /// <summary>
+    /// Os braços. Os que vão para fora são desenhados atrás do corpo, então o ombro "entra" nele
+    /// em vez de parecer um palito colado; os que ficam na frente (segurando a vassoura ou a lupa,
+    /// mãos juntas) vêm depois do rosto. Cada braço é uma curva com cotovelo, com um contorno
+    /// escuro fino para se separar do corpo, e a mão é uma bolinha com brilho.
+    /// </summary>
+    private void DrawArms(DrawingContext dc, bool behind)
     {
-        var brush = BodyBrush();
-        var arm = new Pen(brush, 10) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        arm.Freeze();
-
-        void Limb(Point from, Point to)
-        {
-            dc.DrawLine(arm, from, to);
-            dc.DrawEllipse(brush, null, to, 8, 8);
-        }
-
-        var leftShoulder = new Point(48, 122);
-        var rightShoulder = new Point(152, 122);
+        var left = new Point(52, 124);
+        var right = new Point(148, 124);
         switch (Mood)
         {
-            case MascotMood.Happy:
+            case MascotMood.Happy when behind:
             {
-                Limb(leftShoulder, new Point(30, 142));
-                var swing = Math.Sin(_time * 7) * 7;
-                Limb(new Point(152, 118), new Point(173 + swing, 92));
+                // Um braço relaxado, o outro acenando
+                var wave = Math.Sin(_time * 7);
+                Limb(dc, left, new Point(30, 150), -6);
+                Limb(dc, new Point(146, 116), new Point(176 + (wave * 6), 84 - (Math.Abs(wave) * 3)), 10);
                 break;
             }
 
-            case MascotMood.Celebrating:
+            case MascotMood.Celebrating when behind:
             {
                 var swing = Math.Sin(_time * 9) * 6;
-                Limb(new Point(48, 116), new Point(22 - swing, 82));
-                Limb(new Point(152, 116), new Point(178 + swing, 82));
+                Limb(dc, new Point(54, 114), new Point(24 - swing, 76), -10);
+                Limb(dc, new Point(146, 114), new Point(176 + swing, 76), 10);
                 break;
             }
 
-            case MascotMood.Worried:
-                // Mãos juntinhas na frente, nervosa
-                Limb(leftShoulder, new Point(78, 156));
-                Limb(rightShoulder, new Point(122, 156));
-                break;
-
-            case MascotMood.Sweeping:
+            case MascotMood.Worried when !behind:
             {
-                // As duas mãos seguram o cabo da vassoura
+                // Mãos juntinhas na frente da barriga, tremendo um pouco
+                var shake = Math.Sin(_time * 30) * 1.2;
+                Limb(dc, new Point(50, 128), new Point(90 + shake, 152), 8);
+                Limb(dc, new Point(150, 128), new Point(110 + shake, 152), -8);
+                break;
+            }
+
+            case MascotMood.Sweeping when !behind:
+            {
+                // As duas mãos no cabo, uma acima da outra
                 var grip = BroomGrip();
-                Limb(new Point(56, 140), new Point(grip.X - 10, grip.Y - 4));
-                Limb(rightShoulder, new Point(grip.X + 4, grip.Y + 6));
+                var (top, low) = BroomHandle(grip);
+                Limb(dc, right, Along(top, low, 0.3), -8);
+                Limb(dc, new Point(62, 140), Along(top, low, 0.62), 10);
                 break;
             }
 
             case MascotMood.Searching:
-                Limb(leftShoulder, new Point(30, 142)); // o direito segura a lupa
+                if (behind)
+                {
+                    Limb(dc, left, new Point(30, 150), -6);
+                }
+                else
+                {
+                    // O braço da lupa vem na frente
+                    var lens = LensCenter();
+                    Limb(dc, right, new Point(lens.X + 15, lens.Y - 15), -10);
+                }
+
                 break;
 
-            case MascotMood.Pointing:
+            case MascotMood.Pointing when behind:
             {
-                // Estica o braço do lado para onde aponta, com um tremidinho de ênfase; o outro fica na cintura
+                // Estica o braço para onde aponta, com um tremidinho de ênfase; o outro fica na cintura
                 var angle = PointAngle * Math.PI / 180;
-                var left = Math.Cos(angle) < 0;
-                var shoulder = left ? leftShoulder : rightShoulder;
-                var reach = 46 + (Math.Sin(_time * 6) * 3);
+                var toLeft = Math.Cos(angle) < 0;
+                var shoulder = toLeft ? left : right;
+                var reach = 50 + (Math.Sin(_time * 6) * 3);
                 var hand = new Point(shoulder.X + (Math.Cos(angle) * reach), shoulder.Y + (Math.Sin(angle) * reach));
-                Limb(left ? rightShoulder : leftShoulder, left ? new Point(160, 146) : new Point(40, 146));
-                Limb(shoulder, hand);
+                Limb(dc, toLeft ? right : left, toLeft ? new Point(166, 150) : new Point(34, 150), toLeft ? 6 : -6);
+                Limb(dc, shoulder, hand, 0);
                 dc.DrawGeometry(Frozen(Colors.White), null, Celebration.SparkleAt(
-                    new Point(hand.X + (Math.Cos(angle) * 14), hand.Y + (Math.Sin(angle) * 14)), 5 + (Math.Sin(_time * 8) * 1.5)));
+                    new Point(hand.X + (Math.Cos(angle) * 16), hand.Y + (Math.Sin(angle) * 16)), 5 + (Math.Sin(_time * 8) * 1.5)));
                 break;
             }
 
-            default:
-                Limb(leftShoulder, new Point(32, 146));
-                Limb(rightShoulder, new Point(168, 146));
+            case MascotMood.Sleeping when behind:
+                // Braços caídos e moles
+                Limb(dc, left, new Point(36, 154), -4);
+                Limb(dc, right, new Point(164, 154), 4);
                 break;
         }
+    }
+
+    private static Point Along(Point a, Point b, double t) => new(a.X + ((b.X - a.X) * t), a.Y + ((b.Y - a.Y) * t));
+
+    /// <summary>Um braço do ombro até a mão; <paramref name="bend"/> empurra o cotovelo para o lado.</summary>
+    private static void Limb(DrawingContext dc, Point from, Point to, double bend)
+    {
+        var dx = to.X - from.X;
+        var dy = to.Y - from.Y;
+        var length = Math.Max(1, Math.Sqrt((dx * dx) + (dy * dy)));
+        var elbow = new Point(((from.X + to.X) / 2) + (-dy / length * bend), ((from.Y + to.Y) / 2) + (dx / length * bend));
+        var curve = new StreamGeometry();
+        using (var ctx = curve.Open())
+        {
+            ctx.BeginFigure(from, false, false);
+            ctx.QuadraticBezierTo(elbow, to, true, true);
+        }
+
+        curve.Freeze();
+        dc.DrawGeometry(null, s_limbOutline, curve);
+        dc.DrawGeometry(null, s_limbPen, curve);
+        dc.DrawEllipse(s_outlineBrush, null, to, 9.5, 9.5);
+        dc.DrawEllipse(s_limbBrush, null, to, 8, 8);
+        dc.DrawEllipse(s_handShine, null, new Point(to.X - 2.5, to.Y - 3), 3, 2.2);
     }
 
     private void DrawFace(DrawingContext dc, double look)
@@ -561,17 +612,23 @@ public sealed class Mascot : FrameworkElement
         }
     }
 
-    private Point BroomGrip() => new(150 + (Math.Sin(_time * 4) * 10), 150);
+    private Point BroomGrip() => new(178 + (Math.Sin(_time * 4) * 6), 104);
 
-    private void DrawBroom(DrawingContext dc, double bob)
+    /// <summary>Ponta de cima e de baixo do cabo da vassoura.</summary>
+    private (Point Top, Point Low) BroomHandle(Point grip)
     {
         var tip = BroomTip();
-        var grip = BroomGrip();
-        var top = new Point(grip.X + 14, grip.Y - 34 + bob);
+        return (grip, new Point(tip.X, tip.Y - 16));
+    }
+
+    private void DrawBroom(DrawingContext dc)
+    {
+        var tip = BroomTip();
+        var (top, low) = BroomHandle(BroomGrip());
 
         var stick = new Pen(Frozen(Color.FromRgb(0xA8, 0x7B, 0x52)), 5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         stick.Freeze();
-        dc.DrawLine(stick, top, new Point(tip.X, tip.Y - 16));
+        dc.DrawLine(stick, top, low);
 
         // Cerdas: um trapézio âmbar com linhas
         var angle = Math.Atan2(tip.Y - top.Y, tip.X - top.X) * 180 / Math.PI - 90;
@@ -597,22 +654,16 @@ public sealed class Mascot : FrameworkElement
         dc.Pop();
     }
 
-    private void DrawMagnifier(DrawingContext dc, double bob)
+    private void DrawMagnifier(DrawingContext dc)
     {
         var lens = LensCenter();
-        var shoulder = new Point(150, 122 + bob);
-        var brush = BodyBrush();
-        var arm = new Pen(brush, 10) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        arm.Freeze();
-        var hand = new Point(lens.X + 14, lens.Y - 14);
-        dc.DrawLine(arm, shoulder, hand);
+        var hand = new Point(lens.X + 15, lens.Y - 15);
 
         var handle = new Pen(Frozen(Color.FromRgb(0x47, 0x4F, 0x66)), 7) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         handle.Freeze();
         dc.DrawLine(handle, hand, new Point(lens.X + 9, lens.Y - 9));
-        dc.DrawEllipse(brush, null, hand, 7, 7);
 
-        var glass = new RadialGradientBrush(WithAlpha(s_teal, 0.35), WithAlpha(s_teal, 0.12));
+        var glass = new RadialGradientBrush(WithAlpha(s_teal, 0.45), WithAlpha(s_teal, 0.18));
         glass.Freeze();
         var rim = new Pen(Frozen(Color.FromRgb(0xE7, 0xEA, 0xF2)), 4.5);
         rim.Freeze();
@@ -708,6 +759,20 @@ public sealed class Mascot : FrameworkElement
         var brush = new LinearGradientBrush(s_teal, s_violet, new Point(0.15, 0), new Point(0.85, 1));
         brush.Freeze();
         return brush;
+    }
+
+    private static T Frozen<T>(T freezable)
+        where T : Freezable
+    {
+        freezable.Freeze();
+        return freezable;
+    }
+
+    private static Pen FrozenPen(Brush brush, double thickness)
+    {
+        var pen = new Pen(brush, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+        pen.Freeze();
+        return pen;
     }
 
     private static SolidColorBrush Frozen(Color color)

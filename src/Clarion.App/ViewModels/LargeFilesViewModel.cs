@@ -364,6 +364,9 @@ public sealed partial class LargeFilesViewModel : ObservableObject
     [RelayCommand]
     private void DismissStatus() => StatusText = null;
 
+    [ObservableProperty]
+    public partial bool StatusIsError { get; set; }
+
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void RecycleSelected()
     {
@@ -404,6 +407,8 @@ public sealed partial class LargeFilesViewModel : ObservableObject
             }
         }
 
+        StatusText = null;
+        StatusIsError = failed.Count > 0;
         StatusText = failed.Count == 0
             ? $"{moved} {(moved == 1 ? "arquivo foi" : "arquivos foram")} para a Lixeira ({ByteSize.Format(movedBytes)}). Esvazie a Lixeira na Limpeza para liberar o espaço."
             : $"{moved} foram para a Lixeira. {failed.Count} não puderam sair (em uso ou sem permissão): {string.Join(", ", failed.Take(3))}{(failed.Count > 3 ? "..." : string.Empty)}";

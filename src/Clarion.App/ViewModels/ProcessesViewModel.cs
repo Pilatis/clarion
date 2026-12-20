@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Clarion.App.Controls;
 using Clarion.App.Services;
 using Clarion.Core.Formatting;
 using Clarion.Core.Processes;
@@ -118,7 +119,7 @@ public sealed partial class ProcessesViewModel : ObservableObject
         }
 
         var result = _actions.EndProgram(item.Name);
-        Report(result, $"{item.DisplayName} foi finalizado", "finalizar");
+        Report(result, $"{item.DisplayName} foi finalizado", "finalizar", ToastGlyph.Power);
     }
 
     [RelayCommand(CanExecute = nameof(HasSelected))]
@@ -131,7 +132,7 @@ public sealed partial class ProcessesViewModel : ObservableObject
 
         var before = item.MemoryBytes;
         var result = _actions.TrimMemory(item.Name);
-        Report(result, $"Memória de {item.DisplayName} liberada (antes: {ByteSize.Format(before)})", "liberar a memória de");
+        Report(result, $"Memória de {item.DisplayName} liberada (antes: {ByteSize.Format(before)})", "liberar a memória de", ToastGlyph.Memory);
     }
 
     [RelayCommand(CanExecute = nameof(HasSelected))]
@@ -150,7 +151,7 @@ public sealed partial class ProcessesViewModel : ObservableObject
             ProgramPriority.High => "alta",
             _ => "normal",
         };
-        Report(_actions.SetPriority(item.Name, priority), $"Prioridade de {item.DisplayName}: {label}", "mudar a prioridade de");
+        Report(_actions.SetPriority(item.Name, priority), $"Prioridade de {item.DisplayName}: {label}", "mudar a prioridade de", ToastGlyph.Done);
     }
 
     [RelayCommand(CanExecute = nameof(HasSelected))]
@@ -173,18 +174,18 @@ public sealed partial class ProcessesViewModel : ObservableObject
             Memory.SetExcluded(item.Name, !item.IsIgnored);
             ShowStatus(item.IsIgnored
                 ? $"{item.DisplayName} não será tocado pela limpeza de memória"
-                : $"{item.DisplayName} voltou para a limpeza de memória", error: false);
+                : $"{item.DisplayName} voltou para a limpeza de memória", error: false, ToastGlyph.Shield);
         }
     }
 
     [RelayCommand]
     private void DismissStatus() => StatusText = null;
 
-    private void Report(ProcessActionResult result, string success, string verb)
+    private void Report(ProcessActionResult result, string success, string verb, ToastGlyph glyph)
     {
         if (result.Affected > 0)
         {
-            ShowStatus(result.Failed > 0 ? $"{success}. {result.Failed} processos não deixaram." : success, error: false);
+            ShowStatus(result.Failed > 0 ? $"{success}. {result.Failed} processos não deixaram." : success, error: false, glyph);
         }
         else
         {
@@ -193,11 +194,18 @@ public sealed partial class ProcessesViewModel : ObservableObject
         }
     }
 
-    private void ShowStatus(string text, bool error)
+    private void ShowStatus(string text, bool error, ToastGlyph glyph = ToastGlyph.Done)
     {
+        // Limpa antes, para o mesmo aviso repetido aparecer (e animar) de novo
+        StatusText = null;
         StatusIsError = error;
+        StatusGlyph = glyph;
         StatusText = text;
     }
+
+    /// <summary>O desenho do aviso, de acordo com a ação.</summary>
+    [ObservableProperty]
+    public partial ToastGlyph StatusGlyph { get; set; }
 
     private void Apply(UsageSnapshot snapshot)
     {

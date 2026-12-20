@@ -139,9 +139,14 @@ public sealed partial class StartupViewModel(IStartupPrograms programs, AppIconS
     [RelayCommand]
     private void DismissStatus() => StatusText = null;
 
+    [ObservableProperty]
+    public partial bool StatusIsError { get; set; }
+
     private bool Apply(StartupItem item, bool enabled)
     {
         var ok = programs.SetEnabled(item.Entry, enabled);
+        StatusText = null;
+        StatusIsError = !ok;
         StatusText = ok
             ? enabled
                 ? $"{item.DisplayName} volta a abrir com o Windows."

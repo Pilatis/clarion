@@ -207,6 +207,7 @@ public sealed partial class CleanupViewModel : ObservableObject
             _history.Add(new HistoryEntry(DateTimeOffset.Now, HistoryKind.Disco, report.FreedBytes, (int)Math.Min(int.MaxValue, report.DeletedItems), "Limpeza de arquivos"));
         }
 
+        ResultTitle = null;
         ResultTitle = $"{ByteSize.Format(report.FreedBytes)} liberados";
         if (report.FreedBytes > 0)
         {

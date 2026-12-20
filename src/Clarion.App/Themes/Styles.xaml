@@ -742,4 +742,47 @@
       </Trigger>
     </Style.Triggers>
   </Style>
+
+  <!-- Aviso de resultado de uma ação: ícone animado, texto e uma linha que mostra quanto falta para sumir -->
+  <Style TargetType="controls:ActionToast">
+    <Setter Property="Margin" Value="0,0,0,14" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:ActionToast">
+          <Border x:Name="Box" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}"
+                  BorderThickness="1" CornerRadius="14">
+            <Grid>
+              <DockPanel Margin="12,9,10,12">
+                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" MinHeight="28" VerticalAlignment="Center"
+                        Command="{TemplateBinding DismissCommand}" ToolTip="Fechar aviso" AutomationProperties.Name="Fechar aviso">
+                  <TextBlock Text="&#xE711;" Style="{StaticResource IconText}" FontSize="11" />
+                </Button>
+                <controls:ToastIcon x:Name="PART_Icon" Glyph="{TemplateBinding Glyph}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <Grid VerticalAlignment="Center">
+                  <TextBlock x:Name="Message" Text="{TemplateBinding Text}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
+                  <ContentPresenter x:Name="Custom" Visibility="Collapsed" />
+                </Grid>
+              </DockPanel>
+              <Border VerticalAlignment="Bottom" Height="3" Margin="16,0,16,4" CornerRadius="1.5" Background="{DynamicResource StrokeBrush}">
+                <Border x:Name="PART_Bar" CornerRadius="1.5" Background="{DynamicResource AccentGradientBrush}" />
+              </Border>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="True">
+              <Setter TargetName="Message" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="Custom" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsError" Value="True">
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+              <Setter TargetName="Box" Property="BorderBrush" Value="Transparent" />
+              <Setter TargetName="PART_Bar" Property="Background" Value="{DynamicResource WarningBrush}" />
+              <Setter TargetName="PART_Icon" Property="Glyph" Value="Warning" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 </ResourceDictionary>

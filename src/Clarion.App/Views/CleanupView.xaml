@@ -72,28 +72,18 @@
         </DockPanel>
 
         <!-- Resultado da última limpeza, com comemoração -->
-        <Grid Margin="0,0,0,16" Visibility="{Binding ResultTitle, Converter={StaticResource EmptyToCollapsed}}">
-          <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}" BorderThickness="1"
-                  CornerRadius="{StaticResource TileRadius}" Padding="22,16">
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding DismissResultCommand}"
-                      AutomationProperties.Name="Fechar aviso">
-                <TextBlock Text="&#xE711;" Style="{StaticResource IconText}" FontSize="12" />
-              </Button>
-              <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,16,0">
-                <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{DynamicResource SuccessBrush}" FontSize="18"
-                           HorizontalAlignment="Center" />
-              </Border>
-              <StackPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock controls:Motion.CountTo="{Binding FreedBytes}" controls:Motion.CountFormat="bytes"
-                             Style="{StaticResource SectionText}" />
-                  <TextBlock Text=" liberados" Style="{StaticResource SectionText}" />
-                </StackPanel>
-                <TextBlock Text="{Binding ResultDetail}" Style="{StaticResource LabelText}" Margin="0,2,0,0" />
+        <Grid Margin="0,0,0,16">
+          <controls:ActionToast Text="{Binding ResultTitle}" Glyph="Done" Seconds="12" Margin="0"
+                                DismissCommand="{Binding DismissResultCommand}">
+            <StackPanel Margin="4,6,0,6">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock controls:Motion.CountTo="{Binding FreedBytes}" controls:Motion.CountFormat="bytes"
+                           Style="{StaticResource SectionText}" />
+                <TextBlock Text=" liberados" Style="{StaticResource SectionText}" />
               </StackPanel>
-            </DockPanel>
-          </Border>
+              <TextBlock Text="{Binding ResultDetail}" Style="{StaticResource LabelText}" Margin="0,2,0,0" />
+            </StackPanel>
+          </controls:ActionToast>
           <controls:Celebration Trigger="{Binding CelebrationCount}" Origin="0.04,0.5" />
         </Grid>
 

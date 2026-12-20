@@ -58,17 +58,8 @@
       </Border>
 
       <!-- Aviso de resultado -->
-      <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentStrokeBrush}" BorderThickness="1"
-              CornerRadius="14" Padding="18,10" Margin="0,0,0,16"
-              Visibility="{Binding StatusText, Converter={StaticResource EmptyToCollapsed}}">
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" MinHeight="28" Command="{Binding DismissStatusCommand}"
-                  AutomationProperties.Name="Fechar aviso">
-            <TextBlock Text="&#xE711;" Style="{StaticResource IconText}" FontSize="11" />
-          </Button>
-          <TextBlock Text="{Binding StatusText}" Style="{StaticResource BodyText}" VerticalAlignment="Center" TextWrapping="Wrap" />
-        </DockPanel>
-      </Border>
+      <controls:ActionToast Text="{Binding StatusText}" IsError="{Binding StatusIsError}" Glyph="Power"
+                          DismissCommand="{Binding DismissStatusCommand}" Margin="0,0,0,16" />
 
       <!-- Lista -->
       <Border Style="{StaticResource Card}" Padding="16,12">

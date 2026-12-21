@@ -48,7 +48,16 @@ public sealed partial class AppUsageItem(string name) : ObservableObject
 
     public string MemoryText => ByteSize.Format(MemoryBytes);
 
-    public string CpuText => Clarion.Core.Formatting.Percent.Format(CpuPercent);
+    public string CpuText => CpuKnown ? Clarion.Core.Formatting.Percent.Format(CpuPercent) : "—";
+
+    /// <summary>Falso quando o Windows não deixa ler a CPU deste programa.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CpuText))]
+    public partial bool CpuKnown { get; set; } = true;
+
+    /// <summary>Selo ao lado do nome: "do Windows" para processos do sistema, "este app" para o Clarion.</summary>
+    [ObservableProperty]
+    public partial string? Badge { get; set; }
 
     public string CountText => ProcessCount == 1 ? $"{Name}.exe" : $"{Name}.exe · {ProcessCount} processos";
 
@@ -67,6 +76,7 @@ public sealed partial class AppUsageItem(string name) : ObservableObject
         ProcessCount = usage.ProcessCount;
         MemoryBytes = usage.WorkingSetBytes;
         CpuPercent = usage.CpuPercent;
+        CpuKnown = usage.CpuKnown;
         MemoryFraction = maxMemory <= 0 ? 0 : (double)usage.WorkingSetBytes / maxMemory;
         CpuFraction = maxCpu <= 0 ? 0 : usage.CpuPercent / maxCpu;
     }

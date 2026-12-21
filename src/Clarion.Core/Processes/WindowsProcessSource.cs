@@ -35,15 +35,36 @@ public sealed class WindowsProcessSource : IProcessSource
         return samples;
     }
 
-    private static TimeSpan ReadProcessorTime(Process process)
+    /// <summary>
+    /// Tempo de CPU pelo GetProcessTimes com acesso limitado: funciona também para processos do
+    /// sistema e programas abertos como administrador, que o <see cref="Process.TotalProcessorTime"/>
+    /// não deixa ler (ele pede acesso completo). Nulo só quando nem assim dá.
+    /// </summary>
+    private static TimeSpan? ReadProcessorTime(Process process)
     {
+        var handle = NativeMethods.OpenProcess(NativeMethods.ProcessQueryLimitedInformation, false, (uint)process.Id);
+        if (handle != 0)
+        {
+            try
+            {
+                if (NativeMethods.GetProcessTimes(handle, out _, out _, out var kernel, out var user))
+                {
+                    return TimeSpan.FromTicks(kernel + user);
+                }
+            }
+            finally
+            {
+                NativeMethods.CloseHandle(handle);
+            }
+        }
+
         try
         {
             return process.TotalProcessorTime;
         }
         catch (Win32Exception)
         {
-            return TimeSpan.Zero; // processos protegidos não deixam ler
+            return null;
         }
     }
 

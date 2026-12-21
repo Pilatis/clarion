@@ -44,7 +44,8 @@ public sealed class ProcessUsageTracker
                     group.Select(s => s.Path).FirstOrDefault(p => !string.IsNullOrEmpty(p)),
                     group.Count(),
                     group.Sum(s => s.WorkingSetBytes),
-                    cpu);
+                    cpu,
+                    CpuKnown: group.Any(s => s.TotalProcessorTime is not null));
             })
             .OrderByDescending(u => u.WorkingSetBytes)
             .ToList();
@@ -63,7 +64,12 @@ public sealed class ProcessUsageTracker
             return TimeSpan.Zero;
         }
 
-        var delta = sample.TotalProcessorTime - before.TotalProcessorTime;
+        if (sample.TotalProcessorTime is not { } now || before.TotalProcessorTime is not { } then)
+        {
+            return TimeSpan.Zero;
+        }
+
+        var delta = now - then;
         return delta < TimeSpan.Zero ? TimeSpan.Zero : delta;
     }
 }

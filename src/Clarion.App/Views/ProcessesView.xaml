@@ -31,16 +31,6 @@
         </DataTrigger>
       </Style.Triggers>
     </Style>
-    <Style x:Key="ProtectedBadge" TargetType="Border" BasedOn="{StaticResource Badge}">
-      <Setter Property="Visibility" Value="Collapsed" />
-      <Setter Property="Margin" Value="10,0,0,0" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Style.Triggers>
-        <DataTrigger Binding="{Binding CanEnd}" Value="False">
-          <Setter Property="Visibility" Value="Visible" />
-        </DataTrigger>
-      </Style.Triggers>
-    </Style>
   </UserControl.Resources>
 
   <DockPanel Margin="44,34,44,24" MaxWidth="1480">
@@ -205,8 +195,9 @@
                     <Border Style="{StaticResource IgnoredBadge}">
                       <TextBlock Text="ignorado" Style="{StaticResource CaptionText}" Foreground="{DynamicResource AccentTextBrush}" />
                     </Border>
-                    <Border Style="{StaticResource ProtectedBadge}">
-                      <TextBlock Text="do Windows" Style="{StaticResource CaptionText}" />
+                    <Border Style="{StaticResource Badge}" Margin="10,0,0,0" VerticalAlignment="Center"
+                            Visibility="{Binding Badge, Converter={StaticResource EmptyToCollapsed}}">
+                      <TextBlock Text="{Binding Badge}" Style="{StaticResource CaptionText}" />
                     </Border>
                   </StackPanel>
                   <TextBlock Text="{Binding CountText}" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />

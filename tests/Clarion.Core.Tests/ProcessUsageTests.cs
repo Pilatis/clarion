@@ -66,6 +66,22 @@ public class ProcessUsageTests
     }
 
     [Fact]
+    public void Unreadable_cpu_is_marked_unknown_instead_of_zero()
+    {
+        var time = new FakeTimeProvider();
+        var source = new FakeProcessSource();
+        source.Processes.Add(new ProcessSample(3, "guarded", 10 * Mb, null, null));
+        source.Processes.Add(P(4, "open", 10, cpuSeconds: 1));
+        var tracker = new ProcessUsageTracker(source, time, processorCount: 1);
+        tracker.Sample();
+        time.Advance(TimeSpan.FromSeconds(1));
+
+        var usage = tracker.Sample();
+        Assert.False(usage.Single(u => u.Name == "guarded").CpuKnown);
+        Assert.True(usage.Single(u => u.Name == "open").CpuKnown);
+    }
+
+    [Fact]
     public void Reused_process_id_with_another_name_starts_from_zero()
     {
         var time = new FakeTimeProvider();

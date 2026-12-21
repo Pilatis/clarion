@@ -22,6 +22,8 @@ public enum ProcessSort
 /// <summary>Tela de processos: tudo que está aberto, agrupado por programa, com ações.</summary>
 public sealed partial class ProcessesViewModel : ObservableObject
 {
+    private static readonly string s_self = System.Diagnostics.Process.GetCurrentProcess().ProcessName;
+
     private readonly UsageService _usage;
     private readonly AppIconService _icons;
     private readonly IProcessActions _actions;
@@ -218,7 +220,13 @@ public sealed partial class ProcessesViewModel : ObservableObject
             seen.Add(usage.Name);
             if (!_byName.TryGetValue(usage.Name, out var item))
             {
-                item = new AppUsageItem(usage.Name) { CanEnd = _actions.CanEnd(usage.Name) };
+                item = new AppUsageItem(usage.Name)
+                {
+                    CanEnd = _actions.CanEnd(usage.Name),
+                    Badge = Clarion.Core.Processes.SystemProcesses.IsProtected(usage.Name)
+                        ? "do Windows"
+                        : string.Equals(usage.Name, s_self, StringComparison.OrdinalIgnoreCase) ? "este app" : null,
+                };
                 _byName[usage.Name] = item;
                 Items.Add(item);
             }

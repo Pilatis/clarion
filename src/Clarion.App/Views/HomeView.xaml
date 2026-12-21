@@ -88,7 +88,7 @@
     </Style>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
     <Grid Margin="44,34,44,28" MaxWidth="1480">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />

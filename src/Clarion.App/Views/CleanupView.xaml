@@ -59,7 +59,7 @@
       </DockPanel>
     </Border>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
       <StackPanel Margin="44,34,44,24" MaxWidth="1480">
         <DockPanel Margin="0,0,0,26" controls:Tour.Key="limpeza">
           <Button DockPanel.Dock="Right" Content="Analisar de novo" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"

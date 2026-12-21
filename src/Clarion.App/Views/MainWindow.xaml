@@ -172,6 +172,7 @@
     </Grid>
 
     <!-- Tour da Clari: por cima de tudo -->
+    <local:ChatPanel Grid.ColumnSpan="2" DataContext="{Binding Chat}" />
     <local:TourOverlay x:Name="TourLayer" Grid.ColumnSpan="2" DataContext="{Binding Tour}" />
   </Grid>
 </Window>

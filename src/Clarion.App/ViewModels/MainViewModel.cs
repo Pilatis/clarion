@@ -40,7 +40,19 @@ public sealed partial class MainViewModel : ObservableObject
         _commands = BuildCommands();
         Tour = new TourViewModel(settingsService, Navigate, () => RunAsync("analisar-lixo"));
         settings.TourRequested += (_, _) => Tour.Start();
+        Chat = new ChatViewModel(
+            () => new Clarion.Core.Assistant.ChatContext(
+                HealthScore: home.HealthScoreValue > 0 ? home.HealthScoreValue : null,
+                MemoryPercent: memory.UsedPercent,
+                DiskFreeBytes: home.DiskTotalBytes > 0 ? home.DiskFreeBytes : null,
+                DiskTotalBytes: home.DiskTotalBytes > 0 ? home.DiskTotalBytes : null,
+                ReclaimableBytes: cleanup.HasResults ? cleanup.SelectedBytes : null,
+                Hour: DateTime.Now.Hour),
+            RunAsync);
     }
+
+    /// <summary>O chat com a Clari.</summary>
+    public ChatViewModel Chat { get; }
 
     /// <summary>O tour de boas-vindas da Clari.</summary>
     public TourViewModel Tour { get; }
@@ -184,6 +196,9 @@ public sealed partial class MainViewModel : ObservableObject
             case "tour":
                 Tour.Start();
                 break;
+            case "chat":
+                await Chat.OpenAsync();
+                break;
         }
     }
 
@@ -223,6 +238,7 @@ public sealed partial class MainViewModel : ObservableObject
         "arquivos-pesados" => "\uEDA2",
         "tema" => "\uE793",
         "tour" => "\uE897",
+        "chat" => "\uE8BD",
         _ => Items.FirstOrDefault(i => "ir:" + i.Key == id)?.Glyph ?? "\uE8A7",
     };
 
@@ -236,6 +252,7 @@ public sealed partial class MainViewModel : ObservableObject
             new("arquivos-pesados", "Analisar arquivos pesados", "Ações", "disco espaco grandes mapa"),
             new("tema", "Alternar tema claro e escuro", "Ações", "tema escuro claro aparencia"),
             new("tour", "Ver o tour da Clari", "Ajuda", "ajuda tutorial boas vindas como usar clari"),
+            new("chat", "Conversar com a Clari", "Ajuda", "chat conversa assistente ajuda clari perguntar"),
         ];
         for (var i = 0; i < Items.Count; i++)
         {

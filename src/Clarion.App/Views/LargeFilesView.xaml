@@ -74,7 +74,7 @@
   </UserControl.Resources>
 
   <Grid>
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
     <StackPanel Margin="44,34,44,28" MaxWidth="1480">
       <!-- Cabeçalho -->
       <DockPanel Margin="0,0,0,20">

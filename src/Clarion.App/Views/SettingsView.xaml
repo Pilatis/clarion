@@ -22,7 +22,7 @@
     </Style>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
     <StackPanel Margin="44,34,44,28" MaxWidth="1000" HorizontalAlignment="Left">
       <TextBlock Text="Preferências" Style="{StaticResource EyebrowText}" FontSize="13.5" />
       <TextBlock Text="Configurações" Style="{StaticResource TitleText}" Margin="0,4,0,26" />

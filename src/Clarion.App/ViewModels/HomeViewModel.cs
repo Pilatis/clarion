@@ -275,6 +275,11 @@ public sealed partial class HomeViewModel : ObservableObject
 
     private void RefreshDrive() => _drive = DriveSnapshot.ReadSystemDrive();
 
+    /// <summary>Espaço livre do disco do sistema (para o chat da Clari).</summary>
+    public long DiskFreeBytes => _drive.FreeBytes;
+
+    public long DiskTotalBytes => _drive.TotalBytes;
+
     private static string? FriendlyUserName()
     {
         var name = Environment.UserName;

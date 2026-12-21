@@ -35,6 +35,9 @@ public sealed class ActionToast : ContentControl
 
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromMilliseconds(40) };
     private readonly TranslateTransform _slide = new();
+    private readonly ScaleTransform _fold = new(1, 1);
+    private readonly DispatcherTimer _collapse = new() { Interval = TimeSpan.FromSeconds(0.32) };
+    private Thickness? _margin;
     private ToastIcon? _icon;
     private FrameworkElement? _bar;
     private double _left;
@@ -44,7 +47,19 @@ public sealed class ActionToast : ContentControl
     {
         Visibility = Visibility.Collapsed;
         RenderTransform = _slide;
+        LayoutTransform = _fold;
         _clock.Tick += OnTick;
+        _collapse.Tick += (_, _) =>
+        {
+            _collapse.Stop();
+            if (string.IsNullOrEmpty(Text))
+            {
+                Visibility = Visibility.Collapsed;
+                _fold.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+                _fold.ScaleY = 1;
+                BeginAnimation(MarginProperty, null);
+            }
+        };
         Unloaded += (_, _) => _clock.Stop();
     }
 
@@ -111,6 +126,12 @@ public sealed class ActionToast : ContentControl
         _left = Seconds * (IsError ? 1.5 : 1);
         _lastTick = DateTime.UtcNow;
         SetBar(1);
+        _collapse.Stop();
+        _margin ??= Margin;
+        BeginAnimation(MarginProperty, null);
+        Margin = _margin.Value;
+        _fold.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        _fold.ScaleY = 1;
         Visibility = Visibility.Visible;
         ApplyTemplate();
 
@@ -130,16 +151,17 @@ public sealed class ActionToast : ContentControl
             return;
         }
 
-        var fade = new DoubleAnimation(0, TimeSpan.FromSeconds(Animated ? 0.25 : 0));
-        fade.Completed += (_, _) =>
-        {
-            if (string.IsNullOrEmpty(Text))
-            {
-                Visibility = Visibility.Collapsed;
-            }
-        };
-        BeginAnimation(OpacityProperty, fade);
-        _slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-8, TimeSpan.FromSeconds(Animated ? 0.25 : 0)));
+        // Some e fecha o espaço junto (altura e margem), para a página subir suave
+        var duration = TimeSpan.FromSeconds(Animated ? 0.28 : 0);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        _margin ??= Margin;
+        BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromSeconds(Animated ? 0.18 : 0)));
+        _fold.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0, duration) { EasingFunction = ease });
+        BeginAnimation(MarginProperty, new ThicknessAnimation(new Thickness(_margin.Value.Left, 0, _margin.Value.Right, 0), duration) { EasingFunction = ease });
+
+        // Esconde de vez logo depois, sem depender do evento da animação
+        _collapse.Stop();
+        _collapse.Start();
     }
 
     private void OnTick(object? sender, EventArgs e)

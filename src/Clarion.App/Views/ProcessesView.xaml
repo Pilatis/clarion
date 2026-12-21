@@ -82,7 +82,8 @@
               <TextBlock Text="Ignorar" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button Style="{StaticResource Accent2Button}" Command="{Binding TrimCommand}" Margin="0,0,10,0">
+          <Button Style="{StaticResource Accent2Button}" Command="{Binding TrimCommand}" Margin="0,0,10,0"
+                  ToolTip="Tira da RAM a parte que este programa não está usando agora. Ele continua aberto e nada é perdido; se precisar de algo de volta, o Windows recarrega sozinho.">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="&#xE945;" Style="{StaticResource IconText}" FontSize="14" Margin="0,0,8,0" />
               <TextBlock Text="Liberar memória" VerticalAlignment="Center" />

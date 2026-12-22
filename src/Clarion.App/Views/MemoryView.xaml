@@ -137,17 +137,14 @@
                 <TextBlock Text="último minuto, atualizado a cada segundo" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
               </StackPanel>
             </DockPanel>
-            <Border DockPanel.Dock="Bottom" Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="16,12" Margin="0,18,0,0"
-                    Visibility="{Binding LastResultTitle, Converter={StaticResource EmptyToCollapsed}}">
-              <DockPanel>
-                <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,12,0" />
-                <TextBlock Style="{StaticResource BodyText}">
-                  <Run Text="{Binding LastResultTitle, Mode=OneWay}" FontWeight="SemiBold" />
-                  <Run Text="  " />
-                  <Run Text="{Binding LastResultDetail, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                </TextBlock>
-              </DockPanel>
-            </Border>
+            <controls:ActionToast DockPanel.Dock="Bottom" Text="{Binding LastResultTitle}" Glyph="Memory" Seconds="10" Margin="0,18,0,0"
+                                  DismissCommand="{Binding DismissLastResultCommand}">
+              <TextBlock Style="{StaticResource BodyText}" TextWrapping="Wrap">
+                <Run Text="{Binding LastResultTitle, Mode=OneWay}" FontWeight="SemiBold" />
+                <Run Text="  " />
+                <Run Text="{Binding LastResultDetail, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}" />
+              </TextBlock>
+            </controls:ActionToast>
             <controls:Sparkline Values="{Binding History}" Capacity="{Binding HistoryCapacity}" Maximum="100" MinHeight="200"
                                 Threshold="{Binding ChartThreshold}"
                                 Stroke="{DynamicResource Accent2Brush}" Fill="{DynamicResource ChartFillBrush}"

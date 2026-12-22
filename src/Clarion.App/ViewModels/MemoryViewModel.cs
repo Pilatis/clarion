@@ -91,6 +91,9 @@ public sealed partial class MemoryViewModel : ObservableObject
     [ObservableProperty]
     public partial string? LastResultDetail { get; set; }
 
+    [RelayCommand]
+    private void DismissLastResult() => LastResultTitle = null;
+
     // Preferências
 
     [ObservableProperty]
@@ -304,10 +307,12 @@ public sealed partial class MemoryViewModel : ObservableObject
             _ => "Limpeza manual",
         };
 
-        LastResultTitle = result.FreedBytes > 0
+        var title = result.FreedBytes > 0
             ? $"{ByteSize.Format(result.FreedBytes)} liberados"
             : "A memória já estava otimizada";
+        LastResultTitle = null;
         LastResultDetail = $"{origin} às {result.After.Timestamp.ToLocalTime():HH:mm}  ·  {result.Details.ProcessesTrimmed} programas otimizados";
+        LastResultTitle = title;
         if (result.FreedBytes > 0)
         {
             _history.Add(new HistoryEntry(result.After.Timestamp, HistoryKind.Memoria, (long)result.FreedBytes, result.Details.ProcessesTrimmed, origin));

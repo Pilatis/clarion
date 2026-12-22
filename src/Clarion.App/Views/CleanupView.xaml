@@ -72,8 +72,8 @@
         </DockPanel>
 
         <!-- Resultado da última limpeza, com comemoração -->
-        <Grid Margin="0,0,0,16">
-          <controls:ActionToast Text="{Binding ResultTitle}" Glyph="Done" Seconds="12" Margin="0"
+        <Grid>
+          <controls:ActionToast Text="{Binding ResultTitle}" Glyph="Done" Seconds="12" Margin="0,0,0,16"
                                 DismissCommand="{Binding DismissResultCommand}">
             <StackPanel Margin="4,6,0,6">
               <StackPanel Orientation="Horizontal">

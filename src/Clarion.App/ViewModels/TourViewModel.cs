@@ -62,7 +62,7 @@ public sealed partial class TourViewModel : ObservableObject
             "Escolha um disco e eu procuro os arquivos que mais ocupam espaço, com um mapa das pastas. Eles só vão para a Lixeira se você marcar, então dá para desfazer.",
             MascotMood.Searching),
         new("busca", null, "Atalho para tudo",
-            "Ctrl+K abre uma busca com todas as ações do app. E Ctrl+L faz uma limpeza rápida de qualquer tela.",
+            "Aqui em cima fica a busca: digite o que quer fazer e eu levo você até lá. Ctrl+K abre de qualquer tela, e Ctrl+L faz uma limpeza rápida.",
             MascotMood.Pointing),
         new("memoria-mini", null, "De olho o tempo todo",
             "Aqui embaixo fica a memória ao vivo. Quando você fecha a janela, eu continuo na bandeja do Windows, perto do relógio.",

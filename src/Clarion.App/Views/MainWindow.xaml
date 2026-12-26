@@ -47,10 +47,6 @@
     <Border Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,1,0">
       <DockPanel Margin="0,24,0,20">
         <controls:LogoMark DockPanel.Dock="Top" Width="50" Height="50" Margin="0,0,0,18" ToolTip="Clarion" />
-        <Button DockPanel.Dock="Top" Width="48" Height="40" Margin="0,0,0,14" Style="{StaticResource GhostButton}" Padding="0"
-                controls:Tour.Key="busca" Command="{Binding OpenPaletteCommand}" ToolTip="Buscar comando (Ctrl+K)" AutomationProperties.Name="Buscar comando">
-          <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="17" Foreground="{DynamicResource TextSecondaryBrush}" />
-        </Button>
 
         <!-- Ajuda: abre o tour da Clari -->
         <Button DockPanel.Dock="Bottom" Width="48" Height="40" Margin="0,8,0,0" Style="{StaticResource GhostButton}" Padding="0"
@@ -90,10 +86,23 @@
       </DockPanel>
     </Border>
 
-    <!-- Conteúdo da página. Nas ferramentas, uma barra no topo troca entre elas. -->
+    <!-- Conteúdo da página. No topo: a busca (sempre) e, nas ferramentas, as abas que trocam entre elas. -->
     <DockPanel Grid.Column="1">
-      <Border DockPanel.Dock="Top" Margin="44,18,44,0" HorizontalAlignment="Left" controls:Motion.Reveal="True"
-              Visibility="{Binding IsToolPage, Converter={StaticResource BoolToVisibility}}">
+      <DockPanel DockPanel.Dock="Top" Margin="44,14,44,-14" Panel.ZIndex="1" LastChildFill="False">
+        <!-- Busca: abre a paleta de comandos (Ctrl+K) -->
+        <Button DockPanel.Dock="Right" Style="{StaticResource SearchPill}" controls:Tour.Key="busca" Command="{Binding OpenPaletteCommand}"
+                ToolTip="Buscar páginas e ações (Ctrl+K)" AutomationProperties.Name="Buscar no Clarion">
+          <DockPanel>
+            <Border DockPanel.Dock="Right" CornerRadius="6" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource StrokeBrush}"
+                    BorderThickness="1" Padding="6,1" Margin="14,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="Ctrl K" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" />
+            </Border>
+            <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="13" Margin="0,0,10,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="Buscar páginas e ações" FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+          </DockPanel>
+        </Button>
+        <Border DockPanel.Dock="Left" controls:Motion.Reveal="True" Margin="0,0,16,0"
+                Visibility="{Binding IsToolPage, Converter={StaticResource BoolToVisibility}}">
         <StackPanel Orientation="Horizontal">
           <Button Style="{StaticResource GhostButton}" MinHeight="32" Padding="10,0" Margin="0,0,6,0" Command="{Binding OpenPageCommand}"
                   CommandParameter="ferramentas" ToolTip="Ver todas as ferramentas">
@@ -128,7 +137,8 @@
             </ListBox>
           </Border>
         </StackPanel>
-      </Border>
+        </Border>
+      </DockPanel>
       <ContentControl Content="{Binding CurrentPage.Page}" Focusable="False" />
     </DockPanel>
 

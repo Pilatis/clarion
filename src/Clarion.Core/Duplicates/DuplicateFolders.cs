@@ -24,34 +24,51 @@ public static class DuplicateFolders
     public static IReadOnlyList<DuplicateCluster> Cluster(IEnumerable<DuplicateGroup> groups)
     {
         ArgumentNullException.ThrowIfNull(groups);
-        var byKey = new Dictionary<string, (List<string> Folders, List<DuplicateGroup> Groups)>(StringComparer.OrdinalIgnoreCase);
+        return [.. Cluster(groups, g => [.. g.Files.Select(f => f.Path)]).Select(c => new DuplicateCluster(c.Folders, c.Items))];
+    }
+
+    /// <summary>
+    /// O mesmo agrupamento para qualquer tipo de item (o app usa os seus, que guardam o que o
+    /// usuário marcou). <paramref name="paths"/> devolve os caminhos das cópias de cada item.
+    /// </summary>
+    public static IReadOnlyList<(IReadOnlyList<string> Folders, IReadOnlyList<T> Items)> Cluster<T>(IEnumerable<T> items, Func<T, IReadOnlyList<string>> paths)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(paths);
+        var byKey = new Dictionary<string, (List<string> Folders, List<T> Items)>(StringComparer.OrdinalIgnoreCase);
         var order = new List<string>();
-        foreach (var group in groups)
+        var loose = 0;
+        foreach (var item in items)
         {
-            var folders = FoldersOf(group);
+            var folders = FoldersOf(paths(item));
 
             // Duas cópias na mesma pasta ("foto.jpg" e "foto (1).jpg") não são uma pasta copiada.
-            var key = folders.Count < 2 ? "\u0001" + group.Hash + "|" + group.Files[0].Path : string.Join("|", folders);
+            var key = folders.Count < 2 ? $"\u0001{loose++}" : string.Join("|", folders);
             if (!byKey.TryGetValue(key, out var entry))
             {
                 byKey[key] = entry = (folders, []);
                 order.Add(key);
             }
 
-            entry.Groups.Add(group);
+            entry.Items.Add(item);
         }
 
-        return [.. order.Select(k => new DuplicateCluster(byKey[k].Folders, byKey[k].Groups))];
+        return [.. order.Select(k => ((IReadOnlyList<string>)byKey[k].Folders, (IReadOnlyList<T>)byKey[k].Items))];
     }
 
     /// <summary>Pastas distintas de um grupo, em ordem.</summary>
     public static List<string> FoldersOf(DuplicateGroup group)
     {
         ArgumentNullException.ThrowIfNull(group);
-        var folders = group.Files.Select(f => PathGuard.ParentOf(f.Path) ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return FoldersOf([.. group.Files.Select(f => f.Path)]);
+    }
+
+    private static List<string> FoldersOf(IReadOnlyList<string> paths)
+    {
+        var folders = paths.Select(p => PathGuard.ParentOf(p) ?? p).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         // Mesmo número de pastas e de arquivos: uma cópia por pasta. Se não, trata como grupo solto.
-        return folders.Count == group.Files.Count
+        return folders.Count == paths.Count && folders.Count > 1
             ? [.. folders.OrderBy(f => f, StringComparer.OrdinalIgnoreCase)]
             : [folders[0]];
     }

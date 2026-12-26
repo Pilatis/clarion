@@ -9,125 +9,12 @@ using Clarion.App.Services;
 using Clarion.Core.DiskUsage;
 using Clarion.Core.Duplicates;
 using Clarion.Core.Formatting;
+using Clarion.Core.IO;
 
 namespace Clarion.App.ViewModels;
 
 /// <summary>Onde procurar duplicados.</summary>
 public sealed record DuplicateLocation(string Label, string Detail, string Glyph, IReadOnlyList<string> Roots);
-
-/// <summary>Uma cópia dentro de um grupo.</summary>
-public sealed partial class DuplicateFileItem : ObservableObject
-{
-    public DuplicateFileItem(DuplicateGroupItem group, DuplicateFile file, string? blockedReason)
-    {
-        Group = group;
-        File = file;
-        BlockedReason = blockedReason;
-    }
-
-    public DuplicateGroupItem Group { get; }
-
-    public DuplicateFile File { get; }
-
-    public string? BlockedReason { get; }
-
-    public string Name => Path.GetFileName(File.Path);
-
-    public string Folder => Path.GetDirectoryName(File.Path) ?? File.Path;
-
-    public string DateText => File.LastWriteTimeUtc.ToLocalTime().ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
-
-    public FileKind Kind => FileKinds.Classify(File.Path);
-
-    public bool CanOpen => FileActions.CanOpen(Kind);
-
-    public string OpenText => FileActions.OpenText(Kind);
-
-    /// <summary>Esta é a cópia que fica. Cada grupo tem sempre uma.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanCheck), nameof(StateText))]
-    public partial bool IsKeeper { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StateText))]
-    public partial bool IsChecked { get; set; }
-
-    /// <summary>Só dá para marcar uma cópia que não é a que fica e que não é protegida.</summary>
-    public bool CanCheck => !IsKeeper && BlockedReason is null;
-
-    public string StateText => IsKeeper ? "fica" : BlockedReason is not null ? "protegido" : IsChecked ? "vai para a Lixeira" : "fica também";
-}
-
-/// <summary>Um grupo de arquivos iguais.</summary>
-public sealed partial class DuplicateGroupItem : ObservableObject
-{
-    private ImageSource? _thumbnail;
-    private bool _thumbnailTried;
-
-    public DuplicateGroupItem(DuplicateGroup group)
-    {
-        Group = group;
-    }
-
-    public DuplicateGroup Group { get; }
-
-    public ObservableCollection<DuplicateFileItem> Files { get; } = [];
-
-    public string Name => Files.Count > 0 ? Files.First(f => f.IsKeeper).Name : string.Empty;
-
-    public string Glyph => LargeFileItem.GlyphFor(Group.Kind);
-
-    public string KindName => FileKinds.DisplayName(Group.Kind);
-
-    public string SizeText => ByteSize.Format(Group.Size);
-
-    public string SummaryText => $"{Files.Count} cópias iguais · {SizeText} cada";
-
-    public string WastedText => $"{ByteSize.Format(Group.Size * Math.Max(0, Files.Count - 1))} repetidos";
-
-    public bool IsImage => Group.Kind == FileKind.Imagem;
-
-    /// <summary>Miniatura das imagens, lida só quando aparece na tela.</summary>
-    public ImageSource? Thumbnail
-    {
-        get
-        {
-            if (_thumbnailTried || !IsImage)
-            {
-                return _thumbnail;
-            }
-
-            _thumbnailTried = true;
-            try
-            {
-                var image = new BitmapImage();
-                image.BeginInit();
-                image.CacheOption = BitmapCacheOption.OnLoad;
-                image.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-                image.DecodePixelWidth = 96;
-                image.UriSource = new Uri(Files[0].File.Path);
-                image.EndInit();
-                image.Freeze();
-                _thumbnail = image;
-            }
-            catch (Exception error) when (error is IOException or NotSupportedException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
-            {
-                _thumbnail = null;
-            }
-
-            return _thumbnail;
-        }
-    }
-
-    public bool HasThumbnail => Thumbnail is not null;
-
-    public void Refresh()
-    {
-        OnPropertyChanged(nameof(Name));
-        OnPropertyChanged(nameof(SummaryText));
-        OnPropertyChanged(nameof(WastedText));
-    }
-}
 
 /// <summary>
 /// Arquivos duplicados: procura cópias idênticas (pelo conteúdo, não pelo nome), sugere qual
@@ -142,6 +29,7 @@ public sealed partial class DuplicatesViewModel : ObservableObject
     private readonly RemovalGuard _guard;
     private readonly FileRecycler _recycler;
     private readonly DialogService _dialogs;
+    private readonly IFileSystem _fileSystem;
     private readonly List<DuplicateGroupItem> _all = [];
     private CancellationTokenSource? _cancellation;
     private DuplicateReport? _report;
@@ -157,8 +45,9 @@ public sealed partial class DuplicatesViewModel : ObservableObject
         (FileKind.Instalador, "Instaladores"),
     ];
 
-    public DuplicatesViewModel(DuplicateFinder finder, RemovalGuard guard, FileRecycler recycler, DialogService dialogs)
+    public DuplicatesViewModel(DuplicateFinder finder, RemovalGuard guard, FileRecycler recycler, DialogService dialogs, IFileSystem fileSystem)
     {
+        _fileSystem = fileSystem;
         _finder = finder;
         _guard = guard;
         _recycler = recycler;
@@ -173,7 +62,8 @@ public sealed partial class DuplicatesViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
     public partial DuplicateLocation? SelectedLocation { get; set; }
 
-    public ObservableCollection<DuplicateGroupItem> Groups { get; } = [];
+    /// <summary>Os cartões da lista: grupos soltos e pastas repetidas.</summary>
+    public ObservableCollection<DuplicateCard> Cards { get; } = [];
 
     public ObservableCollection<KindChoice> KindChoices { get; } = [];
 
@@ -213,18 +103,29 @@ public sealed partial class DuplicatesViewModel : ObservableObject
     [ObservableProperty]
     public partial string? ListNotice { get; set; }
 
+    /// <summary>Como a busca funciona e o que ficou de fora.</summary>
+    [ObservableProperty]
+    public partial string SafetyText { get; set; } = string.Empty;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedText))]
     [NotifyCanExecuteChangedFor(nameof(RecycleSelectedCommand))]
     public partial long SelectedBytes { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedText))]
+    [NotifyPropertyChangedFor(nameof(SelectedText), nameof(RecycleAllText))]
     public partial int SelectedCount { get; set; }
 
     public string SelectedText => SelectedCount == 0
-        ? "Marque as cópias que quer tirar. A que fica nunca vai junto."
-        : $"{SelectedCount} {(SelectedCount == 1 ? "cópia marcada" : "cópias marcadas")}  ·  {ByteSize.Format(SelectedBytes)}";
+        ? "Nenhuma cópia marcada. A que fica nunca vai junto."
+        : $"{SelectedCount:N0} {(SelectedCount == 1 ? "cópia marcada" : "cópias marcadas")}  ·  {ByteSize.Format(SelectedBytes)}";
+
+    public string RecycleAllText => SelectedCount switch
+    {
+        0 => "Mandar cópias para a Lixeira",
+        1 => "Mandar 1 cópia para a Lixeira",
+        _ => $"Mandar as {SelectedCount:N0} cópias para a Lixeira",
+    };
 
     [ObservableProperty]
     public partial string? StatusText { get; set; }
@@ -320,6 +221,20 @@ public sealed partial class DuplicatesViewModel : ObservableObject
             _all.Add(item);
         }
 
+        // Pasta repetida inteira: a cópia que fica sai toda da mesma pasta, para não deixar
+        // metade dos arquivos em cada lugar.
+        foreach (var (folders, groups) in DuplicateFolders.Cluster(_all, Paths))
+        {
+            if (groups.Count < 2)
+            {
+                continue;
+            }
+
+            var card = new DuplicateFolderItem(folders, groups);
+            var keep = card.Folders.OrderByDescending(r => r.Files.Count(f => f.IsKeeper)).First();
+            card.KeepFolder(keep);
+        }
+
         Scanned = true;
         BuildKinds();
         RefreshList();
@@ -356,18 +271,37 @@ public sealed partial class DuplicatesViewModel : ObservableObject
         RefreshList();
     }
 
+    private static IReadOnlyList<string> Paths(DuplicateGroupItem group) => [.. group.Files.Select(f => f.File.Path)];
+
     private void RefreshList()
     {
         var kind = KindChoices.FirstOrDefault(k => k.IsSelected)?.Kind;
         var matches = _all.Where(g => kind is null || g.Group.Kind == kind).ToList();
-        Groups.Clear();
-        foreach (var group in matches.Take(MaxGroups))
+        var cards = new List<DuplicateCard>();
+        foreach (var (folders, groups) in DuplicateFolders.Cluster(matches, Paths))
         {
-            Groups.Add(group);
+            if (groups.Count > 1)
+            {
+                cards.Add(new DuplicateFolderItem(folders, groups));
+            }
+            else
+            {
+                groups[0].FolderCard = null;
+                cards.Add(groups[0]);
+            }
         }
 
-        ListNotice = matches.Count > MaxGroups
-            ? $"Mostrando os {MaxGroups} grupos que mais ocupam espaço, de {matches.Count:N0}. Limpe estes e analise de novo para ver o resto."
+        // Os que mais liberam espaço primeiro
+        cards = [.. cards.OrderByDescending(c => c is DuplicateFolderItem f ? f.Wasted : ((DuplicateGroupItem)c).Wasted)];
+        Cards.Clear();
+        foreach (var card in cards.Take(MaxGroups))
+        {
+            card.RefreshSelection();
+            Cards.Add(card);
+        }
+
+        ListNotice = cards.Count > MaxGroups
+            ? $"Mostrando os {MaxGroups} cartões que mais ocupam espaço, de {cards.Count:N0}. Limpe estes e analise de novo para ver o resto."
             : null;
     }
 
@@ -379,45 +313,48 @@ public sealed partial class DuplicatesViewModel : ObservableObject
         SummaryText = _all.Count == 0
             ? "Não achei nenhum arquivo repetido aqui."
             : $"{copies:N0} {(copies == 1 ? "cópia" : "cópias")} em {_all.Count:N0} {(_all.Count == 1 ? "grupo" : "grupos")}  ·  {_report?.FilesScanned ?? 0:N0} arquivos conferidos em {Duration.Elapsed(_report?.Elapsed ?? TimeSpan.Zero)}";
+        var skipped = _report?.FilesProtected ?? 0;
+        SafetyText = "Comparo o conteúdo byte a byte, não o nome. Arquivos do Windows, de programas, de jogos, de ferramentas de código e ocultos ficam de fora"
+            + (skipped > 0 ? $" ({skipped:N0} nesta análise)." : ".");
     }
 
     /// <summary>"Manter esta": troca qual cópia fica no grupo.</summary>
     [RelayCommand]
     private static void Keep(DuplicateFileItem? item)
     {
-        if (item is null || item.IsKeeper)
+        if (item is null)
         {
             return;
         }
 
-        foreach (var other in item.Group.Files)
-        {
-            var wasKeeper = other.IsKeeper;
-            other.IsKeeper = ReferenceEquals(other, item);
-            if (other.IsKeeper)
-            {
-                other.IsChecked = false;
-            }
-            else if (wasKeeper)
-            {
-                other.IsChecked = other.CanCheck;
-            }
-        }
+        item.Group.MakeKeeper(item);
+        item.Group.Card.RefreshSelection();
+    }
 
-        item.Group.Refresh();
+    /// <summary>"Manter esta pasta": numa pasta repetida, todas as cópias desta pasta ficam.</summary>
+    [RelayCommand]
+    private static void KeepFolder(DuplicateFolderRow? row) => row?.Owner.KeepFolder(row);
+
+    [RelayCommand]
+    private static void OpenFolder(DuplicateFolderRow? row)
+    {
+        if (row is not null && Directory.Exists(row.Path))
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{row.Path}\"") { UseShellExecute = true })?.Dispose();
+        }
     }
 
     /// <summary>Desmarca todas as cópias de um grupo (manter todas).</summary>
     [RelayCommand]
-    private static void KeepAll(DuplicateGroupItem? group)
+    private static void KeepAll(DuplicateCard? group)
     {
         if (group is null)
         {
             return;
         }
 
-        var anyChecked = group.Files.Any(f => f.IsChecked);
-        foreach (var file in group.Files.Where(f => f.CanCheck))
+        var anyChecked = group.AllFiles.Any(f => f.WillGo);
+        foreach (var file in group.AllFiles.Where(f => f.CanCheck))
         {
             file.IsChecked = !anyChecked;
         }
@@ -461,21 +398,45 @@ public sealed partial class DuplicatesViewModel : ObservableObject
 
     private bool CanRecycle() => SelectedBytes > 0;
 
+    /// <summary>O botão do topo: todas as cópias marcadas, de todos os cartões.</summary>
     [RelayCommand(CanExecute = nameof(CanRecycle))]
-    private void RecycleSelected()
+    private void RecycleSelected() => Recycle([.. _all.SelectMany(g => g.Files).Where(f => f.WillGo)]);
+
+    /// <summary>O botão de cada cartão: só as cópias marcadas dele.</summary>
+    [RelayCommand]
+    private void RecycleCard(DuplicateCard? card)
     {
-        var chosen = _all.SelectMany(g => g.Files).Where(f => f.IsChecked && f.CanCheck).ToList();
+        if (card is not null)
+        {
+            Recycle([.. card.AllFiles.Where(f => f.WillGo)]);
+        }
+    }
+
+    private void Recycle(List<DuplicateFileItem> chosen)
+    {
         if (chosen.Count == 0)
         {
             return;
         }
 
         var total = chosen.Sum(f => f.File.Size);
+        var warnings = new List<string>();
+        var folders = chosen.Select(f => f.FolderKey).Distinct(StringComparer.OrdinalIgnoreCase).Take(60).ToList();
+        if (folders.Any(f => ProjectMarkers.LooksLikeProject(_fileSystem, f)))
+        {
+            warnings.Add("Algumas destas pastas parecem um projeto (código-fonte). Se a pasta inteira está repetida, tudo bem tirar a cópia. Se tirar só parte dos arquivos, aquela cópia do projeto fica incompleta.");
+        }
+
+        if (chosen.Count > 400)
+        {
+            warnings.Add($"E mais {chosen.Count - 400:N0} arquivos além dos listados.");
+        }
+
         var request = new ConfirmRequest(
-            Title: $"Mandar {chosen.Count} {(chosen.Count == 1 ? "cópia" : "cópias")} para a Lixeira?",
+            Title: $"Mandar {chosen.Count:N0} {(chosen.Count == 1 ? "cópia" : "cópias")} para a Lixeira?",
             Message: $"São {ByteSize.Format(total)} em arquivos repetidos. Em cada grupo, uma cópia fica no lugar. Dá para restaurar pela Lixeira até você esvaziá-la.",
             Details: [.. chosen.Take(400).Select(f => $"{f.Name}  ·  {f.Folder}")],
-            Warnings: chosen.Count > 400 ? [$"E mais {chosen.Count - 400} arquivos."] : [],
+            Warnings: warnings,
             ConfirmText: "Mandar para a Lixeira");
         if (!_dialogs.Confirm(request))
         {
@@ -540,15 +501,20 @@ public sealed partial class DuplicatesViewModel : ObservableObject
 
     private void OnFileChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(DuplicateFileItem.IsChecked))
+        if (e.PropertyName is nameof(DuplicateFileItem.IsChecked) or nameof(DuplicateFileItem.IsKeeper) && sender is DuplicateFileItem file)
         {
+            if (Cards.Contains(file.Group.Card))
+            {
+                file.Group.Card.RefreshSelection();
+            }
+
             RecountSelection();
         }
     }
 
     private void RecountSelection()
     {
-        var chosen = _all.SelectMany(g => g.Files).Where(f => f.IsChecked && f.CanCheck).ToList();
+        var chosen = _all.SelectMany(g => g.Files).Where(f => f.WillGo).ToList();
         SelectedCount = chosen.Count;
         SelectedBytes = chosen.Sum(f => f.File.Size);
     }

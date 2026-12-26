@@ -14,6 +14,7 @@ public sealed class ProtectionService
 
     private readonly IAntivirusSource _source;
     private readonly IStartupPrograms _startup;
+    private readonly IRiskScanner _risks;
     private readonly SettingsService _settings;
     private readonly TimeProvider _time;
     private readonly ProtectionWatch _watch = new();
@@ -21,10 +22,11 @@ public sealed class ProtectionService
     private readonly DispatcherTimer _resume = new();
     private bool _refreshing;
 
-    public ProtectionService(IAntivirusSource source, IStartupPrograms startup, SettingsService settings, TimeProvider time)
+    public ProtectionService(IAntivirusSource source, IStartupPrograms startup, IRiskScanner risks, SettingsService settings, TimeProvider time)
     {
         _source = source;
         _startup = startup;
+        _risks = risks;
         _settings = settings;
         _time = time;
         _timer.Tick += async (_, _) =>
@@ -47,6 +49,16 @@ public sealed class ProtectionService
 
     /// <summary>Nulo até a primeira leitura.</summary>
     public AntivirusReading? Reading { get; private set; }
+
+    /// <summary>O que o Defender já achou; nulo se não deu para ler.</summary>
+    public IReadOnlyList<ThreatDetection>? Detections { get; private set; }
+
+    /// <summary>O que o Clarion quer perguntar; nulo até a primeira olhada.</summary>
+    public ReviewResult? Review { get; private set; }
+
+    public IReadOnlyList<string> Trusted => _settings.Current.TrustedItems;
+
+    public IReadOnlyList<ProtectionEvent> History => _settings.Current.ProtectionHistory;
 
     public ProtectionPause Pause => _settings.Current.Protection;
 
@@ -79,13 +91,47 @@ public sealed class ProtectionService
         _refreshing = true;
         try
         {
-            Reading = await Task.Run(_source.Read);
+            (Reading, Detections) = await Task.Run(() => (_source.Read(), _source.ReadDetections()));
         }
         finally
         {
             _refreshing = false;
         }
 
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Procura o que vale perguntar. Demora mais que a leitura do antivírus, então roda à parte.</summary>
+    public async Task ReviewAsync()
+    {
+        var trusted = Trusted;
+        Review = await Task.Run(() => _risks.Scan(trusted));
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Trust(ReviewEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        _settings.Update(s => s with { TrustedItems = [.. s.TrustedItems.Where(k => k != entry.TrustKey), entry.TrustKey] });
+        Forget(entry);
+    }
+
+    public void Untrust(string key) => _settings.Update(s => s with { TrustedItems = [.. s.TrustedItems.Where(k => k != key)] });
+
+    /// <summary>Tira o item da lista porque ele já foi resolvido.</summary>
+    public void Forget(ReviewEntry entry)
+    {
+        if (Review is { } review)
+        {
+            Review = review with { Items = [.. review.Items.Where(e => e != entry)] };
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Log(string title, string detail, bool isProblem = false)
+    {
+        _settings.Update(s => s with { ProtectionHistory = ProtectionLog.Add(s.ProtectionHistory, new(_time.GetLocalNow(), title, detail, isProblem)) });
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

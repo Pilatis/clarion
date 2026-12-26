@@ -31,6 +31,7 @@ public sealed partial class MainViewModel : ObservableObject
         Items =
         [
             new NavItem("inicio", "Início", "\uE80F", home),
+            new NavItem("protecao", "Proteção", "\uEA18", home.Protection),
             new NavItem("limpeza", "Limpeza", "\uE74D", cleanup),
             new NavItem("memoria", "Memória", "\uE9D2", memory),
             tools,
@@ -250,7 +251,7 @@ public sealed partial class MainViewModel : ObservableObject
 
                 break;
             case "verificar-virus":
-                Navigate("inicio");
+                Navigate("protecao");
                 if (Home.Protection.ScanQuickCommand.CanExecute(null))
                 {
                     await Home.Protection.ScanQuickCommand.ExecuteAsync(null);

@@ -43,6 +43,9 @@ public sealed record AntivirusReading(
 public interface IAntivirusSource
 {
     AntivirusReading Read();
+
+    /// <summary>O que o Defender já achou neste PC, do mais novo para o mais velho; nulo se não deu para ler.</summary>
+    IReadOnlyList<ThreatDetection>? ReadDetections();
 }
 
 /// <summary>Tira o caminho do arquivo do formato em que o Defender descreve onde achou a ameaça.</summary>

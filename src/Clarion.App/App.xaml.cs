@@ -194,6 +194,7 @@ public partial class App : Application
         services.AddSingleton<IStartupPrograms, WindowsStartupPrograms>();
 
         services.AddSingleton<Clarion.Core.Security.IAntivirusSource, DefenderSource>();
+        services.AddSingleton<IRiskScanner, RiskScanner>();
         services.AddSingleton<ProtectionService>();
         services.AddSingleton<ProtectionViewModel>();
 

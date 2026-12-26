@@ -33,15 +33,15 @@ public sealed partial class ProtectionWatch
             ProtectionState.ThreatFound => new(
                 "O Defender encontrou uma ameaça",
                 threatFile is null ? "Abra o Clarion para ver o que fazer." : $"{threatFile}. Não abra esse arquivo. Clique para ver o que fazer.",
-                "inicio"),
+                "protecao"),
             ProtectionState.AntivirusOff => new(
                 "O antivírus está desligado",
                 "Nada está olhando o que você abre. Clique para ver como ligar de novo.",
-                "inicio"),
+                "protecao"),
             ProtectionState.Outdated => new(
                 "A lista de vírus está desatualizada",
                 "Faz mais de 7 dias que o Defender não recebe novidades. Clique para ver.",
-                "inicio"),
+                "protecao"),
             _ => null,
         };
     }

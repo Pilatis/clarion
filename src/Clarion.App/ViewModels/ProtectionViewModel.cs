@@ -172,7 +172,7 @@ public sealed partial class ProtectionViewModel : ObservableObject
     {
         try
         {
-            Process.Start(new ProcessStartInfo("windowsdefender://threat/") { UseShellExecute = true })?.Dispose();
+            ShellLauncher.Open("windowsdefender://threat/");
         }
         catch (Win32Exception)
         {

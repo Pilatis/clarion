@@ -92,7 +92,7 @@
               <TextBlock Grid.Column="3" Text="Tamanho" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Margin="0,0,20,0" />
             </Grid>
 
-            <ListBox x:Name="List" ItemsSource="{Binding ItemsView}" Background="Transparent" BorderThickness="0"
+            <ListBox x:Name="List" controls:Motion.Stagger="True" ItemsSource="{Binding ItemsView}" Background="Transparent" BorderThickness="0"
                      ItemContainerStyle="{StaticResource TableRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                      AutomationProperties.Name="Programas instalados">
@@ -173,12 +173,12 @@
 
     <!-- Desinstalando / sobras -->
     <Grid Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" d:IsHidden="True">
-      <Border Background="#B3000000" />
+      <Border Background="#B3000000" controls:Motion.Fade="True" />
       <Border Background="{DynamicResource DialogBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1"
-              CornerRadius="22" Padding="28,24" Width="600" HorizontalAlignment="Center" VerticalAlignment="Center">
+              CornerRadius="22" Padding="28,24" Width="600" HorizontalAlignment="Center" VerticalAlignment="Center" controls:Motion.PopIn="True">
         <StackPanel>
           <!-- Esperando o desinstalador -->
-          <StackPanel Visibility="{Binding IsWaiting, Converter={StaticResource BoolToVisibility}}">
+          <StackPanel controls:Motion.Reveal="True" Visibility="{Binding IsWaiting, Converter={StaticResource BoolToVisibility}}">
             <DockPanel>
               <controls:Mascot DockPanel.Dock="Left" Mood="Sweeping" Width="110" Height="110" Margin="-8,-8,18,-8" />
               <StackPanel VerticalAlignment="Center">
@@ -196,7 +196,7 @@
           </StackPanel>
 
           <!-- Procurando sobras -->
-          <DockPanel Visibility="{Binding IsChecking, Converter={StaticResource BoolToVisibility}}">
+          <DockPanel controls:Motion.Reveal="True" Visibility="{Binding IsChecking, Converter={StaticResource BoolToVisibility}}">
             <controls:Mascot DockPanel.Dock="Left" Mood="Searching" Width="110" Height="110" Margin="-8,-8,18,-8" />
             <StackPanel VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal">
@@ -209,7 +209,7 @@
           </DockPanel>
 
           <!-- Sobras encontradas -->
-          <StackPanel Visibility="{Binding HasLeftovers, Converter={StaticResource BoolToVisibility}}">
+          <StackPanel controls:Motion.Reveal="True" Visibility="{Binding HasLeftovers, Converter={StaticResource BoolToVisibility}}">
             <DockPanel Margin="0,0,0,16">
               <controls:Mascot DockPanel.Dock="Left" Mood="Pointing" Width="90" Height="90" Margin="-8,-8,14,-8" />
               <StackPanel VerticalAlignment="Center">
@@ -218,7 +218,7 @@
               </StackPanel>
             </DockPanel>
             <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
-              <ItemsControl ItemsSource="{Binding Leftovers}" Focusable="False">
+              <ItemsControl ItemsSource="{Binding Leftovers}" Focusable="False" controls:Motion.Stagger="True">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type vm:LeftoverItem}">
                     <Border CornerRadius="12" Background="{DynamicResource SurfaceAltBrush}" Padding="12,9" Margin="0,0,0,6">

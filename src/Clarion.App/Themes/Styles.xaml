@@ -564,7 +564,11 @@
                 <Grid Width="52">
                   <Border x:Name="Bg" CornerRadius="16" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" />
                   <Border x:Name="Pill" Width="4" Height="22" CornerRadius="2" HorizontalAlignment="Left" Margin="-18,0,0,0"
-                          Background="{DynamicResource AccentGradientBrush}" Visibility="Collapsed" />
+                          Background="{DynamicResource AccentGradientBrush}" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                    <Border.RenderTransform>
+                      <ScaleTransform />
+                    </Border.RenderTransform>
+                  </Border>
                   <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>
                 <ControlTemplate.Triggers>
@@ -577,6 +581,19 @@
                     <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AccentStrokeBrush}" />
                     <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
                     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                    <Trigger.EnterActions>
+                      <BeginStoryboard>
+                        <Storyboard>
+                          <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                           From="0" To="1" Duration="0:0:0.35">
+                            <DoubleAnimation.EasingFunction>
+                              <BackEase EasingMode="EaseOut" Amplitude="0.5" />
+                            </DoubleAnimation.EasingFunction>
+                          </DoubleAnimation>
+                          <DoubleAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="Opacity" From="0.4" To="1" Duration="0:0:0.25" />
+                        </Storyboard>
+                      </BeginStoryboard>
+                    </Trigger.EnterActions>
                   </Trigger>
                   <Trigger Property="IsKeyboardFocused" Value="True">
                     <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
@@ -844,4 +861,79 @@
     </Style.Triggers>
   </Style>
 
+  <!-- Abas das ferramentas (barra do topo nas páginas de ferramenta) -->
+  <Style x:Key="ToolTab" TargetType="ListBoxItem">
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Bg" CornerRadius="9" Padding="12,6" Background="Transparent">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HoverOverlayBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Item do atalho de ferramentas no menu lateral -->
+  <Style x:Key="FlyoutItem" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bg" CornerRadius="12" Padding="10,8" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HoverOverlayBrush}" />
+              <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Cartão clicável da página Ferramentas -->
+  <Style x:Key="ToolCard" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bg" CornerRadius="{StaticResource CardRadius}" Padding="24,22" Background="{DynamicResource SurfaceBrush}"
+                  BorderThickness="1" BorderBrush="{DynamicResource StrokeBrush}">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AccentStrokeBrush}" />
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 </ResourceDictionary>

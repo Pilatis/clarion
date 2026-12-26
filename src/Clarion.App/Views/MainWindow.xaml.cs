@@ -1,6 +1,10 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Clarion.App.ViewModels;
 
 namespace Clarion.App.Views;
@@ -25,6 +29,102 @@ public partial class MainWindow : Window
                 }, System.Windows.Threading.DispatcherPriority.Input);
             }
         };
+    }
+
+    // ---------- Menu lateral: "Ferramentas" com atalho ao passar o mouse ----------
+
+    private DispatcherTimer? _flyoutClose;
+
+    private static ListBoxItem? ItemUnder(ItemsControl list, MouseEventArgs e)
+    {
+        var hit = list.InputHitTest(e.GetPosition(list)) as DependencyObject;
+        while (hit is not null and not ListBoxItem)
+        {
+            hit = VisualTreeHelper.GetParent(hit);
+        }
+
+        return hit as ListBoxItem;
+    }
+
+    /// <summary>Clicar num item já marcado ainda navega (ex.: voltar de uma ferramenta para a lista delas).</summary>
+    private void OnRailClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ItemUnder(Rail, e)?.DataContext is NavItem item && ReferenceEquals(item, _viewModel.SelectedItem))
+        {
+            _viewModel.Navigate(item.Key);
+        }
+
+        ToolsFlyout.IsOpen = false;
+    }
+
+    private void OnRailMouseMove(object sender, MouseEventArgs e)
+    {
+        var container = ItemUnder(Rail, e);
+        if (container?.DataContext is NavItem { Key: "ferramentas" })
+        {
+            _flyoutClose?.Stop();
+            if (!ToolsFlyout.IsOpen)
+            {
+                ToolsFlyout.PlacementTarget = container;
+                ToolsFlyout.IsOpen = true;
+                if (SystemParameters.ClientAreaAnimation && FlyoutCard.RenderTransform is TranslateTransform slide)
+                {
+                    FlyoutCard.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.16)));
+                    slide.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-10, 0, TimeSpan.FromSeconds(0.24))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                    });
+                }
+            }
+        }
+        else if (ToolsFlyout.IsOpen)
+        {
+            ScheduleFlyoutClose();
+        }
+    }
+
+    private void OnRailMouseLeave(object sender, MouseEventArgs e) => ScheduleFlyoutClose();
+
+    private void ScheduleFlyoutClose()
+    {
+        _flyoutClose ??= CreateFlyoutTimer();
+        _flyoutClose.Stop();
+        _flyoutClose.Start();
+    }
+
+    private DispatcherTimer CreateFlyoutTimer()
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(260) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            var overFlyout = ToolsFlyout.Child is UIElement child && child.IsMouseOver;
+            var overItem = ToolsFlyout.PlacementTarget is UIElement target && target.IsMouseOver;
+            if (!overFlyout && !overItem)
+            {
+                ToolsFlyout.IsOpen = false;
+            }
+        };
+        return timer;
+    }
+
+    private void OnFlyoutItemClick(object sender, RoutedEventArgs e)
+    {
+        ToolsFlyout.IsOpen = false;
+        if (sender is FrameworkElement { Tag: string key })
+        {
+            _viewModel.Navigate(key);
+        }
+    }
+
+    private void OnToolTabClick(object sender, MouseButtonEventArgs e)
+    {
+        // A seleção da barra segue a página atual; o clique só navega.
+        if (sender is ListBox list && ItemUnder(list, e)?.DataContext is NavItem item)
+        {
+            e.Handled = true;
+            _viewModel.Navigate(item.Key);
+        }
     }
 
     /// <summary>Quando true, fechar a janela só esconde (o app continua na bandeja).</summary>

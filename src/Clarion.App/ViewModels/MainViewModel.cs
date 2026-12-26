@@ -26,21 +26,38 @@ public sealed partial class MainViewModel : ObservableObject
         Memory = memory;
         _largeFiles = largeFiles;
         _settings = settings;
+        Tools = new ToolsViewModel(Navigate);
+        var tools = new NavItem("ferramentas", "Ferramentas", "\uE90F", Tools);
         Items =
         [
-            new NavItem("inicio", "Início", "", home),
-            new NavItem("limpeza", "Limpeza", "", cleanup),
-            new NavItem("memoria", "Memória", "", memory),
-            new NavItem("arquivos", "Arquivos pesados", "", largeFiles),
+            new NavItem("inicio", "Início", "\uE80F", home),
+            new NavItem("limpeza", "Limpeza", "\uE74D", cleanup),
+            new NavItem("memoria", "Memória", "\uE9D2", memory),
+            tools,
+            new NavItem("analise", "Análise", "\uE9D9", analytics),
+            new NavItem("configuracoes", "Configurações", "\uE713", settings, IsFooter: true),
+        ];
+        ToolPages =
+        [
+            new NavItem("arquivos", "Arquivos pesados", "\uEDA2", largeFiles),
             new NavItem("duplicados", "Duplicados", "\uE8C8", duplicates),
             new NavItem("programas", "Programas", "\uE71D", programs),
-            new NavItem("analise", "Análise", "", analytics),
-            new NavItem("processos", "Processos", "", processes),
-            new NavItem("inicializacao", "Inicialização", "", startup),
+            new NavItem("processos", "Processos", "\uE7F4", processes),
+            new NavItem("inicializacao", "Inicialização", "\uE7E8", startup),
             new NavItem("drivers", "Drivers", "\uE772", drivers),
-            new NavItem("configuracoes", "Configurações", "", settings, IsFooter: true),
         ];
+        Tools.SetTools(ToolPages, new Dictionary<string, string>
+        {
+            ["arquivos"] = "Mapa do que mais ocupa o disco, com origem de cada arquivo.",
+            ["duplicados"] = "Fotos, vídeos e downloads repetidos. Uma cópia sempre fica.",
+            ["programas"] = "Desinstala programas e mostra as sobras que ficaram.",
+            ["processos"] = "O que está rodando agora e quanto cada um usa.",
+            ["inicializacao"] = "O que abre junto com o Windows e deixa o PC lento para ligar.",
+            ["drivers"] = "Drivers antigos, sem assinatura ou com problema, e onde atualizar.",
+        });
+        _tools = tools;
         SelectedItem = Items[0];
+        CurrentPage = Items[0];
         home.NavigateRequested += (_, key) => Navigate(key);
         analytics.NavigateRequested += (_, key) => Navigate(key);
         _commands = BuildCommands();
@@ -73,17 +90,60 @@ public sealed partial class MainViewModel : ObservableObject
 
     public MemoryViewModel Memory { get; }
 
+    /// <summary>Itens do menu lateral.</summary>
     public IReadOnlyList<NavItem> Items { get; }
 
+    /// <summary>Páginas que ficam dentro de "Ferramentas".</summary>
+    public IReadOnlyList<NavItem> ToolPages { get; }
+
+    public ToolsViewModel Tools { get; }
+
+    private readonly NavItem _tools;
+    private bool _syncing;
+
+    /// <summary>Todas as páginas, na ordem dos atalhos Ctrl+1, Ctrl+2...</summary>
+    public IEnumerable<NavItem> AllPages => Items.Where(i => !i.IsFooter && i != _tools).Concat(ToolPages);
+
+    /// <summary>O item marcado no menu lateral (uma ferramenta marca "Ferramentas").</summary>
     [ObservableProperty]
     public partial NavItem SelectedItem { get; set; }
 
+    /// <summary>A página que está na tela.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsToolPage))]
+    public partial NavItem CurrentPage { get; set; }
+
+    /// <summary>Está numa ferramenta (mostra a barra para trocar entre elas).</summary>
+    public bool IsToolPage => ToolPages.Contains(CurrentPage);
+
+    partial void OnSelectedItemChanged(NavItem value)
+    {
+        if (!_syncing && value is not null)
+        {
+            CurrentPage = value;
+        }
+    }
+
     public void Navigate(string key)
     {
-        var item = Items.FirstOrDefault(i => i.Key == key);
-        if (item is not null)
+        var item = Items.FirstOrDefault(i => i.Key == key) ?? ToolPages.FirstOrDefault(i => i.Key == key);
+        if (item is null)
         {
-            SelectedItem = item;
+            return;
+        }
+
+        CurrentPage = item;
+        _syncing = true;
+        SelectedItem = ToolPages.Contains(item) ? _tools : item;
+        _syncing = false;
+    }
+
+    [RelayCommand]
+    private void OpenPage(string? key)
+    {
+        if (key is not null)
+        {
+            Navigate(key);
         }
     }
 
@@ -153,9 +213,10 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void NavigateIndex(string? position)
     {
-        if (int.TryParse(position, out var n) && n >= 1 && n <= Items.Count)
+        var pages = AllPages.ToList();
+        if (int.TryParse(position, out var n) && n >= 1 && n <= pages.Count)
         {
-            SelectedItem = Items[n - 1];
+            Navigate(pages[n - 1].Key);
         }
     }
 
@@ -254,7 +315,7 @@ public sealed partial class MainViewModel : ObservableObject
         "tema" => "\uE793",
         "tour" => "\uE897",
         "chat" => "\uE8BD",
-        _ => Items.FirstOrDefault(i => "ir:" + i.Key == id)?.Glyph ?? "\uE8A7",
+        _ => Items.Concat(ToolPages).FirstOrDefault(i => "ir:" + i.Key == id)?.Glyph ?? "\uE8A7",
     };
 
     private List<QuickCommand> BuildCommands()
@@ -270,10 +331,14 @@ public sealed partial class MainViewModel : ObservableObject
             new("tour", "Ver o tour da Clari", "Ajuda", "ajuda tutorial boas vindas como usar clari"),
             new("chat", "Conversar com a Clari", "Ajuda", "chat conversa assistente ajuda clari perguntar"),
         ];
-        for (var i = 0; i < Items.Count; i++)
+        var pages = AllPages.ToList();
+        for (var i = 0; i < pages.Count; i++)
         {
-            list.Add(new QuickCommand("ir:" + Items[i].Key, $"Ir para {Items[i].Title}", "Páginas", Items[i].Key, $"Ctrl+{i + 1}"));
+            list.Add(new QuickCommand("ir:" + pages[i].Key, $"Ir para {pages[i].Title}", "Páginas", pages[i].Key, i < 9 ? $"Ctrl+{i + 1}" : string.Empty));
         }
+
+        list.Add(new QuickCommand("ir:ferramentas", "Ver todas as ferramentas", "Páginas", "ferramentas ferramenta tools", string.Empty));
+        list.Add(new QuickCommand("ir:configuracoes", "Ir para Configurações", "Páginas", "configuracoes opcoes preferencias", string.Empty));
 
         return list;
     }

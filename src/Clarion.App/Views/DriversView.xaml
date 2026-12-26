@@ -97,7 +97,7 @@
                             DismissCommand="{Binding DismissStatusCommand}" Margin="0,0,0,14" />
 
       <!-- Lendo -->
-      <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="32,26"
+      <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="32,26" controls:Motion.Reveal="True"
               Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
         <DockPanel>
           <controls:Mascot DockPanel.Dock="Left" Mood="Searching" Width="120" Height="120" Margin="-10,-10,22,-10"
@@ -105,7 +105,7 @@
           <StackPanel VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal">
               <controls:BusyRing Width="30" Height="30" Thickness="3" Margin="0,0,12,0" />
-              <TextBlock Text="Lendo os drivers do Windows..." Style="{StaticResource HeadlineText}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding LoadingText}" Style="{StaticResource HeadlineText}" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Style="{StaticResource SubtitleText}" Margin="0,10,0,0" TextWrapping="Wrap"
                        Text="Confiro cada dispositivo: versão, data, quem fez o driver, se tem assinatura e se o Windows relatou algum problema. Leva alguns segundos." />
@@ -114,7 +114,7 @@
       </Border>
 
       <!-- Resumo -->
-      <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="26,20" Margin="0,0,0,16"
+      <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="26,20" Margin="0,0,0,16" controls:Motion.Reveal="True"
               Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
         <DockPanel>
           <controls:Mascot DockPanel.Dock="Left" Mood="{Binding Mood}" Width="118" Height="118" Margin="-10,-12,18,-12"
@@ -122,26 +122,26 @@
           <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
             <Border Style="{StaticResource StatBox}">
               <StackPanel>
-                <TextBlock Text="{Binding Summary.Attention}" Style="{StaticResource BigNumberText}" FontSize="30"
+                <TextBlock controls:Motion.CountTo="{Binding Summary.Attention}" Style="{StaticResource BigNumberText}" FontSize="30"
                            Foreground="{DynamicResource Accent2TextBrush}" />
                 <TextBlock Text="precisam de atenção" Style="{StaticResource CaptionText}" />
               </StackPanel>
             </Border>
             <Border Style="{StaticResource StatBox}">
               <StackPanel>
-                <TextBlock Text="{Binding Summary.Problems}" Style="{StaticResource BigNumberText}" FontSize="30" />
+                <TextBlock controls:Motion.CountTo="{Binding Summary.Problems}" Style="{StaticResource BigNumberText}" FontSize="30" />
                 <TextBlock Text="com problema" Style="{StaticResource CaptionText}" />
               </StackPanel>
             </Border>
             <Border Style="{StaticResource StatBox}">
               <StackPanel>
-                <TextBlock Text="{Binding Summary.Old}" Style="{StaticResource BigNumberText}" FontSize="30" />
+                <TextBlock controls:Motion.CountTo="{Binding Summary.Old}" Style="{StaticResource BigNumberText}" FontSize="30" />
                 <TextBlock Text="antigos (4+ anos)" Style="{StaticResource CaptionText}" />
               </StackPanel>
             </Border>
             <Border Style="{StaticResource StatBox}" Margin="0">
               <StackPanel>
-                <TextBlock Text="{Binding Summary.Total}" Style="{StaticResource BigNumberText}" FontSize="30" />
+                <TextBlock controls:Motion.CountTo="{Binding Summary.Total}" Style="{StaticResource BigNumberText}" FontSize="30" />
                 <TextBlock Style="{StaticResource CaptionText}">
                   <Run Text="no total ·" /> <Run Text="{Binding Summary.FromWindows, Mode=OneWay}" /> <Run Text="do Windows" />
                 </TextBlock>
@@ -179,7 +179,7 @@
       </Border>
 
       <!-- Filtros -->
-      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" controls:Motion.Reveal="True" Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
         <Grid DockPanel.Dock="Right" Width="260" VerticalAlignment="Top">
           <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="40,9,14,9" AutomationProperties.Name="Buscar dispositivo" />
           <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}"
@@ -230,7 +230,7 @@
       </DockPanel>
 
       <!-- Lista -->
-      <Border Style="{StaticResource Card}" Padding="14,12" Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
+      <Border controls:Motion.Reveal="True" Style="{StaticResource Card}" Padding="14,12" Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
         <Grid>
           <DockPanel>
             <Grid DockPanel.Dock="Top" Margin="14,4,14,10">
@@ -248,7 +248,7 @@
               <TextBlock Grid.Column="4" Text="Situação" Style="{StaticResource ColumnHeader}" />
             </Grid>
 
-            <ListBox x:Name="List" ItemsSource="{Binding ItemsView}" Background="Transparent" BorderThickness="0"
+            <ListBox x:Name="List" controls:Motion.Stagger="True" ItemsSource="{Binding ItemsView}" Background="Transparent" BorderThickness="0"
                      ItemContainerStyle="{StaticResource TableRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                      MouseDoubleClick="OnListDoubleClick" AutomationProperties.Name="Drivers">
@@ -341,10 +341,10 @@
 
     <!-- Detalhes -->
     <Grid Visibility="{Binding Details, Converter={StaticResource EmptyToCollapsed}}" d:IsHidden="True">
-      <Border Background="#B3000000" MouseLeftButtonDown="OnBackdropClick" />
+      <Border Background="#B3000000" controls:Motion.Fade="True" MouseLeftButtonDown="OnBackdropClick" />
       <Border Background="{DynamicResource DialogBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1"
               CornerRadius="22" Padding="28,24" Width="600" HorizontalAlignment="Center" VerticalAlignment="Center"
-              DataContext="{Binding Details}">
+              DataContext="{Binding Details}" controls:Motion.PopIn="True">
         <StackPanel>
           <DockPanel Margin="0,0,0,16">
             <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" MinHeight="32" Padding="8,0" VerticalAlignment="Top"

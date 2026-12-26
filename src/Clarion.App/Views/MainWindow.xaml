@@ -77,8 +77,9 @@
           </Grid>
         </Button>
 
-        <ListBox Style="{StaticResource NavRail}" controls:Tour.Key="menu" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
-                 HorizontalAlignment="Center" AutomationProperties.Name="Navegação">
+        <ListBox x:Name="Rail" Style="{StaticResource NavRail}" controls:Tour.Key="menu" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                 HorizontalAlignment="Center" AutomationProperties.Name="Navegação"
+                 PreviewMouseLeftButtonUp="OnRailClick" MouseMove="OnRailMouseMove" MouseLeave="OnRailMouseLeave">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="20" />
@@ -89,8 +90,82 @@
       </DockPanel>
     </Border>
 
-    <!-- Conteúdo da página -->
-    <ContentControl Grid.Column="1" Content="{Binding SelectedItem.Page}" Focusable="False" />
+    <!-- Conteúdo da página. Nas ferramentas, uma barra no topo troca entre elas. -->
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Top" Margin="44,18,44,0" HorizontalAlignment="Left" controls:Motion.Reveal="True"
+              Visibility="{Binding IsToolPage, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel Orientation="Horizontal">
+          <Button Style="{StaticResource GhostButton}" MinHeight="32" Padding="10,0" Margin="0,0,6,0" Command="{Binding OpenPageCommand}"
+                  CommandParameter="ferramentas" ToolTip="Ver todas as ferramentas">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE90F;" Style="{StaticResource IconText}" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Text="Ferramentas" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="&#xE76C;" Style="{StaticResource IconText}" FontSize="9" Margin="8,0,0,0" Foreground="{DynamicResource TextTertiaryBrush}" />
+            </StackPanel>
+          </Button>
+          <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="4">
+            <ListBox ItemsSource="{Binding ToolPages}" SelectedItem="{Binding CurrentPage, Mode=OneWay}" Background="Transparent" BorderThickness="0"
+                     ItemContainerStyle="{StaticResource ToolTab}" PreviewMouseLeftButtonDown="OnToolTabClick" AutomationProperties.Name="Ferramentas"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.Template>
+                <ControlTemplate TargetType="ListBox">
+                  <ItemsPresenter />
+                </ControlTemplate>
+              </ListBox.Template>
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="13" Margin="0,0,7,0" />
+                    <TextBlock Text="{Binding Title}" FontSize="12.5" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </StackPanel>
+      </Border>
+      <ContentControl Content="{Binding CurrentPage.Page}" Focusable="False" />
+    </DockPanel>
+
+    <!-- Atalho das ferramentas ao passar o mouse em "Ferramentas" no menu -->
+    <Popup x:Name="ToolsFlyout" Placement="Right" HorizontalOffset="10" AllowsTransparency="True" StaysOpen="True"
+           PopupAnimation="None" MouseLeave="OnRailMouseLeave">
+      <Border x:Name="FlyoutCard" Background="{DynamicResource DialogBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1"
+              CornerRadius="18" Padding="8" Width="300" Margin="0,0,14,14">
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.35" Color="Black" />
+        </Border.Effect>
+        <Border.RenderTransform>
+          <TranslateTransform />
+        </Border.RenderTransform>
+        <StackPanel>
+          <TextBlock Text="Ferramentas" Style="{StaticResource EyebrowText}" Margin="12,8,12,8" />
+          <ItemsControl ItemsSource="{Binding Tools.Tools}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Style="{StaticResource FlyoutItem}" Click="OnFlyoutItemClick" Tag="{Binding Key}">
+                  <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,12,0">
+                      <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="15" Foreground="{DynamicResource AccentTextBrush}"
+                                 HorizontalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DockPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Popup>
 
     <!-- Pop-ups animados da limpeza: por cima de tudo, para aparecer também nas ações rápidas -->
     <local:CleaningPopup Grid.ColumnSpan="2" DataContext="{Binding Cleanup}" />

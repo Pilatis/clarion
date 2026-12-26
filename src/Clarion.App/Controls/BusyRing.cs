@@ -78,7 +78,8 @@ public sealed class BusyRing : FrameworkElement
         var thickness = Thickness;
         var r = (size / 2) - thickness - 1;
         var c = new Point(ActualWidth / 2, ActualHeight / 2);
-        var animated = SystemParameters.ClientAreaAnimation;
+        // Gira sempre, mesmo com "efeitos de animação" desligados no Windows: é o sinal de que o app não travou.
+        const bool animated = true;
 
         // Trilho bem fraquinho
         var track = new Pen(Frozen(Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF)), thickness);

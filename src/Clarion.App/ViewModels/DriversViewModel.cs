@@ -197,6 +197,9 @@ public sealed partial class DriversViewModel : ObservableObject
     public partial bool Loaded { get; set; }
 
     [ObservableProperty]
+    public partial string LoadingText { get; set; } = "Lendo os drivers do Windows...";
+
+    [ObservableProperty]
     public partial DriverView View { get; set; } = DriverView.Main;
 
     [ObservableProperty]
@@ -252,12 +255,16 @@ public sealed partial class DriversViewModel : ObservableObject
         try
         {
             var now = DateTime.Now;
-            var (entries, computer) = await Task.Run(() =>
-            {
-                var computerInfo = _source.ReadComputer();
-                var list = DriverInventory.Build(_source.ReadDrivers(), _source.ReadProblems(), computerInfo, now);
-                return (list, computerInfo);
-            });
+
+            // O WMI roda numa thread própria (MTA), longe da tela: a animação de carregamento nunca para.
+            LoadingText = "Identificando o computador...";
+            var computer = await RunOffUi(_source.ReadComputer);
+            LoadingText = "Lendo os drivers instalados...";
+            var drivers = await RunOffUi(_source.ReadDrivers);
+            LoadingText = "Conferindo dispositivos com problema...";
+            var problems = await RunOffUi(_source.ReadProblems);
+            LoadingText = "Organizando a lista...";
+            var entries = await RunOffUi(() => DriverInventory.Build(drivers, problems, computer, now));
 
             _all = [.. entries.Select(e => new DriverItem(e, now))];
             Summary = DriverInventory.Summarize(entries);
@@ -265,6 +272,9 @@ public sealed partial class DriversViewModel : ObservableObject
             ComputerSupport = DriverInventory.ComputerSupport(computer);
             BuildHeadline();
             BuildClasses();
+
+            // Deixa a tela desenhar antes de montar a lista.
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
             Loaded = true;
 
             // Com problema? Já abre mostrando o que precisa de atenção.
@@ -374,6 +384,30 @@ public sealed partial class DriversViewModel : ObservableObject
 
     [RelayCommand]
     private void DismissStatus() => StatusText = null;
+
+    private static Task<T> RunOffUi<T>(Func<T> work)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                done.SetResult(work());
+            }
+            catch (Exception ex)
+            {
+                done.SetException(ex);
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "Clarion: drivers",
+            Priority = ThreadPriority.BelowNormal,
+        };
+        thread.SetApartmentState(ApartmentState.MTA);
+        thread.Start();
+        return done.Task;
+    }
 
     private static void Open(string target)
     {

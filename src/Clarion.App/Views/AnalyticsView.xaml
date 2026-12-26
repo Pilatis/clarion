@@ -100,7 +100,7 @@
           <ColumnDefinition Width="*" MinWidth="360" />
         </Grid.ColumnDefinitions>
 
-        <Border Style="{StaticResource Card}">
+        <Border Style="{StaticResource Card}" controls:Motion.EnterIndex="0">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -164,7 +164,7 @@
       </Grid>
 
       <!-- Ranking -->
-      <Border Style="{StaticResource Card}" Padding="30,26">
+      <Border Style="{StaticResource Card}" controls:Motion.EnterIndex="1" Padding="30,26">
         <StackPanel>
           <DockPanel Margin="0,0,0,14">
             <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding OpenProcessesCommand}">
@@ -179,7 +179,7 @@
             </StackPanel>
           </DockPanel>
 
-          <ItemsControl ItemsSource="{Binding TopApps}" Focusable="False">
+          <ItemsControl ItemsSource="{Binding TopApps}" Focusable="False" controls:Motion.Stagger="True">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:AppUsageItem}">
                 <Border BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1,0,0" Padding="0,12">

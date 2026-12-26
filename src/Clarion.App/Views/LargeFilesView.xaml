@@ -81,7 +81,7 @@
                           DismissCommand="{Binding DismissStatusCommand}" Margin="0,0,0,16" />
 
       <!-- Antes da primeira análise -->
-      <Border Style="{StaticResource Card}" Padding="40,52" Visibility="{Binding IsIdle, Converter={StaticResource BoolToVisibility}}">
+      <Border controls:Motion.Reveal="True" Style="{StaticResource Card}" Padding="40,52" Visibility="{Binding IsIdle, Converter={StaticResource BoolToVisibility}}">
         <StackPanel HorizontalAlignment="Center" MaxWidth="500">
           <controls:Mascot Mood="Happy" Width="170" Height="170" HorizontalAlignment="Center"
                            AutomationProperties.Name="Clari, a mascote do Clarion" />
@@ -94,7 +94,7 @@
       </Border>
 
       <!-- Analisando: a Clari procura com a lupa -->
-      <Border Style="{StaticResource Card}" Padding="0"
+      <Border controls:Motion.Reveal="True" Style="{StaticResource Card}" Padding="0"
               Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
         <Grid MinHeight="290" controls:RoundClip.Radius="21">
           <Grid.ColumnDefinitions>
@@ -194,7 +194,7 @@
       </Border>
 
       <!-- Resultado -->
-      <StackPanel Visibility="{Binding HasReport, Converter={StaticResource BoolToVisibility}}">
+      <StackPanel controls:Motion.Reveal="True" Visibility="{Binding HasReport, Converter={StaticResource BoolToVisibility}}">
         <Grid Margin="0,0,0,16">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -303,7 +303,7 @@
               </DockPanel>
             </Border>
 
-            <ItemsControl ItemsSource="{Binding Files}" Focusable="False">
+            <ItemsControl ItemsSource="{Binding Files}" Focusable="False" controls:Motion.Stagger="True">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:LargeFileItem}">
                   <Border Padding="10,9" CornerRadius="12" Background="Transparent" x:Name="Row" ToolTip="{Binding Tooltip}"
@@ -435,7 +435,7 @@
 
   <!-- Origem e detalhes de um arquivo -->
   <Grid Visibility="{Binding Details, Converter={StaticResource EmptyToCollapsed}}" d:IsHidden="True">
-    <Border Background="#B3000000" MouseLeftButtonDown="OnDetailsBackdropClick" />
+    <Border Background="#B3000000" controls:Motion.Fade="True" MouseLeftButtonDown="OnDetailsBackdropClick" />
     <Border x:Name="DetailsCard" Background="{DynamicResource DialogBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1"
             CornerRadius="22" Padding="28,24" Width="560" HorizontalAlignment="Center" VerticalAlignment="Center"
             DataContext="{Binding Details}" RenderTransformOrigin="0.5,0.5">

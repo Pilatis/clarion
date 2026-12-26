@@ -27,7 +27,7 @@
       <TextBlock Text="Preferências" Style="{StaticResource EyebrowText}" FontSize="13.5" />
       <TextBlock Text="Configurações" Style="{StaticResource TitleText}" Margin="0,4,0,26" />
 
-      <Border Style="{StaticResource Card}" Margin="0,0,0,20">
+      <Border Style="{StaticResource Card}" controls:Motion.EnterIndex="0" Margin="0,0,0,20">
         <StackPanel>
           <TextBlock Text="Aparência" Style="{StaticResource SectionText}" Margin="0,0,0,20" />
           <DockPanel>
@@ -49,7 +49,7 @@
         </StackPanel>
       </Border>
 
-      <Border Style="{StaticResource Card}" Margin="0,0,0,20">
+      <Border Style="{StaticResource Card}" controls:Motion.EnterIndex="1" Margin="0,0,0,20">
         <StackPanel>
           <DockPanel Margin="0,0,0,16">
             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ScanScheduleEnabled}" VerticalAlignment="Center"
@@ -118,7 +118,7 @@
         </StackPanel>
       </Border>
 
-      <Border Style="{StaticResource Card}" Margin="0,0,0,20">
+      <Border Style="{StaticResource Card}" controls:Motion.EnterIndex="2" Margin="0,0,0,20">
         <StackPanel>
           <TextBlock Text="Comportamento" Style="{StaticResource SectionText}" Margin="0,0,0,20" />
           <DockPanel Style="{StaticResource SettingRow}">
@@ -157,7 +157,7 @@
         </StackPanel>
       </Border>
 
-      <Border Style="{StaticResource Card}" Margin="0,0,0,20">
+      <Border Style="{StaticResource Card}" controls:Motion.EnterIndex="3" Margin="0,0,0,20">
         <StackPanel>
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="Copiar diagnóstico" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
@@ -173,7 +173,7 @@
         </StackPanel>
       </Border>
 
-      <Border Style="{StaticResource Card}">
+      <Border Style="{StaticResource Card}" controls:Motion.EnterIndex="4">
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="Ver o tour de novo" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
                   Margin="10,0,0,0" Command="{Binding ShowTourCommand}" />

@@ -251,6 +251,7 @@ public partial class App : Application
 
         SetUpAlerts(main, monitor, settings, tray);
         SetUpScheduledScan(main, settings, tray);
+        PreloadDrivers();
         SetUpProtection(main, tray);
         tray.Show();
     }
@@ -265,6 +266,22 @@ public partial class App : Application
             main.Navigate(alert.Page);
         });
         protection.Start();
+    }
+
+    /// <summary>Lê os drivers em segundo plano pouco depois de abrir, para a página já abrir pronta.</summary>
+    private void PreloadDrivers()
+    {
+        var drivers = _services!.GetRequiredService<DriversViewModel>();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(40) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (!drivers.Loaded && drivers.RefreshCommand.CanExecute(null))
+            {
+                drivers.RefreshCommand.Execute(null);
+            }
+        };
+        timer.Start();
     }
 
     /// <summary>

@@ -24,7 +24,7 @@
         </Style.Triggers>
       </Style>
     </Grid.Style>
-    <Border Background="#B3000000" />
+    <Border Background="#B3000000" controls:Motion.Fade="True" />
     <Border Background="{DynamicResource DialogBrush}" Width="460" Padding="36,30,36,30" HorizontalAlignment="Center"
             VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" AutomationProperties.Name="Liberando memória">
       <Border.RenderTransform>

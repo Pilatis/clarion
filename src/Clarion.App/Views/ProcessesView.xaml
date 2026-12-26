@@ -137,7 +137,7 @@
           <TextBlock Grid.Column="4" Text="Memória" Style="{StaticResource ColumnHeader}" />
         </Grid>
 
-        <ListBox ItemsSource="{Binding ItemsView}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0"
+        <ListBox controls:Motion.Stagger="True" ItemsSource="{Binding ItemsView}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0"
                  ItemContainerStyle="{StaticResource TableRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                  AutomationProperties.Name="Programas abertos">

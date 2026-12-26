@@ -214,6 +214,179 @@ public static class Motion
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
     }
 
+    // ---------- Aparece com fade e leve subida sempre que fica visível ----------
+
+    /// <summary>
+    /// Toda vez que o elemento passa a aparecer (troca de estado: carregando, resultado, vazio),
+    /// ele entra com fade e uma subida curta, em vez de surgir de repente.
+    /// </summary>
+    public static readonly DependencyProperty RevealProperty = DependencyProperty.RegisterAttached(
+        "Reveal", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnRevealChanged));
+
+    public static bool GetReveal(DependencyObject d) => (bool)d.GetValue(RevealProperty);
+
+    public static void SetReveal(DependencyObject d, bool value) => d.SetValue(RevealProperty, value);
+
+    private static void OnRevealChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is FrameworkElement element && e.NewValue is true)
+        {
+            element.IsVisibleChanged += (_, args) =>
+            {
+                if (args.NewValue is true)
+                {
+                    PlayReveal(element);
+                }
+            };
+        }
+    }
+
+    private static void PlayReveal(FrameworkElement element)
+    {
+        if (!Animated)
+        {
+            return;
+        }
+
+        var translate = EnsureTranslate(element);
+        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.3)) { EasingFunction = s_easeOut });
+        translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(12, 0, TimeSpan.FromSeconds(0.42)) { EasingFunction = s_easeOut });
+    }
+
+    // ---------- Janela/cartão que abre com um "pop" ----------
+
+    /// <summary>Para diálogos e painéis por cima da página: entra com fade e cresce de leve, com mola.</summary>
+    public static readonly DependencyProperty PopInProperty = DependencyProperty.RegisterAttached(
+        "PopIn", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnPopInChanged));
+
+    public static bool GetPopIn(DependencyObject d) => (bool)d.GetValue(PopInProperty);
+
+    public static void SetPopIn(DependencyObject d, bool value) => d.SetValue(PopInProperty, value);
+
+    private static void OnPopInChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement element || e.NewValue is not true)
+        {
+            return;
+        }
+
+        void Play()
+        {
+            if (!Animated)
+            {
+                return;
+            }
+
+            var scale = new ScaleTransform(0.94, 0.94);
+            element.RenderTransformOrigin = new Point(0.5, 0.5);
+            element.RenderTransform = scale;
+            var grow = new DoubleAnimation(0.94, 1, TimeSpan.FromSeconds(0.38)) { EasingFunction = s_spring };
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
+            element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.22)));
+        }
+
+        element.IsVisibleChanged += (_, args) =>
+        {
+            if (args.NewValue is true)
+            {
+                Play();
+            }
+        };
+    }
+
+    /// <summary>Fundo escurecido de diálogos: só fade.</summary>
+    public static readonly DependencyProperty FadeProperty = DependencyProperty.RegisterAttached(
+        "Fade", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnFadeChanged));
+
+    public static bool GetFade(DependencyObject d) => (bool)d.GetValue(FadeProperty);
+
+    public static void SetFade(DependencyObject d, bool value) => d.SetValue(FadeProperty, value);
+
+    private static void OnFadeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is UIElement element && e.NewValue is true)
+        {
+            element.IsVisibleChanged += (_, args) =>
+            {
+                if (args.NewValue is true && Animated)
+                {
+                    element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.2)));
+                }
+            };
+        }
+    }
+
+    // ---------- Linhas de lista entrando em cascata ----------
+
+    /// <summary>
+    /// Numa lista, quando os itens chegam (primeira carga, novo filtro), as linhas visíveis entram em
+    /// cascata. Ao rolar, as linhas novas não animam, para a rolagem continuar leve.
+    /// </summary>
+    public static readonly DependencyProperty StaggerProperty = DependencyProperty.RegisterAttached(
+        "Stagger", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnStaggerChanged));
+
+    public static bool GetStagger(DependencyObject d) => (bool)d.GetValue(StaggerProperty);
+
+    public static void SetStagger(DependencyObject d, bool value) => d.SetValue(StaggerProperty, value);
+
+    private static void OnStaggerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not ItemsControl list || e.NewValue is not true)
+        {
+            return;
+        }
+
+        var pending = false;
+        void Schedule()
+        {
+            if (pending || !Animated)
+            {
+                return;
+            }
+
+            pending = true;
+            list.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+            {
+                pending = false;
+                var shown = 0;
+                for (var i = 0; i < list.Items.Count && shown < 14; i++)
+                {
+                    if (list.ItemContainerGenerator.ContainerFromIndex(i) is not FrameworkElement row || !row.IsVisible)
+                    {
+                        continue;
+                    }
+
+                    var delay = TimeSpan.FromMilliseconds(28 * shown++);
+                    var translate = EnsureTranslate(row);
+                    row.Opacity = 0;
+                    row.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.28)) { BeginTime = delay, EasingFunction = s_easeOut });
+                    translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, TimeSpan.FromSeconds(0.36)) { BeginTime = delay, EasingFunction = s_easeOut });
+                }
+            });
+        }
+
+        list.Loaded += (_, _) => Schedule();
+        list.IsVisibleChanged += (_, args) =>
+        {
+            if (args.NewValue is true)
+            {
+                Schedule();
+            }
+        };
+        ((System.Collections.Specialized.INotifyCollectionChanged)list.Items).CollectionChanged += (_, args) =>
+        {
+            // Reset (troca de filtro ou lista nova) ou o primeiro lote de itens.
+            if (args.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset
+                || (args.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add && list.Items.Count <= (args.NewItems?.Count ?? 0) + 1))
+            {
+                Schedule();
+            }
+        };
+    }
+
+    private static bool Animated => SystemParameters.ClientAreaAnimation;
+
     // ---------- Apoio ----------
 
     private static TranslateTransform EnsureTranslate(UIElement element)

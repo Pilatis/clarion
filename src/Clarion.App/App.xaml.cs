@@ -244,7 +244,72 @@ public partial class App : Application
         };
 
         SetUpAlerts(main, monitor, settings, tray);
+        SetUpScheduledScan(main, settings, tray);
         tray.Show();
+    }
+
+    /// <summary>
+    /// Análise automática do lixo no horário escolhido. Só analisa: a Clari avisa quanto achou e
+    /// a limpeza continua dependendo do clique (e da confirmação) da pessoa.
+    /// </summary>
+    private void SetUpScheduledScan(MainViewModel main, SettingsService settings, TrayService tray)
+    {
+        var cleanup = _services!.GetRequiredService<CleanupViewModel>();
+        var running = false;
+
+        async Task CheckAsync()
+        {
+            var current = settings.Current;
+            if (!current.ScanScheduleEnabled || running)
+            {
+                return;
+            }
+
+            var now = DateTime.Now;
+            if (current.LastScheduledScan is null)
+            {
+                // Ponto de partida: a primeira análise fica para o próximo horário marcado.
+                settings.Update(s => s with { LastScheduledScan = now });
+                return;
+            }
+
+            if (!current.ToScanSchedule().IsDue(now, current.LastScheduledScan) || cleanup.IsBusy)
+            {
+                return;
+            }
+
+            running = true;
+            try
+            {
+                settings.Update(s => s with { LastScheduledScan = now });
+                await cleanup.AnalyzeCommand.ExecuteAsync(null);
+                var found = cleanup.FoundBytes;
+                if (found >= current.ScanNotifyMinMegabytes * 1024L * 1024L)
+                {
+                    tray.Notify(
+                        $"A Clari achou {ByteSize.Format(found)} de lixo",
+                        $"Fiz a análise {(current.ScanFrequency == Clarion.Core.Schedule.ScanFrequency.Daily ? "de hoje" : "da semana")}. Quer limpar? Clique para ver a lista; nada é apagado sem o seu sim.",
+                        () =>
+                        {
+                            ShowWindow();
+                            main.Navigate("limpeza");
+                        });
+                }
+            }
+            finally
+            {
+                running = false;
+            }
+        }
+
+        // Espera o PC acalmar depois de ligar e confere a cada 5 minutos.
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(3) };
+        timer.Tick += async (_, _) =>
+        {
+            timer.Interval = TimeSpan.FromMinutes(5);
+            await CheckAsync();
+        };
+        timer.Start();
     }
 
     /// <summary>Avisos do Windows quando a memória fica alta por um tempo ou o disco do sistema quase enche.</summary>

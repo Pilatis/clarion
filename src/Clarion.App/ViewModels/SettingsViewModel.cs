@@ -3,9 +3,18 @@ using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Clarion.App.Services;
+using Clarion.Core.Schedule;
 using Clarion.Core.Settings;
 
 namespace Clarion.App.ViewModels;
+
+/// <summary>Períodos oferecidos para a análise automática.</summary>
+public enum ScanTimeOfDay
+{
+    Morning = 9,
+    Afternoon = 14,
+    Night = 20,
+}
 
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -35,6 +44,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         MinimizeToTray = current.MinimizeToTray;
         NotifyOnClean = current.NotifyOnClean;
         AlertsEnabled = current.AlertsEnabled;
+        ScanScheduleEnabled = current.ScanScheduleEnabled;
+        ScanFrequency = current.ScanFrequency;
+        ScanDay = current.ScanDay;
+        ScanTime = current.ScanHour switch { < 12 => ScanTimeOfDay.Morning, < 18 => ScanTimeOfDay.Afternoon, _ => ScanTimeOfDay.Night };
         _loading = false;
     }
 
@@ -56,6 +69,54 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool AlertsEnabled { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NextScanText))]
+    public partial bool ScanScheduleEnabled { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NextScanText), nameof(IsWeekly))]
+    public partial ScanFrequency ScanFrequency { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NextScanText))]
+    public partial DayOfWeek ScanDay { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NextScanText))]
+    public partial ScanTimeOfDay ScanTime { get; set; }
+
+    public bool IsWeekly => ScanFrequency == ScanFrequency.Weekly;
+
+    public string NextScanText => ScanScheduleEnabled
+        ? $"Próxima análise: {new ScanSchedule(ScanFrequency, ScanDay, (int)ScanTime).Describe(DateTime.Now)}. O Clarion precisa estar aberto ou na bandeja; se o PC estiver desligado, eu analiso assim que ele ligar."
+        : "Desligada. Você ainda pode analisar quando quiser pela página Limpeza.";
+
+    partial void OnScanScheduleEnabledChanged(bool value) => SaveSchedule();
+
+    partial void OnScanFrequencyChanged(ScanFrequency value) => SaveSchedule();
+
+    partial void OnScanDayChanged(DayOfWeek value) => SaveSchedule();
+
+    partial void OnScanTimeChanged(ScanTimeOfDay value) => SaveSchedule();
+
+    private void SaveSchedule()
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        // Mudar o horário recomeça a contagem: a próxima análise é no novo horário, não agora.
+        _settings.Update(s => s with
+        {
+            ScanScheduleEnabled = ScanScheduleEnabled,
+            ScanFrequency = ScanFrequency,
+            ScanDay = ScanDay,
+            ScanHour = (int)ScanTime,
+            LastScheduledScan = DateTime.Now,
+        });
+    }
 
     /// <summary>Troca entre o tema escuro e o claro (atalho da busca rápida).</summary>
     public void ToggleTheme() => Theme = Theme == ThemePreference.Light ? ThemePreference.Dark : ThemePreference.Light;

@@ -1,4 +1,5 @@
 using Clarion.Core.Memory;
+using Clarion.Core.Schedule;
 
 namespace Clarion.Core.Settings;
 
@@ -30,6 +31,23 @@ public sealed record AppSettings
 
     /// <summary>Se o tour de boas-vindas da Clari já foi visto (ou pulado).</summary>
     public bool TourSeen { get; init; }
+
+    /// <summary>Análise automática do lixo. Só analisa e avisa; limpar sempre depende da pessoa.</summary>
+    public bool ScanScheduleEnabled { get; init; } = true;
+
+    public ScanFrequency ScanFrequency { get; init; } = ScanFrequency.Weekly;
+
+    public DayOfWeek ScanDay { get; init; } = DayOfWeek.Monday;
+
+    public int ScanHour { get; init; } = 10;
+
+    /// <summary>Última análise automática, em horário local. Null até o primeiro uso.</summary>
+    public DateTime? LastScheduledScan { get; init; }
+
+    /// <summary>Só avisa se achar pelo menos isso (em MB), para não incomodar por pouca coisa.</summary>
+    public int ScanNotifyMinMegabytes { get; init; } = 200;
+
+    public ScanSchedule ToScanSchedule() => new(ScanFrequency, ScanDay, ScanHour);
 
     public ThemePreference Theme { get; init; } = ThemePreference.Dark;
 

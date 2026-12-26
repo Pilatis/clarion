@@ -51,6 +51,75 @@
 
       <Border Style="{StaticResource Card}" Margin="0,0,0,20">
         <StackPanel>
+          <DockPanel Margin="0,0,0,16">
+            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ScanScheduleEnabled}" VerticalAlignment="Center"
+                      AutomationProperties.Name="Análise automática do lixo" />
+            <controls:Mascot DockPanel.Dock="Left" Mood="Searching" Width="64" Height="64" Margin="-8,-10,12,-10" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Análise automática" Style="{StaticResource SectionText}" />
+              <TextBlock Text="A Clari procura lixo no horário marcado e avisa quanto achou. Ela só analisa: limpar continua sendo com o seu sim."
+                         Style="{StaticResource LabelText}" Margin="0,3,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+          <StackPanel IsEnabled="{Binding ScanScheduleEnabled}">
+            <WrapPanel Margin="0,0,0,10">
+              <TextBlock Text="Frequência" Style="{StaticResource LabelText}" Width="110" VerticalAlignment="Center" />
+              <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="4">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Content="Toda semana" GroupName="FrequenciaAnalise" Style="{StaticResource Segment}"
+                               IsChecked="{Binding ScanFrequency, Converter={StaticResource EnumEquals}, ConverterParameter=Weekly}" />
+                  <RadioButton Content="Todo dia" GroupName="FrequenciaAnalise" Style="{StaticResource Segment}"
+                               IsChecked="{Binding ScanFrequency, Converter={StaticResource EnumEquals}, ConverterParameter=Daily}" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+            <WrapPanel Margin="0,0,0,10" Visibility="{Binding IsWeekly, Converter={StaticResource BoolToVisibility}}">
+              <TextBlock Text="Dia" Style="{StaticResource LabelText}" Width="110" VerticalAlignment="Center" />
+              <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="4">
+                <StackPanel Orientation="Horizontal">
+                <RadioButton Content="Seg" GroupName="DiaAnalise" Style="{StaticResource Segment}"
+                             IsChecked="{Binding ScanDay, Converter={StaticResource EnumEquals}, ConverterParameter=Monday}" />
+                <RadioButton Content="Ter" GroupName="DiaAnalise" Style="{StaticResource Segment}"
+                             IsChecked="{Binding ScanDay, Converter={StaticResource EnumEquals}, ConverterParameter=Tuesday}" />
+                <RadioButton Content="Qua" GroupName="DiaAnalise" Style="{StaticResource Segment}"
+                             IsChecked="{Binding ScanDay, Converter={StaticResource EnumEquals}, ConverterParameter=Wednesday}" />
+                <RadioButton Content="Qui" GroupName="DiaAnalise" Style="{StaticResource Segment}"
+                             IsChecked="{Binding ScanDay, Converter={StaticResource EnumEquals}, ConverterParameter=Thursday}" />
+                <RadioButton Content="Sex" GroupName="DiaAnalise" Style="{StaticResource Segment}"
+                             IsChecked="{Binding ScanDay, Converter={StaticResource EnumEquals}, ConverterParameter=Friday}" />
+                <RadioButton Content="Sáb" GroupName="DiaAnalise" Style="{StaticResource Segment}"
+                             IsChecked="{Binding ScanDay, Converter={StaticResource EnumEquals}, ConverterParameter=Saturday}" />
+                <RadioButton Content="Dom" GroupName="DiaAnalise" Style="{StaticResource Segment}"
+                             IsChecked="{Binding ScanDay, Converter={StaticResource EnumEquals}, ConverterParameter=Sunday}" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+            <WrapPanel Margin="0,0,0,14">
+              <TextBlock Text="Horário" Style="{StaticResource LabelText}" Width="110" VerticalAlignment="Center" />
+              <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="4">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Content="Manhã · 9h" GroupName="HoraAnalise" Style="{StaticResource Segment}"
+                               IsChecked="{Binding ScanTime, Converter={StaticResource EnumEquals}, ConverterParameter=Morning}" />
+                  <RadioButton Content="Tarde · 14h" GroupName="HoraAnalise" Style="{StaticResource Segment}"
+                               IsChecked="{Binding ScanTime, Converter={StaticResource EnumEquals}, ConverterParameter=Afternoon}" />
+                  <RadioButton Content="Noite · 20h" GroupName="HoraAnalise" Style="{StaticResource Segment}"
+                               IsChecked="{Binding ScanTime, Converter={StaticResource EnumEquals}, ConverterParameter=Night}" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+          </StackPanel>
+          <Border CornerRadius="12" Background="{DynamicResource AccentSoftBrush}" Padding="14,10">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Left" Text="&#xE787;" Style="{StaticResource IconText}" FontSize="14"
+                         Foreground="{DynamicResource AccentTextBrush}" Margin="0,1,10,0" VerticalAlignment="Top" />
+              <TextBlock Text="{Binding NextScanText}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,0,0,20">
+        <StackPanel>
           <TextBlock Text="Comportamento" Style="{StaticResource SectionText}" Margin="0,0,0,20" />
           <DockPanel Style="{StaticResource SettingRow}">
             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}"

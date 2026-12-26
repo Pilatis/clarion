@@ -45,6 +45,7 @@ public sealed class ClariBrain(Random? random = null)
         ("tchau", ["tchau", "ate mais", "falou", "flw", "bye", "fui"]),
         ("status", ["como esta", "como ta", "status", "saude", "situacao", "diagnostico", "analise geral", "relatorio"]),
         ("lento", ["lento", "devagar", "travando", "trava", "lag", "pesado demais", "demorando", "congel", "melhorar desempenho", "acelerar", "rapido"]),
+        ("agendada", ["agend", "toda semana", "todo dia", "semanal", "lembrar de limpar", "analise automatica", "analisar sozinh"]),
         ("memoria", ["memoria", "ram", "otimizar", "liberar memoria"]),
         ("disco", ["disco", "espaco", "cheio", "armazenamento", "hd", "ssd", "sem espaco", "lotado"]),
         ("limpar", ["limpar", "limpeza", "lixo", "temporari", "faxina", "sujeira"]),
@@ -186,6 +187,14 @@ public sealed class ClariBrain(Random? random = null)
                     "Só uma coisa: se o navegador estiver aberto, eu pulo ele e aviso. Nunca fecho nada por conta própria.",
                 ],
                 [new("Analisar o lixo", "analisar-lixo")],
+                ClariTone.Pointing),
+
+            "agendada" => new(
+                [
+                    "Eu posso procurar lixo sozinha toda semana ou todo dia, no horário que você escolher em Configurações.",
+                    "Eu só analiso e aviso quanto achei. Limpar continua sendo com o seu sim.",
+                ],
+                [new("Abrir configurações", "ir:configuracoes")],
                 ClariTone.Pointing),
 
             "programas" => new(

@@ -42,7 +42,11 @@ public sealed record DuplicateGroup(long Size, string Hash, IReadOnlyList<Duplic
     public FileKind Kind => FileKinds.Classify(Files[0].Path);
 }
 
-public sealed record DuplicateReport(IReadOnlyList<DuplicateGroup> Groups, int FilesScanned, TimeSpan Elapsed)
+/// <param name="Groups">Grupos de arquivos iguais.</param>
+/// <param name="FilesScanned">Arquivos que entraram na comparação.</param>
+/// <param name="Elapsed">Tempo da busca.</param>
+/// <param name="FilesProtected">Arquivos deixados de fora por serem do sistema, de programas, de jogos ou de projetos.</param>
+public sealed record DuplicateReport(IReadOnlyList<DuplicateGroup> Groups, int FilesScanned, TimeSpan Elapsed, int FilesProtected = 0)
 {
     public long WastedBytes => Groups.Sum(g => g.WastedBytes);
 

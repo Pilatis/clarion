@@ -196,7 +196,10 @@ public partial class App : Application
         services.AddSingleton<ProcessesViewModel>();
         services.AddSingleton<LargeFilesViewModel>();
         services.AddSingleton<Clarion.Core.Duplicates.IFileReader, Clarion.Core.Duplicates.PhysicalFileReader>();
-        services.AddSingleton<Clarion.Core.Duplicates.DuplicateFinder>();
+        services.AddSingleton(sp => new Clarion.Core.Duplicates.DuplicateFinder(
+            sp.GetRequiredService<IFileSystem>(),
+            sp.GetRequiredService<Clarion.Core.Duplicates.IFileReader>(),
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows)));
         services.AddSingleton<DuplicatesViewModel>();
         services.AddSingleton<Clarion.Core.Programs.IInstalledPrograms, WindowsInstalledPrograms>();
         services.AddSingleton<ProgramUninstaller>();

@@ -10,8 +10,10 @@ namespace Clarion.Core.Duplicates;
 /// 2. dos que empatam, lê só o começo, o meio e o fim e compara essa amostra;
 /// 3. só quem continua empatado é lido por inteiro e comparado pelo SHA-256.
 /// Assim, um grupo só é mostrado quando o conteúdo é idêntico byte a byte (na prática).
+/// Antes de tudo, <see cref="DuplicateSafety"/> tira da lista o que é do Windows, de programas,
+/// de jogos e de ferramentas de programação.
 /// </summary>
-public sealed class DuplicateFinder(IFileSystem fileSystem, IFileReader reader)
+public sealed class DuplicateFinder(IFileSystem fileSystem, IFileReader reader, string? windowsFolder = null)
 {
     private const int SampleBlock = 16 * 1024;
 
@@ -33,6 +35,7 @@ public sealed class DuplicateFinder(IFileSystem fileSystem, IFileReader reader)
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var bySize = new Dictionary<long, List<DuplicateFile>>();
         var count = 0;
+        var skipped = 0;
         foreach (var folder in folders)
         {
             foreach (var entry in fileSystem.EnumerateFiles(folder, "*", recursive: true))
@@ -40,6 +43,12 @@ public sealed class DuplicateFinder(IFileSystem fileSystem, IFileReader reader)
                 cancellationToken.ThrowIfCancellationRequested();
                 if (entry.Length < Math.Max(1, minSize) || !seen.Add(entry.FullPath))
                 {
+                    continue;
+                }
+
+                if (!DuplicateSafety.CanCompare(entry, windowsFolder))
+                {
+                    skipped++;
                     continue;
                 }
 
@@ -95,7 +104,8 @@ public sealed class DuplicateFinder(IFileSystem fileSystem, IFileReader reader)
         return new DuplicateReport(
             [.. groups.OrderByDescending(g => g.WastedBytes).ThenBy(g => g.Files[0].Path, StringComparer.OrdinalIgnoreCase)],
             count,
-            clock.Elapsed);
+            clock.Elapsed,
+            skipped);
     }
 
     /// <summary>Separa um grupo pela chave; devolve só os pedaços com mais de um arquivo.</summary>

@@ -62,7 +62,7 @@ public sealed class PhysicalFileSystem : IFileSystem
                 }
 
                 var file = enumerator.Current;
-                entry = new FileEntry(file.FullName, file.Length, file.LastWriteTimeUtc);
+                entry = new FileEntry(file.FullName, file.Length, file.LastWriteTimeUtc, file.Attributes);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

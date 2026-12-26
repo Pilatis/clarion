@@ -14,10 +14,10 @@ internal sealed class FakeFileSystem : IFileSystem
 
     public List<string> DeletedDirectories { get; } = [];
 
-    public FakeFileSystem AddFile(string path, long length, DateTime lastWriteUtc)
+    public FakeFileSystem AddFile(string path, long length, DateTime lastWriteUtc, FileAttributes attributes = FileAttributes.Normal)
     {
         var normalized = PathGuard.Normalize(path);
-        _files[normalized] = new FileEntry(normalized, length, lastWriteUtc);
+        _files[normalized] = new FileEntry(normalized, length, lastWriteUtc, attributes);
         AddDirectory(Parent(normalized)!);
         return this;
     }

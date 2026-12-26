@@ -70,8 +70,8 @@
     </EventTrigger>
   </UserControl.Triggers>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
-    <StackPanel Margin="44,34,44,28" MaxWidth="1180">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="44,34,44,112" MaxWidth="1180">
       <!-- Cabeçalho -->
       <DockPanel Margin="0,0,0,20">
         <Border DockPanel.Dock="Right" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="14" Padding="18,12" Margin="20,0,0,0" VerticalAlignment="Bottom">

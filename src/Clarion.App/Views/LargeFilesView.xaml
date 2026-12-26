@@ -94,9 +94,9 @@
       </Border>
 
       <!-- Analisando: a Clari procura com a lupa -->
-      <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True"
+      <Border Style="{StaticResource Card}" Padding="0"
               Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
-        <Grid MinHeight="290">
+        <Grid MinHeight="290" controls:RoundClip.Radius="21">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="320" />
             <ColumnDefinition Width="*" />

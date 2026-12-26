@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Clarion.App.Services;
 using Clarion.Core.Drivers;
 
 namespace Clarion.App.ViewModels;
@@ -413,7 +414,7 @@ public sealed partial class DriversViewModel : ObservableObject
     {
         try
         {
-            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
+            ShellLauncher.Open(target);
         }
         catch (System.ComponentModel.Win32Exception)
         {

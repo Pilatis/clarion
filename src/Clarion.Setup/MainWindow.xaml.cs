@@ -16,7 +16,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _uninstall = !Installer.HasPayload;
-        _folder = uninstallFolder ?? Installer.InstalledFolder ?? Installer.DefaultFolder;
+        _folder = uninstallFolder ?? (Installer.HasPayload ? Installer.DefaultFolder : Installer.InstalledFolder ?? Installer.DefaultFolder);
         FolderText.Text = _folder;
         VersionText.Text = $"Versão {Installer.Version}";
 
@@ -34,7 +34,7 @@ public partial class MainWindow : Window
         else if (Installer.IsInstalled)
         {
             Headline.Text = "Atualizar o Clarion";
-            Body.Text = "Já existe um Clarion instalado. A versão nova substitui a anterior e mantém suas preferências e o histórico.";
+            Body.Text = "Já existe um Clarion instalado. A versão nova vai para Arquivos de Programas, substitui a anterior e mantém suas preferências e o histórico.";
             MainButton.Content = "Atualizar";
         }
 

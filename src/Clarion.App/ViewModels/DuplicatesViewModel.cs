@@ -340,7 +340,7 @@ public sealed partial class DuplicatesViewModel : ObservableObject
     {
         if (row is not null && Directory.Exists(row.Path))
         {
-            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{row.Path}\"") { UseShellExecute = true })?.Dispose();
+            ShellLauncher.Open(row.Path);
         }
     }
 

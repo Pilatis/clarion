@@ -129,7 +129,7 @@ public sealed partial class StartupViewModel(IStartupPrograms programs, AppIconS
     {
         if (item?.Entry.ExecutablePath is { } path && System.IO.File.Exists(path))
         {
-            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true })?.Dispose();
+            ShellLauncher.Select(path);
         }
     }
 

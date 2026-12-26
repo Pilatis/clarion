@@ -165,7 +165,7 @@ public sealed partial class ProcessesViewModel : ObservableObject
             return;
         }
 
-        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{item.Path}\"") { UseShellExecute = true })?.Dispose();
+        ShellLauncher.Select(item.Path!);
     }
 
     [RelayCommand(CanExecute = nameof(HasSelected))]

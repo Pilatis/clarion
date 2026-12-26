@@ -130,6 +130,14 @@
             </StackPanel>
           </DockPanel>
           <DockPanel Style="{StaticResource SettingRow}">
+            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding OpenWithoutPrompt}"
+                      IsEnabled="{Binding CanChangeAdminPrompt}" AutomationProperties.Name="Abrir sem o Windows perguntar" />
+            <StackPanel>
+              <TextBlock Text="Abrir como administrador sem perguntar" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding AdminText}" Style="{StaticResource LabelText}" Margin="0,3,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+          <DockPanel Style="{StaticResource SettingRow}">
             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding MinimizeToTray}"
                       AutomationProperties.Name="Continuar na bandeja ao fechar" />
             <StackPanel>

@@ -361,13 +361,13 @@ public sealed partial class ProgramsViewModel : ObservableObject
         };
         if (path is not null && Directory.Exists(path))
         {
-            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true })?.Dispose();
+            ShellLauncher.Open(path);
         }
     }
 
     [RelayCommand]
     private static void OpenWindowsSettings() =>
-        Process.Start(new ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true })?.Dispose();
+        ShellLauncher.Open("ms-settings:appsfeatures");
 
     [RelayCommand]
     private void DismissStatus() => StatusText = null;

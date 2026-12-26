@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 using Clarion.App.Services;
@@ -38,7 +39,14 @@ public partial class App : Application
 
         var args = e.Args;
         var startPage = ReadArgument(args, "--page");
-        var startMinimized = args.Contains("--minimized");
+        var startMinimized = args.Contains(AdminLaunch.MinimizedArgument);
+
+        // Sempre como administrador: sem permissão, passa a vez para uma cópia elevada e fecha.
+        if (AdminStart.TryHandOff(args, InstanceName, ActivateEventName))
+        {
+            Shutdown();
+            return;
+        }
 
         if (!AcquireSingleInstance(waitForPrevious: startPage is not null))
         {
@@ -53,11 +61,11 @@ public partial class App : Application
         var theme = _services.GetRequiredService<ThemeService>();
         theme.Apply(settings.Current.Theme);
 
-        if (settings.Current.StartWithWindows)
-        {
-            // Regrava a entrada de inicialização com o nome e o caminho atuais.
-            _services.GetRequiredService<StartupService>().SetEnabled(true);
-        }
+        // Regrava as entradas de inicialização com o caminho atual (e troca a chave Run antiga
+        // pela tarefa do Agendador quando o Clarion já está em Arquivos de Programas).
+        var startup = _services.GetRequiredService<StartupService>();
+        startup.SetOpenWithoutPrompt(settings.Current.OpenWithoutPrompt);
+        startup.SetEnabled(settings.Current.StartWithWindows);
 
         var monitor = _services.GetRequiredService<MemoryMonitor>();
         _services.GetRequiredService<AutoCleanService>();
@@ -425,7 +433,7 @@ public partial class App : Application
     /// </summary>
     private bool AcquireSingleInstance(bool waitForPrevious)
     {
-        _instanceMutex = new Mutex(initiallyOwned: false, InstanceName);
+        _instanceMutex = MutexAcl.Create(initiallyOwned: false, InstanceName, out _, AdminStart.MutexAccess());
         bool acquired;
         try
         {
@@ -449,7 +457,7 @@ public partial class App : Application
             return false;
         }
 
-        _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
+        _activateEvent = EventWaitHandleAcl.Create(false, EventResetMode.AutoReset, ActivateEventName, out _, AdminStart.EventAccess());
         var thread = new Thread(() =>
         {
             while (_activateEvent.WaitOne())

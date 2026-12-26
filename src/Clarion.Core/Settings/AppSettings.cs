@@ -30,6 +30,12 @@ public sealed record AppSettings
 
     public bool StartWithWindows { get; init; }
 
+    /// <summary>
+    /// Abrir como administrador sem o Windows perguntar toda vez (tarefa do Agendador). Só tem
+    /// efeito com o Clarion instalado em Arquivos de Programas.
+    /// </summary>
+    public bool OpenWithoutPrompt { get; init; } = true;
+
     /// <summary>Se o tour de boas-vindas da Clari já foi visto (ou pulado).</summary>
     public bool TourSeen { get; init; }
 

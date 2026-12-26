@@ -28,13 +28,13 @@ public static partial class FileActions
     {
         if (CanOpen(kind) && File.Exists(path))
         {
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
+            ShellLauncher.Open(path);
         }
     }
 
     /// <summary>Abre o Explorador de Arquivos com o arquivo já selecionado.</summary>
     public static void ShowInFolder(string path) =>
-        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true })?.Dispose();
+        ShellLauncher.Select(path);
 
     /// <summary>A janela de Propriedades do Windows para o arquivo.</summary>
     public static void ShowProperties(string path) => Native.SHObjectProperties(IntPtr.Zero, 0x2, path, null);

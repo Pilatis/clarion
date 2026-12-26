@@ -7,8 +7,10 @@ using Microsoft.Win32;
 namespace Clarion.Setup;
 
 /// <summary>
-/// Instala e remove o Clarion só para o usuário atual (sem administrador):
-/// arquivos em %LocalAppData%\Programs\Clarion, atalhos, e a entrada em "Aplicativos instalados".
+/// Instala e remove o Clarion: arquivos em Arquivos de Programas\Clarion (pasta que só
+/// administradores alteram, porque o Clarion roda como administrador), atalhos e a entrada em
+/// "Aplicativos instalados". Versões antigas ficavam em %LocalAppData%\Programs\Clarion e são
+/// levadas para o lugar novo na atualização.
 /// </summary>
 public static class Installer
 {
@@ -19,7 +21,16 @@ public static class Installer
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Clarion";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
+    /// <summary>Tarefas do Agendador criadas pelo Clarion (abrir como administrador sem perguntar).</summary>
+    private static readonly string[] s_tasks = ["Clarion - abrir como administrador", "Clarion - iniciar com o Windows"];
+
     public static string DefaultFolder =>
+        Path.Combine(Environment.GetEnvironmentVariable("ProgramW6432") is { Length: > 0 } x64
+            ? x64
+            : Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppName);
+
+    /// <summary>Onde as versões antigas eram instaladas (pasta do usuário).</summary>
+    public static string LegacyFolder =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", AppName);
 
     public static string DataFolder =>
@@ -31,7 +42,9 @@ public static class Installer
     /// <summary>true quando este arquivo traz o app dentro (instalador); false no desinstalador.</summary>
     public static bool HasPayload => Assembly.GetExecutingAssembly().GetManifestResourceInfo("payload.zip") is not null;
 
-    public static bool IsInstalled => File.Exists(Path.Combine(InstalledFolder ?? DefaultFolder, ExeName));
+    public static bool IsInstalled =>
+        File.Exists(Path.Combine(InstalledFolder ?? DefaultFolder, ExeName)) || File.Exists(Path.Combine(DefaultFolder, ExeName))
+        || File.Exists(Path.Combine(LegacyFolder, ExeName));
 
     public static string? InstalledFolder
     {
@@ -66,6 +79,7 @@ public static class Installer
     public static void Install(string folder, bool desktopShortcut, IProgress<(double Fraction, string Text)> progress)
     {
         var assembly = Assembly.GetExecutingAssembly();
+        var previous = InstalledFolder;
         Directory.CreateDirectory(folder);
 
         // Uma instalação anterior do Clarion na mesma pasta é substituída. Só apagamos se
@@ -135,8 +149,30 @@ public static class Installer
             key.SetValue("EstimatedSize", (int)(FolderSize(folder) / 1024), RegistryValueKind.DWord);
         }
 
+        // Versão antiga na pasta do usuário: sai, para não ficarem dois Clarion. Só apaga se a
+        // pasta tiver mesmo o Clarion.exe.
+        foreach (var old in new[] { previous, LegacyFolder }.Where(p => !string.IsNullOrEmpty(p)).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!SameFolder(old!, folder) && File.Exists(Path.Combine(old!, ExeName)))
+            {
+                progress.Report((0.99, "Removendo a instalação antiga..."));
+                ClearFolder(old!);
+                TryDeleteDirectory(old!);
+            }
+        }
+
+        // A entrada antiga de iniciar com o Windows não abre app de administrador; o Clarion
+        // cria a tarefa nova sozinho na primeira abertura.
+        using (var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true))
+        {
+            run?.DeleteValue(AppName, throwOnMissingValue: false);
+        }
+
         progress.Report((1, "Pronto"));
     }
+
+    private static bool SameFolder(string a, string b) =>
+        string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     public static void Uninstall(string folder, bool removeData, IProgress<(double Fraction, string Text)> progress)
     {
@@ -147,6 +183,11 @@ public static class Installer
         using (var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true))
         {
             run?.DeleteValue(AppName, throwOnMissingValue: false);
+        }
+
+        foreach (var task in s_tasks)
+        {
+            DeleteTask(task);
         }
 
         progress.Report((0.3, "Apagando os arquivos do app..."));
@@ -169,6 +210,24 @@ public static class Installer
 
     public static void Launch(string folder) =>
         Process.Start(new ProcessStartInfo(Path.Combine(folder, ExeName)) { UseShellExecute = true })?.Dispose();
+
+    private static void DeleteTask(string name)
+    {
+        try
+        {
+            var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+            using var process = Process.Start(new ProcessStartInfo(Path.Combine(system, "schtasks.exe"), $"/delete /tn \"{name}\" /f")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            });
+            process?.WaitForExit(10000);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            // Sem a tarefa: nada a fazer.
+        }
+    }
 
     private static string StartMenuShortcut =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk");

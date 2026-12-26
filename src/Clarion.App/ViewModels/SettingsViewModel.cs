@@ -42,6 +42,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var current = settings.Current;
         Theme = current.Theme;
         StartWithWindows = current.StartWithWindows;
+        OpenWithoutPrompt = current.OpenWithoutPrompt;
         MinimizeToTray = current.MinimizeToTray;
         NotifyOnClean = current.NotifyOnClean;
         AlertsEnabled = current.AlertsEnabled;
@@ -64,6 +65,19 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
+
+    /// <summary>Abrir como administrador sem o Windows perguntar toda vez.</summary>
+    [ObservableProperty]
+    public partial bool OpenWithoutPrompt { get; set; }
+
+    /// <summary>Explica o estado da abertura como administrador.</summary>
+    public string AdminText => !StartupService.IsProtectedInstall
+        ? "O Clarion abre como administrador. Para o Windows parar de perguntar, reinstale com o instalador novo (ele usa Arquivos de Programas)."
+        : OpenWithoutPrompt
+            ? "O Clarion abre como administrador e o Windows não pergunta de novo. Os sites e pastas que ele abre continuam sem administrador."
+            : "O Clarion abre como administrador, e o Windows pergunta a cada abertura.";
+
+    public bool CanChangeAdminPrompt => _startup.CanSkipPrompt;
 
     [ObservableProperty]
     public partial bool MinimizeToTray { get; set; }
@@ -126,7 +140,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public void ToggleTheme() => Theme = Theme == ThemePreference.Light ? ThemePreference.Dark : ThemePreference.Light;
 
     [RelayCommand]
-    private static void OpenRepository() => Process.Start(new ProcessStartInfo(RepositoryUrl) { UseShellExecute = true });
+    private static void OpenRepository() => ShellLauncher.Open(RepositoryUrl);
 
     partial void OnThemeChanged(ThemePreference value)
     {
@@ -148,6 +162,18 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         _startup.SetEnabled(value);
         _settings.Update(s => s with { StartWithWindows = value });
+    }
+
+    partial void OnOpenWithoutPromptChanged(bool value)
+    {
+        OnPropertyChanged(nameof(AdminText));
+        if (_loading)
+        {
+            return;
+        }
+
+        _startup.SetOpenWithoutPrompt(value);
+        _settings.Update(s => s with { OpenWithoutPrompt = value });
     }
 
     partial void OnMinimizeToTrayChanged(bool value)

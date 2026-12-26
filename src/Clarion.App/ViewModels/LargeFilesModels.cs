@@ -56,7 +56,10 @@ public sealed partial class LargeFileItem(LargeFile file, string? blockedReason,
 
     public string OpenText => Services.FileActions.OpenText(File.Kind);
 
-    public string Glyph => File.Kind switch
+    public string Glyph => GlyphFor(File.Kind);
+
+    /// <summary>Ícone de cada tipo de arquivo.</summary>
+    public static string GlyphFor(FileKind kind) => kind switch
     {
         FileKind.Video => "",
         FileKind.Imagem => "",

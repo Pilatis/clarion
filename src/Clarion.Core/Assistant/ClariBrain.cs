@@ -48,6 +48,7 @@ public sealed class ClariBrain(Random? random = null)
         ("memoria", ["memoria", "ram", "otimizar", "liberar memoria"]),
         ("disco", ["disco", "espaco", "cheio", "armazenamento", "hd", "ssd", "sem espaco", "lotado"]),
         ("limpar", ["limpar", "limpeza", "lixo", "temporari", "faxina", "sujeira"]),
+        ("duplicados", ["duplicad", "repetid", "copias", "cópias", "iguais", "mesma foto", "dois iguais"]),
         ("arquivos", ["arquivo grande", "arquivos grandes", "arquivos pesados", "pesado", "maiores", "ocupando", "video", "filme"]),
         ("navegador", ["navegador", "chrome", "edge", "firefox", "brave", "historico", "cache", "cookies"]),
         ("inicializacao", ["inicializa", "ligar", "liga", "boot", "iniciar com", "abre sozinho", "comeca com"]),
@@ -184,6 +185,14 @@ public sealed class ClariBrain(Random? random = null)
                     "Só uma coisa: se o navegador estiver aberto, eu pulo ele e aviso. Nunca fecho nada por conta própria.",
                 ],
                 [new("Analisar o lixo", "analisar-lixo")],
+                ClariTone.Pointing),
+
+            "duplicados" => new(
+                [
+                    "Na página Duplicados eu comparo o conteúdo dos arquivos, não só o nome, e acho fotos, vídeos e downloads repetidos.",
+                    "Uma cópia sempre fica (eu sugiro a original) e as outras vão para a Lixeira, só depois que você confirmar.",
+                ],
+                [new("Procurar duplicados", "ir:duplicados")],
                 ClariTone.Pointing),
 
             "inicializacao" => new(

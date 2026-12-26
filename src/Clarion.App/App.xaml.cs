@@ -191,6 +191,9 @@ public partial class App : Application
         services.AddSingleton<AnalyticsViewModel>();
         services.AddSingleton<ProcessesViewModel>();
         services.AddSingleton<LargeFilesViewModel>();
+        services.AddSingleton<Clarion.Core.Duplicates.IFileReader, Clarion.Core.Duplicates.PhysicalFileReader>();
+        services.AddSingleton<Clarion.Core.Duplicates.DuplicateFinder>();
+        services.AddSingleton<DuplicatesViewModel>();
         services.AddSingleton<StartupViewModel>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<SettingsViewModel>();

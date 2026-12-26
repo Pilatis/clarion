@@ -31,8 +31,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly StartupService _startup;
     private readonly bool _loading;
 
-    public SettingsViewModel(SettingsService settings, ThemeService theme, StartupService startup)
+    public SettingsViewModel(SettingsService settings, ThemeService theme, StartupService startup, ProtectionViewModel protection)
     {
+        Protection = protection;
         _settings = settings;
         _theme = theme;
         _startup = startup;
@@ -50,6 +51,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         ScanTime = current.ScanHour switch { < 12 => ScanTimeOfDay.Morning, < 18 => ScanTimeOfDay.Afternoon, _ => ScanTimeOfDay.Night };
         _loading = false;
     }
+
+    /// <summary>Para copiar o diagnóstico da proteção.</summary>
+    public ProtectionViewModel Protection { get; }
 
     public string Version { get; } =
         Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]

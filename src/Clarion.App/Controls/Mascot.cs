@@ -26,6 +26,9 @@ public enum MascotMood
 
     /// <summary>Apontando: estica um braço na direção de <see cref="Mascot.PointAngle"/> e olha para lá.</summary>
     Pointing,
+
+    /// <summary>De guarda: segura um escudo com um check (proteção em dia).</summary>
+    Guarding,
 }
 
 /// <summary>
@@ -320,6 +323,11 @@ public sealed class Mascot : FrameworkElement
             DrawMagnifier(drawingContext);
         }
 
+        if (Mood == MascotMood.Guarding)
+        {
+            DrawShield(drawingContext);
+        }
+
         DrawArms(drawingContext, behind: false);
         drawingContext.Pop();
         drawingContext.Pop();
@@ -450,6 +458,19 @@ public sealed class Mascot : FrameworkElement
                     new Point(hand.X + (Math.Cos(angle) * 16), hand.Y + (Math.Sin(angle) * 16)), 5 + (Math.Sin(_time * 8) * 1.5)));
                 break;
             }
+
+            case MascotMood.Guarding:
+                if (behind)
+                {
+                    Limb(dc, left, new Point(30, 150), -6);
+                }
+                else
+                {
+                    // A mão segura a borda do escudo
+                    Limb(dc, right, new Point(162, 140), -10);
+                }
+
+                break;
 
             case MascotMood.Sleeping when behind:
                 // Braços caídos e moles
@@ -652,6 +673,44 @@ public sealed class Mascot : FrameworkElement
         }
 
         dc.Pop();
+    }
+
+    /// <summary>O escudo, com um brilho que passa de tempos em tempos.</summary>
+    private void DrawShield(DrawingContext dc)
+    {
+        const double x = 134;
+        const double y = 146;
+        var shield = new StreamGeometry();
+        using (var ctx = shield.Open())
+        {
+            ctx.BeginFigure(new Point(x, y - 27), true, true);
+            ctx.QuadraticBezierTo(new Point(x + 12, y - 19), new Point(x + 24, y - 19), true, true);
+            ctx.LineTo(new Point(x + 24, y - 1), true, true);
+            ctx.QuadraticBezierTo(new Point(x + 22, y + 18), new Point(x, y + 28), true, true);
+            ctx.QuadraticBezierTo(new Point(x - 22, y + 18), new Point(x - 24, y - 1), true, true);
+            ctx.LineTo(new Point(x - 24, y - 19), true, true);
+            ctx.QuadraticBezierTo(new Point(x - 12, y - 19), new Point(x, y - 27), true, true);
+        }
+
+        shield.Freeze();
+        var rim = new Pen(s_limbBrush, 4) { LineJoin = PenLineJoin.Round };
+        rim.Freeze();
+        dc.DrawGeometry(Frozen(Color.FromRgb(0x14, 0x18, 0x24)), rim, shield);
+
+        var sweep = (_time % 3.6) / 0.9;
+        if (sweep < 1)
+        {
+            dc.PushClip(shield);
+            dc.PushTransform(new RotateTransform(20, x, y));
+            dc.DrawRectangle(Frozen(WithAlpha(Colors.White, 0.22)), null, new Rect(x - 44 + (sweep * 80), y - 40, 9, 80));
+            dc.Pop();
+            dc.Pop();
+        }
+
+        var check = new Pen(Frozen(s_teal), 5.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        check.Freeze();
+        dc.DrawLine(check, new Point(x - 10, y), new Point(x - 3, y + 8));
+        dc.DrawLine(check, new Point(x - 3, y + 8), new Point(x + 11, y - 8));
     }
 
     private void DrawMagnifier(DrawingContext dc)

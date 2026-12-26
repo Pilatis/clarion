@@ -26,15 +26,24 @@ public sealed partial class HomeViewModel : ObservableObject
     private DriveSnapshot _drive;
     private bool _live;
 
-    public HomeViewModel(CleanupViewModel cleanup, MemoryViewModel memory, UsageService usage)
+    public HomeViewModel(CleanupViewModel cleanup, MemoryViewModel memory, ProtectionViewModel protection, UsageService usage)
     {
         Cleanup = cleanup;
         Memory = memory;
+        Protection = protection;
         _usage = usage;
         Tiles = [_cpuTile, _reclaimTile, _diskTile, _systemTile, _browserTile, _recycleTile];
         _cpuTile.Caption = $"{Environment.ProcessorCount} núcleos";
         Cleanup.PropertyChanged += OnCleanupChanged;
         Memory.PropertyChanged += OnMemoryChanged;
+        Protection.NavigateRequested += (_, key) => NavigateRequested?.Invoke(this, key);
+        Protection.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ProtectionViewModel.State))
+            {
+                RefreshHealth();
+            }
+        };
         RefreshDrive();
         RefreshTiles();
         RefreshHealth();
@@ -45,6 +54,8 @@ public sealed partial class HomeViewModel : ObservableObject
     public CleanupViewModel Cleanup { get; }
 
     public MemoryViewModel Memory { get; }
+
+    public ProtectionViewModel Protection { get; }
 
     public ObservableCollection<StatTile> Tiles { get; }
 
@@ -92,11 +103,11 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     public partial string FooterText { get; set; } = string.Empty;
 
-    public bool IsProtectionOn => Memory.AutoCleanEnabled;
+    public bool IsAutoCleanOn => Memory.AutoCleanEnabled;
 
-    public string ProtectionText => Memory.AutoCleanEnabled
-        ? $"Proteção de memória ligada · {Memory.ThresholdPercent:0}%"
-        : "Proteção de memória desligada";
+    public string AutoCleanText => Memory.AutoCleanEnabled
+        ? $"Limpeza de memória automática · {Memory.ThresholdPercent:0}%"
+        : "Limpeza de memória automática desligada";
 
     /// <summary>Chamado quando a tela aparece. Na primeira vez já faz a análise (que só lê arquivos).</summary>
     public void OnShown()
@@ -104,6 +115,7 @@ public sealed partial class HomeViewModel : ObservableObject
         RefreshDrive();
         RefreshTiles();
         RefreshHealth();
+        _ = Protection.RefreshAsync();
         if (Cleanup.IsNotAnalyzed && AnalyzeCommand.CanExecute(null))
         {
             AnalyzeCommand.Execute(null);
@@ -180,8 +192,8 @@ public sealed partial class HomeViewModel : ObservableObject
                 RefreshHealth();
                 break;
             case nameof(MemoryViewModel.AutoCleanEnabled) or nameof(MemoryViewModel.ThresholdPercent):
-                OnPropertyChanged(nameof(IsProtectionOn));
-                OnPropertyChanged(nameof(ProtectionText));
+                OnPropertyChanged(nameof(IsAutoCleanOn));
+                OnPropertyChanged(nameof(AutoCleanText));
                 break;
         }
     }
@@ -189,7 +201,7 @@ public sealed partial class HomeViewModel : ObservableObject
     private void RefreshHealth()
     {
         long? reclaimable = Cleanup.HasResults ? Cleanup.FoundBytes : null;
-        var report = HealthScore.Evaluate(new HealthInput(_drive.UsedFraction, Memory.UsedPercent, reclaimable));
+        var report = HealthScore.Evaluate(new HealthInput(_drive.UsedFraction, Memory.UsedPercent, reclaimable, Protection.State));
         HealthScoreValue = report.Score;
         HealthLevel = report.Level;
         ClariMood = Cleanup.IsBusy ? Controls.MascotMood.Searching
@@ -207,6 +219,9 @@ public sealed partial class HomeViewModel : ObservableObject
         var canFree = Cleanup.HasResults && Cleanup.FoundBytes > 0;
         HealthMessage = report.MainIssue switch
         {
+            HealthIssue.ThreatFound => "O Defender encontrou uma ameaça que ainda não foi resolvida. Veja no cartão Proteção, logo abaixo.",
+            HealthIssue.AntivirusOff => "O antivírus está desligado, então nada olha o que você abre. Veja no cartão Proteção, logo abaixo.",
+            HealthIssue.AntivirusOutdated => "A lista de vírus do Defender está antiga. Atualizar leva pouco tempo.",
             HealthIssue.DiskAlmostFull when canFree =>
                 $"O disco {_drive.Name} está com só {ByteSize.Format(_drive.FreeBytes)} livres. Dá para liberar {found} sem risco agora, e você revisa a lista antes.",
             HealthIssue.DiskAlmostFull =>

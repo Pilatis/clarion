@@ -277,7 +277,7 @@
     </Style.Triggers>
   </Style>
 
-  <!-- Pílula de status clicável (ex.: "Proteção de memória ligada") -->
+  <!-- Pílula de status clicável (ex.: "Limpeza de memória automática") -->
   <Style x:Key="PillButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
     <Setter Property="MinHeight" Value="36" />
     <Setter Property="Padding" Value="14,0" />

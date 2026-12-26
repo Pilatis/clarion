@@ -188,6 +188,14 @@ public sealed partial class MainViewModel : ObservableObject
                 }
 
                 break;
+            case "verificar-virus":
+                Navigate("inicio");
+                if (Home.Protection.ScanQuickCommand.CanExecute(null))
+                {
+                    await Home.Protection.ScanQuickCommand.ExecuteAsync(null);
+                }
+
+                break;
             case "arquivos-pesados":
                 Navigate("arquivos");
                 if (_largeFiles.ScanCommand.CanExecute(null))
@@ -241,6 +249,7 @@ public sealed partial class MainViewModel : ObservableObject
         "liberar-memoria" => "\uE945",
         "limpeza-rapida" => "\uE74D",
         "analisar-lixo" => "\uE721",
+        "verificar-virus" => "\uEA18",
         "arquivos-pesados" => "\uEDA2",
         "tema" => "\uE793",
         "tour" => "\uE897",
@@ -255,6 +264,7 @@ public sealed partial class MainViewModel : ObservableObject
             new("limpeza-rapida", "Limpeza rápida", "Ações", "limpar lixo temporarios rapido", "Ctrl+L"),
             new("liberar-memoria", "Liberar memória agora", "Ações", "ram otimizar memoria", "Ctrl+M"),
             new("analisar-lixo", "Analisar lixo", "Ações", "temporarios cache navegador lixeira"),
+            new("verificar-virus", "Verificar vírus (rápida)", "Ações", "virus antivirus malware defender protecao ameaca"),
             new("arquivos-pesados", "Analisar arquivos pesados", "Ações", "disco espaco grandes mapa"),
             new("tema", "Alternar tema claro e escuro", "Ações", "tema escuro claro aparencia"),
             new("tour", "Ver o tour da Clari", "Ajuda", "ajuda tutorial boas vindas como usar clari"),

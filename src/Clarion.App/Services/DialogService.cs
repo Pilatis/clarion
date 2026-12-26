@@ -1,5 +1,6 @@
 using System.Windows;
 using Clarion.App.Views;
+using Clarion.Core.Security;
 
 namespace Clarion.App.Services;
 
@@ -22,5 +23,16 @@ public sealed class DialogService(ThemeService theme)
         };
         theme.Attach(dialog);
         return dialog.ShowDialog() == true;
+    }
+
+    /// <summary>Por quanto tempo desligar a proteção; nulo se a pessoa preferiu manter ligada.</summary>
+    public PauseMode? AskPause(bool antivirusOn)
+    {
+        var dialog = new PauseDialog(antivirusOn)
+        {
+            Owner = Application.Current.MainWindow is { IsVisible: true } owner ? owner : null,
+        };
+        theme.Attach(dialog);
+        return dialog.ShowDialog() == true ? dialog.Mode : null;
     }
 }

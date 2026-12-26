@@ -1,5 +1,6 @@
 using Clarion.Core.Memory;
 using Clarion.Core.Schedule;
+using Clarion.Core.Security;
 
 namespace Clarion.Core.Settings;
 
@@ -48,6 +49,12 @@ public sealed record AppSettings
     public int ScanNotifyMinMegabytes { get; init; } = 200;
 
     public ScanSchedule ToScanSchedule() => new(ScanFrequency, ScanDay, ScanHour);
+
+    /// <summary>O botão de ligar e desligar da proteção do Clarion.</summary>
+    public ProtectionPause Protection { get; init; } = ProtectionPause.On;
+
+    /// <summary>O que já abria com o Windows, para avisar só do que é novo. Null até a primeira checagem.</summary>
+    public IReadOnlyList<string>? KnownStartup { get; init; }
 
     public ThemePreference Theme { get; init; } = ThemePreference.Dark;
 

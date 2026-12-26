@@ -14,6 +14,13 @@ Clarion é um app para Windows que libera espaço em disco e mantém o uso de me
 - Memória ao vivo com gráfico do último minuto e números rápidos: processador com minigráfico, total para liberar, disco, temporários, navegadores e Lixeira.
 - A primeira análise roda sozinha ao abrir (ela só lê arquivos).
 
+**Proteção**
+
+- Mostra na tela inicial a situação do antivírus do Windows: se está ligado, se a lista de vírus está em dia, a última verificação e ameaças pendentes. Sem resposta do Windows, o app diz que não conseguiu conferir e nunca mostra "protegido".
+- Verificação rápida e completa pelo Microsoft Defender, e atalhos para o que abre sozinho, programas instalados, verificação offline e quarentena.
+- Avisa pela bandeja quando algo precisa de atenção. Dá para desligar os avisos por 1 hora, até reiniciar ou até ligar de novo; o antivírus do Windows continua ligado.
+- Quem encontra e remove vírus é o Defender. O Clarion mostra a situação e faz os pedidos a ele.
+
 **Limpeza de armazenamento**
 
 - Analisa temporários do usuário e do Windows, Lixeira, cache de miniaturas, relatórios de erro e cache do Windows Update.
@@ -103,7 +110,7 @@ Decisões principais:
 - O fluxo de limpeza tem três etapas separadas: `CleanupScanner` (só lê), `CleanupPlan` (o que o usuário confirmou) e `CleanupExecutor` (apaga, conferindo cada arquivo de novo).
 - O monitor de memória usa `TimeProvider`, o que permite testar a limpeza automática sem esperar o tempo passar.
 - A interface tem tema próprio, sem bibliotecas de UI de terceiros: estilos, mostrador em anel animado, gráfico e barra de composição foram desenhados para o app. Visual escuro com superfícies de vidro, turquesa e roxo, e versão clara com a mesma identidade.
-- O índice de saúde (`HealthScore`) é uma regra simples e testada no Core: começa em 100 e perde até 40 pontos por disco cheio, 25 por memória alta e 20 por lixo encontrado.
+- O índice de saúde (`HealthScore`) é uma regra simples e testada no Core: começa em 100 e perde até 40 pontos por disco cheio, 25 por memória alta e 20 por lixo encontrado. Ameaça pendente limita a nota a 40 e antivírus desligado, a 59.
 - Fontes embutidas: [Inter](https://github.com/rsms/inter) e [Space Grotesk](https://github.com/floriankarsten/space-grotesk), ambas sob a SIL Open Font License (`src/Clarion.App/Fonts`).
 
 ## Identidade visual
@@ -114,7 +121,7 @@ São quatro logos: nome, nome com ícone (horizontal e empilhada) e ícone. Os a
 
 ## Próximos passos
 
-- Drivers: lista dos drivers instalados com versão e data.
+- Proteção: página própria com sinais de risco, quarentena e verificação de um arquivo ou pasta.
 - Atualização automática.
 - Assinatura de código do instalador.
 

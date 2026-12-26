@@ -185,6 +185,10 @@ public partial class App : Application
         services.AddSingleton<FileRecycler>();
         services.AddSingleton<IStartupPrograms, WindowsStartupPrograms>();
 
+        services.AddSingleton<Clarion.Core.Security.IAntivirusSource, DefenderSource>();
+        services.AddSingleton<ProtectionService>();
+        services.AddSingleton<ProtectionViewModel>();
+
         services.AddSingleton<CleanupViewModel>();
         services.AddSingleton<MemoryViewModel>();
         services.AddSingleton<HomeViewModel>();
@@ -247,7 +251,20 @@ public partial class App : Application
 
         SetUpAlerts(main, monitor, settings, tray);
         SetUpScheduledScan(main, settings, tray);
+        SetUpProtection(main, tray);
         tray.Show();
+    }
+
+    /// <summary>A vigia da proteção: avisa pela bandeja e abre a página certa no clique.</summary>
+    private void SetUpProtection(MainViewModel main, TrayService tray)
+    {
+        var protection = _services!.GetRequiredService<ProtectionService>();
+        protection.AlertRaised += (_, alert) => tray.Notify(alert.Title, alert.Message, () =>
+        {
+            ShowWindow();
+            main.Navigate(alert.Page);
+        });
+        protection.Start();
     }
 
     /// <summary>

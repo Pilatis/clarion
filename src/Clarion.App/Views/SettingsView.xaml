@@ -157,6 +157,22 @@
         </StackPanel>
       </Border>
 
+      <Border Style="{StaticResource Card}" Margin="0,0,0,20">
+        <StackPanel>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Copiar diagnóstico" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
+                    Margin="16,0,0,0" Command="{Binding Protection.CopyReportCommand}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Diagnóstico da proteção" Style="{StaticResource SectionText}" />
+              <TextBlock Text="Copia o que o Windows responde sobre o antivírus neste PC, sem nomes de arquivos. Nada é enviado."
+                         Style="{StaticResource LabelText}" Margin="0,3,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+          <controls:ActionToast Text="{Binding Protection.StatusText}" IsError="{Binding Protection.StatusIsError}" Glyph="Shield"
+                                DismissCommand="{Binding Protection.DismissStatusCommand}" Margin="0,16,0,0" />
+        </StackPanel>
+      </Border>
+
       <Border Style="{StaticResource Card}">
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="Ver o tour de novo" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"

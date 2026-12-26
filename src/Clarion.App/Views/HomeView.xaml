@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:Clarion.App.ViewModels"
              xmlns:controls="clr-namespace:Clarion.App.Controls"
+             xmlns:local="clr-namespace:Clarion.App.Views"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:HomeViewModel}">
   <UserControl.RenderTransform>
@@ -46,10 +47,10 @@
       </Style.Triggers>
     </Style>
 
-    <Style x:Key="ProtectionDot" TargetType="Ellipse">
+    <Style x:Key="AutoCleanDot" TargetType="Ellipse">
       <Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}" />
       <Style.Triggers>
-        <DataTrigger Binding="{Binding IsProtectionOn}" Value="True">
+        <DataTrigger Binding="{Binding IsAutoCleanOn}" Value="True">
           <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
           <Setter Property="Effect">
             <Setter.Value>
@@ -60,9 +61,9 @@
       </Style.Triggers>
     </Style>
 
-    <Style x:Key="ProtectionPill" TargetType="Button" BasedOn="{StaticResource PillButton}">
+    <Style x:Key="AutoCleanPill" TargetType="Button" BasedOn="{StaticResource PillButton}">
       <Style.Triggers>
-        <DataTrigger Binding="{Binding IsProtectionOn}" Value="False">
+        <DataTrigger Binding="{Binding IsAutoCleanOn}" Value="False">
           <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
           <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
           <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -95,16 +96,17 @@
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
 
       <!-- Cabeçalho -->
       <DockPanel Margin="0,0,0,26">
-        <Button DockPanel.Dock="Right" Style="{StaticResource ProtectionPill}" VerticalAlignment="Center"
+        <Button DockPanel.Dock="Right" Style="{StaticResource AutoCleanPill}" VerticalAlignment="Center"
                 Command="{Binding NavigateCommand}" CommandParameter="memoria"
                 ToolTip="Ajustar a limpeza automática de memória">
           <StackPanel Orientation="Horizontal">
-            <Ellipse Width="8" Height="8" Style="{StaticResource ProtectionDot}" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding ProtectionText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <Ellipse Width="8" Height="8" Style="{StaticResource AutoCleanDot}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding AutoCleanText}" Margin="10,0,0,0" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
         <controls:Mascot Mood="{Binding ClariMood}" Width="88" Height="88" Margin="-12,-14,8,-14"
@@ -198,8 +200,11 @@
         </Border>
       </Grid>
 
+      <!-- Proteção -->
+      <local:ProtectionCard Grid.Row="2" DataContext="{Binding Protection}" Margin="0,0,0,20" />
+
       <!-- Números rápidos -->
-      <ItemsControl Grid.Row="2" controls:Tour.Key="numeros" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4" AlternationCount="100">
+      <ItemsControl Grid.Row="3" controls:Tour.Key="numeros" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4" AlternationCount="100">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <UniformGrid Columns="3" />
@@ -236,7 +241,7 @@
       </ItemsControl>
 
       <!-- Rodapé -->
-      <DockPanel Grid.Row="3">
+      <DockPanel Grid.Row="4">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <TextBlock Text="&#xE83D;" Style="{StaticResource IconText}" FontSize="13" Foreground="{DynamicResource AccentTextBrush}" />
           <TextBlock Text="Nada é apagado sem você revisar e confirmar" Style="{StaticResource CaptionText}" Margin="8,0,0,0"

@@ -1,3 +1,5 @@
+using Clarion.Core.Security;
+
 namespace Clarion.Core.Health;
 
 /// <summary>Estado geral do PC, calculado a partir de disco, memória e lixo encontrado.</summary>
@@ -15,10 +17,13 @@ public enum HealthIssue
     DiskAlmostFull,
     MemoryHigh,
     JunkFound,
+    ThreatFound,
+    AntivirusOff,
+    AntivirusOutdated,
 }
 
 /// <summary>Os números usados no cálculo. <see cref="ReclaimableBytes"/> é nulo antes da primeira análise.</summary>
-public readonly record struct HealthInput(double DiskUsedFraction, double MemoryUsedPercent, long? ReclaimableBytes);
+public readonly record struct HealthInput(double DiskUsedFraction, double MemoryUsedPercent, long? ReclaimableBytes, ProtectionState Protection = ProtectionState.Unknown);
 
 public readonly record struct HealthReport(int Score, HealthLevel Level, HealthIssue MainIssue);
 
@@ -26,6 +31,7 @@ public readonly record struct HealthReport(int Score, HealthLevel Level, HealthI
 /// Índice de saúde de 0 a 100. Começa em 100 e perde pontos por disco cheio (até 40),
 /// memória alta (até 25) e lixo que pode ser liberado (até 20). É uma régua simples e
 /// previsível, não um diagnóstico: serve para dizer onde vale a pena agir primeiro.
+/// A segurança entra como teto: com ameaça ativa ou sem antivírus, nada mais compensa.
 /// </summary>
 public static class HealthScore
 {
@@ -34,6 +40,9 @@ public static class HealthScore
     public const int MaxDiskPenalty = 40;
     public const int MaxMemoryPenalty = 25;
     public const int MaxJunkPenalty = 20;
+    public const int OutdatedPenalty = 10;
+    public const int ThreatCeiling = 40;
+    public const int AntivirusOffCeiling = 59;
     private const double JunkPenaltyPerGigabyte = 3;
     private const double Gigabyte = 1024d * 1024 * 1024;
 
@@ -43,7 +52,15 @@ public static class HealthScore
         var memory = Ramp(input.MemoryUsedPercent, MemoryComfortPercent, 100) * MaxMemoryPenalty;
         var junk = Math.Min(MaxJunkPenalty, Math.Max(0, input.ReclaimableBytes ?? 0) / Gigabyte * JunkPenaltyPerGigabyte);
 
-        var score = (int)Math.Round(Math.Clamp(100 - disk - memory - junk, 0, 100));
+        var outdated = input.Protection == ProtectionState.Outdated ? OutdatedPenalty : 0;
+
+        var ceiling = input.Protection switch
+        {
+            ProtectionState.ThreatFound => ThreatCeiling,
+            ProtectionState.AntivirusOff => AntivirusOffCeiling,
+            _ => 100,
+        };
+        var score = (int)Math.Round(Math.Clamp(100 - disk - memory - junk - outdated, 0, ceiling));
         var level = score switch
         {
             >= 80 => HealthLevel.Good,
@@ -65,8 +82,20 @@ public static class HealthScore
 
         if (junk > worst)
         {
-            issue = HealthIssue.JunkFound;
+            (issue, worst) = (HealthIssue.JunkFound, junk);
         }
+
+        if (outdated > worst)
+        {
+            issue = HealthIssue.AntivirusOutdated;
+        }
+
+        issue = input.Protection switch
+        {
+            ProtectionState.ThreatFound => HealthIssue.ThreatFound,
+            ProtectionState.AntivirusOff => HealthIssue.AntivirusOff,
+            _ => issue,
+        };
 
         return new HealthReport(score, level, issue);
     }

@@ -194,6 +194,10 @@ public partial class App : Application
         services.AddSingleton<Clarion.Core.Duplicates.IFileReader, Clarion.Core.Duplicates.PhysicalFileReader>();
         services.AddSingleton<Clarion.Core.Duplicates.DuplicateFinder>();
         services.AddSingleton<DuplicatesViewModel>();
+        services.AddSingleton<Clarion.Core.Programs.IInstalledPrograms, WindowsInstalledPrograms>();
+        services.AddSingleton<ProgramUninstaller>();
+        services.AddSingleton<Clarion.Core.Programs.LeftoverFinder>();
+        services.AddSingleton<ProgramsViewModel>();
         services.AddSingleton<StartupViewModel>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<SettingsViewModel>();

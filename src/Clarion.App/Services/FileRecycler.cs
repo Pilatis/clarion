@@ -34,6 +34,25 @@ public sealed class FileRecycler
         return result == 0 && !operation.AnyOperationsAborted && !File.Exists(path);
     }
 
+    /// <summary>Manda uma pasta inteira para a Lixeira. Retorna true se ela saiu do lugar.</summary>
+    public bool SendFolderToRecycleBin(string path)
+    {
+        if (!Directory.Exists(path))
+        {
+            return false;
+        }
+
+        var operation = new NativeMethods.ShFileOpStruct
+        {
+            Function = FoDelete,
+            From = path.TrimEnd('\\') + '\0',
+            Flags = FofAllowUndo | FofNoConfirmation | FofSilent | FofWantNukeWarning,
+        };
+
+        var result = NativeMethods.SHFileOperation(ref operation);
+        return result == 0 && !operation.AnyOperationsAborted && !Directory.Exists(path);
+    }
+
     private static class NativeMethods
     {
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

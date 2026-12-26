@@ -48,6 +48,7 @@ public sealed class ClariBrain(Random? random = null)
         ("memoria", ["memoria", "ram", "otimizar", "liberar memoria"]),
         ("disco", ["disco", "espaco", "cheio", "armazenamento", "hd", "ssd", "sem espaco", "lotado"]),
         ("limpar", ["limpar", "limpeza", "lixo", "temporari", "faxina", "sujeira"]),
+        ("programas", ["desinstal", "remover programa", "tirar programa", "programas instalados", "apagar programa", "excluir programa"]),
         ("duplicados", ["duplicad", "repetid", "copias", "cópias", "iguais", "mesma foto", "dois iguais"]),
         ("arquivos", ["arquivo grande", "arquivos grandes", "arquivos pesados", "pesado", "maiores", "ocupando", "video", "filme"]),
         ("navegador", ["navegador", "chrome", "edge", "firefox", "brave", "historico", "cache", "cookies"]),
@@ -185,6 +186,14 @@ public sealed class ClariBrain(Random? random = null)
                     "Só uma coisa: se o navegador estiver aberto, eu pulo ele e aviso. Nunca fecho nada por conta própria.",
                 ],
                 [new("Analisar o lixo", "analisar-lixo")],
+                ClariTone.Pointing),
+
+            "programas" => new(
+                [
+                    "Na página Programas você vê tudo que está instalado, com tamanho e data.",
+                    "Eu abro o desinstalador do próprio programa e, quando ele termina, mostro as pastas que sobraram para mandar para a Lixeira. Nada sai sem você confirmar.",
+                ],
+                [new("Abrir programas", "ir:programas")],
                 ClariTone.Pointing),
 
             "duplicados" => new(

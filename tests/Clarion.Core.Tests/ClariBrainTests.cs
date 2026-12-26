@@ -8,6 +8,7 @@ public class ClariBrainTests
     [InlineData("oi clari", "oi")]
     [InlineData("Meu PC está muito LENTO", "lento")]
     [InlineData("tá travando tudo", "lento")]
+    [InlineData("quero desinstalar um programa", "programas")]
     [InlineData("tenho fotos repetidas", "duplicados")]
     [InlineData("quero liberar memória ram", "memoria")]
     [InlineData("meu disco está cheio", "disco")]

@@ -14,6 +14,7 @@ public sealed partial class MainViewModel : ObservableObject
         LargeFilesViewModel largeFiles,
         DuplicatesViewModel duplicates,
         ProgramsViewModel programs,
+        DriversViewModel drivers,
         AnalyticsViewModel analytics,
         ProcessesViewModel processes,
         StartupViewModel startup,
@@ -36,6 +37,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("analise", "Análise", "", analytics),
             new NavItem("processos", "Processos", "", processes),
             new NavItem("inicializacao", "Inicialização", "", startup),
+            new NavItem("drivers", "Drivers", "\uE772", drivers),
             new NavItem("configuracoes", "Configurações", "", settings, IsFooter: true),
         ];
         SelectedItem = Items[0];

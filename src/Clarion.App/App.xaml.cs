@@ -198,6 +198,8 @@ public partial class App : Application
         services.AddSingleton<ProgramUninstaller>();
         services.AddSingleton<Clarion.Core.Programs.LeftoverFinder>();
         services.AddSingleton<ProgramsViewModel>();
+        services.AddSingleton<Clarion.Core.Drivers.IDriverSource, WmiDriverSource>();
+        services.AddSingleton<DriversViewModel>();
         services.AddSingleton<StartupViewModel>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<SettingsViewModel>();

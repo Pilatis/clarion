@@ -39,6 +39,9 @@
       <DataTemplate DataType="{x:Type vm:LargeFilesViewModel}">
         <views:LargeFilesView />
       </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:DriversViewModel}">
+        <views:DriversView />
+      </DataTemplate>
       <DataTemplate DataType="{x:Type vm:ProgramsViewModel}">
         <views:ProgramsView />
       </DataTemplate>

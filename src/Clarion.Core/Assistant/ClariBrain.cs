@@ -45,6 +45,7 @@ public sealed class ClariBrain(Random? random = null)
         ("tchau", ["tchau", "ate mais", "falou", "flw", "bye", "fui"]),
         ("status", ["como esta", "como ta", "status", "saude", "situacao", "diagnostico", "analise geral", "relatorio"]),
         ("lento", ["lento", "devagar", "travando", "trava", "lag", "pesado demais", "demorando", "congel", "melhorar desempenho", "acelerar", "rapido"]),
+        ("drivers", ["driver", "drive de", "placa de video", "atualizar driver", "dispositivo", "gerenciador de dispositivos"]),
         ("agendada", ["agend", "toda semana", "todo dia", "semanal", "lembrar de limpar", "analise automatica", "analisar sozinh"]),
         ("memoria", ["memoria", "ram", "otimizar", "liberar memoria"]),
         ("disco", ["disco", "espaco", "cheio", "armazenamento", "hd", "ssd", "sem espaco", "lotado"]),
@@ -195,6 +196,14 @@ public sealed class ClariBrain(Random? random = null)
                     "Eu só analiso e aviso quanto achei. Limpar continua sendo com o seu sim.",
                 ],
                 [new("Abrir configurações", "ir:configuracoes")],
+                ClariTone.Pointing),
+
+            "drivers" => new(
+                [
+                    "Na página Drivers eu mostro cada dispositivo com versão, data e se o Windows relatou algum problema.",
+                    "Eu aponto os antigos e os com problema e levo você ao lugar certo para atualizar. Eu nunca instalo nem troco driver sozinha.",
+                ],
+                [new("Abrir drivers", "ir:drivers")],
                 ClariTone.Pointing),
 
             "programas" => new(

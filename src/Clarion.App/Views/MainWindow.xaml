@@ -28,6 +28,7 @@
     <KeyBinding Gesture="Ctrl+D6" Command="{Binding NavigateIndexCommand}" CommandParameter="6" />
     <KeyBinding Gesture="Ctrl+D7" Command="{Binding NavigateIndexCommand}" CommandParameter="7" />
     <KeyBinding Gesture="Ctrl+D8" Command="{Binding NavigateIndexCommand}" CommandParameter="8" />
+    <KeyBinding Gesture="Ctrl+D9" Command="{Binding NavigateIndexCommand}" CommandParameter="9" />
   </Window.InputBindings>
   <Grid ClipToBounds="True">
     <Grid.ColumnDefinitions>

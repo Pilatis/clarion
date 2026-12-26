@@ -56,6 +56,12 @@ public sealed record AppSettings
     /// <summary>O que já abria com o Windows, para avisar só do que é novo. Null até a primeira checagem.</summary>
     public IReadOnlyList<string>? KnownStartup { get; init; }
 
+    /// <summary>O que a pessoa disse que é dela, para não perguntar de novo.</summary>
+    public IReadOnlyList<string> TrustedItems { get; init; } = [];
+
+    /// <summary>Histórico da proteção, do mais novo para o mais velho.</summary>
+    public IReadOnlyList<ProtectionEvent> ProtectionHistory { get; init; } = [];
+
     public ThemePreference Theme { get; init; } = ThemePreference.Dark;
 
     /// <summary>Categorias marcadas pelo usuário na última vez. Vazio usa o padrão de cada categoria.</summary>

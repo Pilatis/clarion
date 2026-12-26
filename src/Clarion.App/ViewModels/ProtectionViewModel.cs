@@ -10,6 +10,7 @@ using Clarion.App.Controls;
 using Clarion.App.Services;
 using Clarion.Core.Platform;
 using Clarion.Core.Security;
+using Clarion.Core.Startup;
 
 namespace Clarion.App.ViewModels;
 
@@ -26,7 +27,10 @@ public enum ProtectionTone
 /// <summary>Uma linha curta do cartão (ex.: "Lista de vírus: atualizada hoje").</summary>
 public sealed record ProtectionFact(string Glyph, string Label, string Value);
 
-/// <summary>O cartão Proteção da página inicial.</summary>
+/// <summary>
+/// A proteção: a situação mostrada no cartão da página inicial e no topo da página Proteção. O resto da
+/// página (abas, itens para revisar, quarentena) está em ProtectionViewModel.Page.cs.
+/// </summary>
 public sealed partial class ProtectionViewModel : ObservableObject
 {
     private static readonly CultureInfo s_culture = CultureInfo.GetCultureInfo("pt-BR");
@@ -37,12 +41,18 @@ public sealed partial class ProtectionViewModel : ObservableObject
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Stopwatch _elapsed = new();
     private ScanKind _scanKind;
+    private string? _scanPath;
+    private DateTime _reviewed;
 
-    public ProtectionViewModel(ProtectionService service, DialogService dialogs, IElevation elevation)
+    public ProtectionViewModel(ProtectionService service, DialogService dialogs, IElevation elevation, AppIconService icons,
+        IStartupPrograms startup, FileRecycler recycler)
     {
         _service = service;
         _dialogs = dialogs;
         _elevation = elevation;
+        _icons = icons;
+        _startup = startup;
+        _recycler = recycler;
         _service.Changed += (_, _) => Render();
         _clock.Tick += (_, _) => Title = ScanTitle();
         Render();
@@ -76,12 +86,12 @@ public sealed partial class ProtectionViewModel : ObservableObject
     public partial string ActionText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ScanQuickCommand), nameof(ScanFullCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ScanQuickCommand), nameof(ScanFullCommand), nameof(ScanFileCommand), nameof(ScanFolderCommand), nameof(ScanItemCommand), nameof(UpdateSignaturesCommand), nameof(RemoveThreatsCommand), nameof(ScanOfflineCommand), nameof(RestoreCommand))]
     public partial bool IsScanning { get; set; }
 
     /// <summary>Com outro antivírus, o Defender não verifica: os botões dele saem.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ScanQuickCommand), nameof(ScanFullCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ScanQuickCommand), nameof(ScanFullCommand), nameof(ScanFileCommand), nameof(ScanFolderCommand), nameof(ScanItemCommand), nameof(UpdateSignaturesCommand), nameof(RemoveThreatsCommand), nameof(ScanOfflineCommand), nameof(RestoreCommand))]
     public partial bool CanUseDefender { get; set; }
 
     [ObservableProperty]
@@ -93,7 +103,15 @@ public sealed partial class ProtectionViewModel : ObservableObject
     /// <summary>O interruptor do cartão. Ligado quer dizer que o Clarion está vigiando.</summary>
     public bool IsOn => !_service.IsPaused;
 
-    public Task RefreshAsync() => _service.RefreshAsync();
+    /// <summary>Lê a situação de novo. De hora em hora, também procura o que vale perguntar.</summary>
+    public async Task RefreshAsync()
+    {
+        await _service.RefreshAsync();
+        if (IsOn && DateTime.UtcNow - _reviewed > TimeSpan.FromHours(1))
+        {
+            await ReviewAsync();
+        }
+    }
 
     [RelayCommand]
     private void Toggle()
@@ -111,16 +129,25 @@ public sealed partial class ProtectionViewModel : ObservableObject
         OnPropertyChanged(nameof(IsOn)); // o interruptor muda no clique; isto o devolve ao estado real
     }
 
+    /// <summary>O botão que resolve a situação atual, no cartão e na página.</summary>
     [RelayCommand]
-    private void RunAction()
+    private async Task RunActionAsync()
     {
-        if (State is ProtectionState.Paused or ProtectionState.TurnedOff)
+        switch (State)
         {
-            Toggle();
-            return;
+            case ProtectionState.Paused or ProtectionState.TurnedOff:
+                Toggle();
+                break;
+            case ProtectionState.ThreatFound:
+                OpenTab(ProtectionTab.Review);
+                break;
+            case ProtectionState.Outdated:
+                await UpdateSignaturesCommand.ExecuteAsync(null);
+                break;
+            default:
+                OpenWindowsSecurity(); // ligar o antivírus, o Windows só deixa por lá
+                break;
         }
-
-        OpenWindowsSecurity();
     }
 
     private bool CanScan() => !IsScanning && CanUseDefender;
@@ -132,9 +159,9 @@ public sealed partial class ProtectionViewModel : ObservableObject
     private Task ScanFullAsync() => ScanAsync(ScanKind.Full);
 
     [RelayCommand]
-    private void CancelScan()
+    private async Task CancelScanAsync()
     {
-        if (!DefenderScanner.RequestCancel())
+        if (!await DefenderScanner.CancelAsync())
         {
             Show("A verificação continua. O Windows não recebeu o pedido para parar.", error: true);
         }
@@ -153,9 +180,6 @@ public sealed partial class ProtectionViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void Navigate(string key) => NavigateRequested?.Invoke(this, key);
-
     /// <summary>Copia o que o Windows respondeu, para conferir o que funciona neste PC.</summary>
     [RelayCommand]
     private async Task CopyReportAsync()
@@ -167,7 +191,8 @@ public sealed partial class ProtectionViewModel : ObservableObject
         }
 
         var state = _service.State;
-        var report = await Task.Run(() => ProtectionReport.Build(reading, state, _elevation));
+        var detections = _service.Detections;
+        var report = await Task.Run(() => ProtectionReport.Build(reading, detections, state, _elevation));
         try
         {
             Clipboard.SetText(report);
@@ -182,18 +207,19 @@ public sealed partial class ProtectionViewModel : ObservableObject
     [RelayCommand]
     private void DismissStatus() => StatusText = null;
 
-    private async Task ScanAsync(ScanKind kind)
+    private async Task ScanAsync(ScanKind kind, string? path = null)
     {
         _scanKind = kind;
+        _scanPath = path;
         var started = DateTimeOffset.Now;
         IsScanning = true;
         _elapsed.Restart();
         _clock.Start();
         Render();
-        ScanOutcome outcome;
+        DefenderOutcome outcome;
         try
         {
-            outcome = await DefenderScanner.ScanAsync(kind);
+            outcome = path is null ? await DefenderScanner.ScanAsync(kind) : await DefenderScanner.ScanPathAsync(path);
         }
         finally
         {
@@ -203,35 +229,55 @@ public sealed partial class ProtectionViewModel : ObservableObject
         }
 
         await _service.RefreshAsync();
-        var found = outcome is ScanOutcome.Declined or ScanOutcome.NotAvailable
-            ? null
-            : await Task.Run(() => DefenderSource.CountDetectionsSince(started));
-        var pending = _service.Reading?.Threats?.Count ?? 0;
-        switch (outcome)
+        var (text, isError) = DescribeScan(outcome, started);
+        Show(text, isError);
+        if (outcome is DefenderOutcome.Done or DefenderOutcome.Failed)
         {
-            case ScanOutcome.Declined:
-                Show("A verificação não começou. O Defender precisa da permissão de administrador.", error: true);
-                break;
-            case ScanOutcome.NotAvailable:
-                Show("Não encontrei o Defender neste PC. Tente pela Segurança do Windows.", error: true);
-                break;
-            case var _ when pending > 0:
-                Show(pending == 1 ? "O Defender achou 1 ameaça que precisa de você." : $"O Defender achou {pending} ameaças que precisam de você.", error: true);
-                break;
-            case ScanOutcome.NeedsAttention:
-                Show("A verificação parou antes de terminar ou deixou algo pendente. Veja na Segurança do Windows.", error: true);
-                break;
-            case var _ when found > 0:
-                Show(found == 1 ? "O Defender achou 1 ameaça e já tratou." : $"O Defender achou {found} ameaças e já tratou.");
-                break;
-            case var _ when found == 0:
-                Show("Verificação concluída. Nenhuma ameaça conhecida encontrada.");
-                break;
-            default:
-                Show("Verificação concluída.");
-                break;
+            _service.Log(ScanName(), text, isError);
         }
     }
+
+    private (string Text, bool IsError) DescribeScan(DefenderOutcome outcome, DateTimeOffset started)
+    {
+        if (ExplainRefusal(outcome, "A verificação não começou.") is { } refusal)
+        {
+            return (refusal, true);
+        }
+
+        var pending = _service.Reading?.Threats?.Count ?? 0;
+        if (pending > 0)
+        {
+            return (pending == 1 ? "O Defender achou 1 ameaça que precisa de você." : $"O Defender achou {pending} ameaças que precisam de você.", true);
+        }
+
+        if (outcome == DefenderOutcome.Failed)
+        {
+            return ("A verificação parou antes de terminar.", true);
+        }
+
+        return _service.Detections?.Count(d => d.When >= started) switch
+        {
+            null => ("Verificação concluída.", false),
+            0 => ("Nenhuma ameaça conhecida encontrada.", false),
+            1 => ("O Defender achou 1 ameaça e já tratou.", false),
+            var found => ($"O Defender achou {found} ameaças e já tratou.", false),
+        };
+    }
+
+    /// <summary>O texto quando o pedido nem começou; nulo quando começou.</summary>
+    private static string? ExplainRefusal(DefenderOutcome outcome, string what) => outcome switch
+    {
+        DefenderOutcome.Declined => $"{what} O Defender precisa da permissão de administrador.",
+        DefenderOutcome.NotAvailable => $"{what} Não encontrei o Defender neste PC.",
+        _ => null,
+    };
+
+    private string ScanName() => _scanKind switch
+    {
+        ScanKind.Quick => "Verificação rápida",
+        ScanKind.Full => "Verificação completa",
+        _ => $"Verificação de {ShortName(_scanPath)}",
+    };
 
     private void Show(string text, bool error = false)
     {
@@ -256,10 +302,14 @@ public sealed partial class ProtectionViewModel : ObservableObject
         {
             (Tone, Mood, Badge, Title, Detail, ActionText) = (
                 ProtectionTone.Busy, MascotMood.Searching, "Verificando", ScanTitle(),
-                _scanKind == ScanKind.Full
-                    ? "O Defender está olhando todos os discos. Pode levar horas."
-                    : "Pode continuar usando o PC. Eu aviso aqui quando terminar.",
+                _scanKind switch
+                {
+                    ScanKind.Full => "O Defender está olhando todos os discos. Pode levar horas.",
+                    ScanKind.Custom => $"O Defender está olhando {ShortName(_scanPath)}.",
+                    _ => "Pode continuar usando o PC. Eu aviso aqui quando terminar.",
+                },
                 string.Empty);
+            RenderPage();
             return;
         }
 
@@ -273,11 +323,11 @@ public sealed partial class ProtectionViewModel : ObservableObject
             ProtectionState.Protected => (ProtectionTone.Good, MascotMood.Guarding, "Protegido", "Proteção em dia",
                 _service.Reading?.Threats is null ? "O Defender está ligado e atualizado." : "O Defender está ligado e não há ameaça pendente.", string.Empty),
             ProtectionState.Outdated => (ProtectionTone.Warning, MascotMood.Worried, "Desatualizado", "Lista de vírus antiga",
-                "O Defender está ligado, mas faz mais de 7 dias que não recebe novidades.", "Atualizar no Windows"),
+                "O Defender está ligado, mas faz mais de 7 dias que não recebe novidades.", "Atualizar agora"),
             ProtectionState.ThreatFound => (ProtectionTone.Danger, MascotMood.Worried, threats.Count == 1 ? "1 ameaça" : $"{threats.Count} ameaças",
                 threats.Count == 1 ? "1 ameaça encontrada" : $"{threats.Count} ameaças encontradas",
-                threats is [{ FileName: { } file }, ..] ? $"{file}. Não abra o arquivo até resolver." : "Veja na Segurança do Windows o que fazer.",
-                "Resolver no Windows"),
+                threats is [{ FileName: { } file }, ..] ? $"{file}. Não abra o arquivo até resolver." : "Não abra arquivos suspeitos até resolver.",
+                "Ver e resolver"),
             ProtectionState.AntivirusOff => (ProtectionTone.Danger, MascotMood.Worried, "Desligado", "O antivírus está desligado",
                 "Nada está olhando o que você abre. Ligue de novo para voltar a ter proteção contra vírus.", "Abrir Segurança do Windows"),
             ProtectionState.OtherAntivirus => (ProtectionTone.Good, MascotMood.Guarding, "Outro antivírus", "Outro antivírus cuida daqui",
@@ -294,6 +344,7 @@ public sealed partial class ProtectionViewModel : ObservableObject
             _ => (ProtectionTone.Neutral, MascotMood.Worried, "Sem resposta", "Não consegui conferir",
                 "O Windows não informou a situação do antivírus. Dá para ver direto na Segurança do Windows.", "Abrir Segurança do Windows"),
         };
+        RenderPage();
     }
 
     private List<ProtectionFact> BuildFacts()

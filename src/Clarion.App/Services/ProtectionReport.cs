@@ -12,7 +12,7 @@ namespace Clarion.App.Services;
 /// </summary>
 public static class ProtectionReport
 {
-    public static string Build(AntivirusReading reading, ProtectionState state, IElevation elevation)
+    public static string Build(AntivirusReading reading, IReadOnlyList<ThreatDetection>? detections, ProtectionState state, IElevation elevation)
     {
         ArgumentNullException.ThrowIfNull(reading);
         ArgumentNullException.ThrowIfNull(elevation);
@@ -36,7 +36,7 @@ public static class ProtectionReport
         }
 
         Line("Lista de ameaças", reading.Threats is null ? "não deu para ler" : $"{reading.Threats.Count} ativas");
-        Line("Achados do Defender", DefenderSource.CountDetectionsSince(DateTimeOffset.UnixEpoch) is { } count ? $"{count} registrados" : "não deu para ler");
+        Line("Achados do Defender", detections is null ? "não deu para ler" : $"{detections.Count} registrados");
         Line("Comando do Defender", DefenderScanner.FindExecutable() is null ? "não encontrado" : "encontrado");
         return text.ToString();
     }

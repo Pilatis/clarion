@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
 using Clarion.Core.Security;
@@ -15,18 +16,31 @@ public sealed partial class DefenderSource : IAntivirusSource
 
     public AntivirusReading Read() => new(ReadWindowsHealth(), ReadDefender(), ReadThreats());
 
-    /// <summary>Quantos achados o Defender registrou desde o horário dado; nulo se não deu para ler.</summary>
-    public static int? CountDetectionsSince(DateTimeOffset start)
+    public IReadOnlyList<ThreatDetection>? ReadDetections()
     {
-        var count = 0;
-        var read = Query("SELECT InitialDetectionTime FROM MSFT_MpThreatDetection", item =>
+        // O achado só traz o número da ameaça; o nome fica em outra lista.
+        var names = new Dictionary<long, string>();
+        Query("SELECT ThreatID, ThreatName FROM MSFT_MpThreat", item =>
         {
-            if (Date(item, "InitialDetectionTime") is { } found && found >= start)
+            if (Value(item, "ThreatID") is { } id && Value(item, "ThreatName") is string name)
             {
-                count++;
+                names[Convert.ToInt64(id, CultureInfo.InvariantCulture)] = name;
             }
         });
-        return read ? count : null;
+
+        var list = new List<ThreatDetection>();
+        var read = Query("SELECT * FROM MSFT_MpThreatDetection", item =>
+        {
+            var id = Convert.ToInt64(Value(item, "ThreatID") ?? 0L, CultureInfo.InvariantCulture);
+            var status = Convert.ToInt32(Value(item, "ThreatStatusID") ?? 0, CultureInfo.InvariantCulture);
+            var resources = Value(item, "Resources") as string[] ?? [];
+            list.Add(new ThreatDetection(
+                names.GetValueOrDefault(id, "Ameaça"),
+                resources.Select(ThreatResource.ToPath).FirstOrDefault(path => path is not null),
+                ThreatDetection.ParseStatus(status),
+                Date(item, "LastThreatStatusChangeTime") ?? Date(item, "InitialDetectionTime")));
+        });
+        return read ? [.. list.OrderByDescending(d => d.When)] : null;
     }
 
     private static DefenderReading? ReadDefender()

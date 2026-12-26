@@ -16,10 +16,12 @@ Clarion é um app para Windows que libera espaço em disco e mantém o uso de me
 
 **Proteção**
 
-- Mostra na tela inicial a situação do antivírus do Windows: se está ligado, se a lista de vírus está em dia, a última verificação e ameaças pendentes. Sem resposta do Windows, o app diz que não conseguiu conferir e nunca mostra "protegido".
-- Verificação rápida e completa pelo Microsoft Defender, e atalhos para o que abre sozinho, programas instalados, verificação offline e quarentena.
-- Avisa pela bandeja quando algo precisa de atenção. Dá para desligar os avisos por 1 hora, até reiniciar ou até ligar de novo; o antivírus do Windows continua ligado.
-- Quem encontra e remove vírus é o Defender. O Clarion mostra a situação e faz os pedidos a ele.
+- Página própria e um cartão na tela inicial com a situação do antivírus do Windows. Sem resposta do Windows, o app diz que não conseguiu conferir e nunca mostra "protegido".
+- Verificação rápida, completa, de um arquivo, de uma pasta ou offline, atualização da lista de vírus e remoção de ameaças pelo Microsoft Defender, sem sair do app.
+- Para revisar: o app pergunta sobre programas que abrem com o Windows ou foram baixados e têm algum sinal de risco (fingem ser documento, foram alterados depois de assinados, rodam um comando escondido, não têm assinatura). Nada é bloqueado, e o que você libera só volta a ser perguntado se o arquivo mudar.
+- Quarentena do Defender com opção de restaurar, e histórico do que foi achado e feito.
+- Avisa pela bandeja quando algo precisa de atenção. Dá para desligar por 1 hora, até reiniciar ou até ligar de novo; o antivírus do Windows continua ligado.
+- Quem encontra e remove vírus é o Defender. O Clarion faz os pedidos a ele e aponta o que vale conferir.
 
 **Limpeza de armazenamento**
 
@@ -121,7 +123,6 @@ São quatro logos: nome, nome com ícone (horizontal e empilhada) e ícone. Os a
 
 ## Próximos passos
 
-- Proteção: página própria com sinais de risco, quarentena e verificação de um arquivo ou pasta.
 - Atualização automática.
 - Assinatura de código do instalador.
 

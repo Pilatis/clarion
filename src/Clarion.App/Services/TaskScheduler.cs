@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices;
-
 namespace Clarion.App.Services;
 
 /// <summary>
@@ -13,71 +11,55 @@ public static class TaskScheduler
     private const int LogonInteractiveToken = 3;
 
     /// <summary>Cria ou atualiza uma tarefa na pasta raiz. Precisa de administrador.</summary>
-    public static bool Register(string name, string xml)
+    public static bool Register(string name, string xml) => Try(() =>
     {
-        try
-        {
-            var root = Connect()?.GetFolder("\\");
-            if (root is null)
-            {
-                return false;
-            }
-
-            root.RegisterTask(name, xml, CreateOrUpdate, null, null, LogonInteractiveToken, null);
-            return true;
-        }
-        catch (Exception error) when (error is COMException or UnauthorizedAccessException or ArgumentException or InvalidCastException
-                                          or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        var root = Connect()?.GetFolder("\\");
+        if (root is null)
         {
             return false;
         }
-    }
 
-    public static void Delete(string name)
+        root.RegisterTask(name, xml, CreateOrUpdate, null, null, LogonInteractiveToken, null);
+        return true;
+    });
+
+    /// <summary>Apaga uma tarefa. Se ela não existe, não faz nada.</summary>
+    public static void Delete(string name) => Try(() =>
     {
-        try
-        {
-            Connect()?.GetFolder("\\").DeleteTask(name, 0);
-        }
-        catch (Exception error) when (error is COMException or UnauthorizedAccessException or ArgumentException or InvalidCastException
-                                          or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
-        {
-            // Não existia (ou não deu): nada a fazer.
-        }
-    }
+        Connect()?.GetFolder("\\").DeleteTask(name, 0);
+        return true;
+    });
 
     /// <summary>XML de uma tarefa, ou null se ela não existe.</summary>
-    public static string? ReadXml(string name)
-    {
-        try
-        {
-            return Connect()?.GetFolder("\\").GetTask(name).Xml as string;
-        }
-        catch (Exception error) when (error is COMException or UnauthorizedAccessException or ArgumentException or InvalidCastException
-                                          or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
-        {
-            return null;
-        }
-    }
+    public static string? ReadXml(string name) => Try(() => Connect()?.GetFolder("\\").GetTask(name).Xml as string);
 
     /// <summary>Inicia uma tarefa agora. Funciona sem administrador se a tarefa for do usuário.</summary>
-    public static bool Run(string name)
+    public static bool Run(string name) => Try(() =>
+    {
+        var task = Connect()?.GetFolder("\\").GetTask(name);
+        if (task is null)
+        {
+            return false;
+        }
+
+        task.Run(null);
+        return true;
+    });
+
+    /// <summary>
+    /// O .NET transforma cada código de erro do Agendador numa exceção diferente: "a tarefa não
+    /// existe", por exemplo, chega como FileNotFoundException, e não como COMException. Como o
+    /// Agendador é só um extra, qualquer falha aqui vira "não deu".
+    /// </summary>
+    private static T? Try<T>(Func<T?> action)
     {
         try
         {
-            var task = Connect()?.GetFolder("\\").GetTask(name);
-            if (task is null)
-            {
-                return false;
-            }
-
-            task.Run(null);
-            return true;
+            return action();
         }
-        catch (Exception error) when (error is COMException or UnauthorizedAccessException or ArgumentException or InvalidCastException
-                                          or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        catch (Exception)
         {
-            return false;
+            return default;
         }
     }
 

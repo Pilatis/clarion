@@ -30,6 +30,7 @@ public partial class App : Application
     private EventWaitHandle? _activateEvent;
     private ServiceProvider? _services;
     private MainWindow? _window;
+    private bool _warning;
 
     /// <summary>true quando o usuário escolheu sair (e não só fechar a janela).</summary>
     public static bool ExitRequested { get; set; }
@@ -38,8 +39,28 @@ public partial class App : Application
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnStartup(e);
+        DispatcherUnhandledException += OnUnhandledException;
 
-        var args = e.Args;
+        try
+        {
+            Open(e.Args);
+        }
+        catch (Exception error)
+        {
+            // Sem janela, ficar aberto só deixaria um Clarion invisível impedindo o próximo de abrir.
+            Log(error);
+            MessageBox.Show(
+                $"O Clarion não conseguiu abrir.\n\n{error.Message}\n\nO erro foi guardado em {LogFile}",
+                "Clarion",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            ExitRequested = true;
+            Shutdown(1);
+        }
+    }
+
+    private void Open(string[] args)
+    {
         var startPage = ReadArgument(args, "--page");
         var startMinimized = args.Contains(AdminLaunch.MinimizedArgument);
 
@@ -65,7 +86,6 @@ public partial class App : Application
             return;
         }
 
-        DispatcherUnhandledException += OnUnhandledException;
         _services = ConfigureServices();
 
         var settings = _services.GetRequiredService<SettingsService>();
@@ -75,16 +95,16 @@ public partial class App : Application
         // Regrava as entradas de inicialização com o caminho atual (e troca a chave Run antiga
         // pela tarefa do Agendador quando o Clarion já está em Arquivos de Programas).
         var startup = _services.GetRequiredService<StartupService>();
-        startup.SetOpenWithoutPrompt(settings.Current.OpenWithoutPrompt);
-        startup.SetEnabled(settings.Current.StartWithWindows);
+        Attempt(() => startup.SetOpenWithoutPrompt(settings.Current.OpenWithoutPrompt));
+        Attempt(() => startup.SetEnabled(settings.Current.StartWithWindows));
 
         var monitor = _services.GetRequiredService<MemoryMonitor>();
-        _services.GetRequiredService<AutoCleanService>();
-        monitor.Start();
+        Attempt(() => _services.GetRequiredService<AutoCleanService>());
+        Attempt(monitor.Start);
 
         var main = _services.GetRequiredService<MainViewModel>();
         _window = new MainWindow(main) { HideOnClose = settings.Current.MinimizeToTray };
-        theme.Attach(_window);
+        Attempt(() => theme.Attach(_window));
         MainWindow = _window;
         settings.Changed += (_, s) => _window.HideOnClose = s.MinimizeToTray;
         _window.Closed += (_, _) =>
@@ -94,7 +114,7 @@ public partial class App : Application
             Shutdown();
         };
 
-        SetUpTray(main, monitor, theme, settings);
+        Attempt(() => SetUpTray(main, monitor, theme, settings));
 
         if (startPage is not null)
         {
@@ -122,10 +142,10 @@ public partial class App : Application
         // Ninguém fica sem internet por um botão que não está mais na tela.
         if (_services?.GetService<IInternetPause>() is { } pause)
         {
-            Task.Run(pause.ResumeAllAsync).Wait(TimeSpan.FromSeconds(8));
+            Attempt(() => Task.Run(pause.ResumeAllAsync).Wait(TimeSpan.FromSeconds(8)));
         }
 
-        _services?.Dispose();
+        Attempt(() => _services?.Dispose());
         _activateEvent?.Dispose();
         if (_instanceMutex is not null)
         {
@@ -289,12 +309,13 @@ public partial class App : Application
             }
         };
 
-        SetUpAlerts(main, monitor, settings, tray);
-        SetUpScheduledScan(main, settings, tray);
-        PreloadDrivers();
-        SetUpProtection(main, tray);
-        SetUpConnection(main, settings, tray);
+        // O ícone primeiro: é por ele que se volta ao app. Depois, cada vigia por conta própria.
         tray.Show();
+        Attempt(() => SetUpAlerts(main, monitor, settings, tray));
+        Attempt(() => SetUpScheduledScan(main, settings, tray));
+        Attempt(PreloadDrivers);
+        Attempt(() => SetUpProtection(main, tray));
+        Attempt(() => SetUpConnection(main, settings, tray));
     }
 
     /// <summary>A vigia da proteção: avisa pela bandeja e abre a página certa no clique.</summary>
@@ -349,7 +370,15 @@ public partial class App : Application
 
         Task.Run(async () =>
         {
-            await NetworkCleanup.RecoverAsync(store, changes, pause);
+            try
+            {
+                await NetworkCleanup.RecoverAsync(store, changes, pause);
+            }
+            catch (Exception error)
+            {
+                Log(error);
+            }
+
             monitor.Start();
         });
     }
@@ -556,15 +585,48 @@ public partial class App : Application
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        var logFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clarion");
-        Directory.CreateDirectory(logFolder);
-        File.AppendAllText(Path.Combine(logFolder, "erros.log"), $"[{DateTimeOffset.Now:O}] {e.Exception}{Environment.NewLine}");
+        Log(e.Exception);
+        e.Handled = true;
+        if (_warning)
+        {
+            return; // um aviso por vez
+        }
 
+        _warning = true;
         MessageBox.Show(
             "Algo deu errado. O erro foi registrado e o app vai continuar funcionando.",
             "Clarion",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
-        e.Handled = true;
+        _warning = false;
+    }
+
+    private static string LogFile =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clarion", "erros.log");
+
+    /// <summary>Faz uma parte opcional da abertura. Se falhar, fica registrado e o resto do app abre.</summary>
+    private static void Attempt(Action part)
+    {
+        try
+        {
+            part();
+        }
+        catch (Exception error)
+        {
+            Log(error);
+        }
+    }
+
+    private static void Log(Exception error)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(LogFile)!);
+            File.AppendAllText(LogFile, $"[{DateTimeOffset.Now:O}] {error}{Environment.NewLine}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Sem registro: o app segue do mesmo jeito.
+        }
     }
 }

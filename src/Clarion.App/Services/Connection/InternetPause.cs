@@ -50,9 +50,9 @@ public sealed class InternetPause : IInternetPause
 
                 return true;
             }
-            catch (Exception error) when (error is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidCastException
-                                              or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            catch (Exception)
             {
+                // Cada código de erro do Windows chega como uma exceção diferente; todos querem dizer "não deu para saber".
                 return false;
             }
         }

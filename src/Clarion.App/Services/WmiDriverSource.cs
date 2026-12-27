@@ -82,7 +82,8 @@ public sealed class WmiDriverSource : IDriverSource
                 }
             }
         }
-        catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+        catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException
+                                       or PlatformNotSupportedException or TypeInitializationException)
         {
             // WMI indisponível: a página mostra a lista vazia com o aviso.
         }

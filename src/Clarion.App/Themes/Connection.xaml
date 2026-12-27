@@ -1,0 +1,123 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Clarion.App.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Protection.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- Linha separada da anterior por um traço -->
+  <Style x:Key="Line" TargetType="Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="0,13" />
+    <Setter Property="MinHeight" Value="65" />
+  </Style>
+
+  <Style x:Key="LineTitle" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style x:Key="LineText" TargetType="TextBlock" BasedOn="{StaticResource LabelText}">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- Quadradinho do ícone -->
+  <Style x:Key="IconBox" TargetType="Border">
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,14,0" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+  </Style>
+
+  <!-- O mesmo, na cor da situação (Tone do item) -->
+  <Style x:Key="ToneBox" TargetType="Border" BasedOn="{StaticResource IconBox}">
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Tone}" Value="Good">
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Busy">
+        <Setter Property="Background" Value="{DynamicResource Accent2SoftBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Warning">
+        <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Danger">
+        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="ToneIcon" TargetType="controls:LineIcon">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Kind" Value="{Binding Icon}" />
+    <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Tone}" Value="Good">
+        <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Busy">
+        <Setter Property="Stroke" Value="{DynamicResource Accent2TextBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Warning">
+        <Setter Property="Stroke" Value="{DynamicResource WarningBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Danger">
+        <Setter Property="Stroke" Value="{DynamicResource DangerBrush}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="ToneBadge" TargetType="Border" BasedOn="{StaticResource ProtectionBadge}">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="14,0,0,0" />
+    <Setter Property="Padding" Value="10,5" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Tone}" Value="Danger">
+        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Badge}" Value="">
+        <Setter Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Aviso dentro de um cartão ou janela: âmbar ou neutro -->
+  <Style x:Key="NoteBox" TargetType="Border">
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="Padding" Value="16,13" />
+    <Setter Property="Margin" Value="0,12,0,0" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+  </Style>
+  <Style x:Key="WarningBox" TargetType="Border" BasedOn="{StaticResource NoteBox}">
+    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+  </Style>
+  <Style x:Key="NoteText" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Etapas do teste, da otimização e do reparo -->
+  <DataTemplate x:Key="StepTemplate">
+    <Border Style="{StaticResource Line}" controls:Motion.EnterIndex="{Binding Index}">
+      <DockPanel>
+        <Border DockPanel.Dock="Left" Style="{StaticResource ToneBox}">
+          <controls:LineIcon Style="{StaticResource ToneIcon}" />
+        </Border>
+        <Border DockPanel.Dock="Right" Style="{StaticResource ToneBadge}">
+          <TextBlock Text="{Binding Badge}" Style="{StaticResource ProtectionBadgeText}" />
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" Style="{StaticResource LineTitle}" />
+          <TextBlock Text="{Binding Detail}" Style="{StaticResource LineText}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </DataTemplate>
+</ResourceDictionary>

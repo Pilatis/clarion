@@ -50,6 +50,16 @@ Clarion é um app para Windows que libera espaço em disco e mantém o uso de me
 - Ações: finalizar (sempre com confirmação), liberar a memória só daquele programa, mudar a prioridade, abrir o local do arquivo e ignorar na limpeza de memória.
 - Processos essenciais do Windows ficam protegidos e não podem ser finalizados.
 
+**Conexão**
+
+- Testa o caminho do PC até o roteador, a operadora e a internet, e diz em qual trecho está o atraso ou a perda. Quando o roteador ou uma VPN não responde ao teste, o app não aponta culpado.
+- Otimiza em um clique: prefere a rede de 5 GHz, usa o DNS mais rápido e tira a economia de energia do Wi-Fi na tomada. Cada ajuste é medido antes e depois; o que não ajuda é desfeito, e se a internet não voltar em 30 segundos também.
+- Ping estável: com um jogo aberto, pede ao Windows para não procurar outras redes e volta ao normal quando o jogo fecha.
+- Mostra quais apps usam a internet, pausa a internet de um app sem fechá-lo e limita as atualizações do Windows.
+- Reparo em etapas, do mais leve ao mais forte, que para assim que a internet volta.
+- Histórico de 24 horas com quedas e causa provável, aviso pela bandeja e um resumo para mandar ao suporte da operadora.
+- Desinstalar o Clarion devolve a rede ao que era.
+
 ## Segurança
 
 O app foi feito para nunca apagar o que não deve:
@@ -61,7 +71,7 @@ O app foi feito para nunca apagar o que não deve:
 - Arquivos em uso são pulados, nunca forçados. Caches de navegador só são limpos com o navegador fechado.
 - Histórico e cookies vêm desmarcados. O histórico do Firefox não é oferecido porque fica no mesmo banco que os favoritos.
 - A limpeza de memória nunca encerra processos e ignora processos do sistema.
-- O app roda sem administrador. O que precisa de permissão mostra um aviso e um botão para reiniciar elevado.
+- O app abre como administrador, para não pedir permissão a cada ação. Sites, pastas e arquivos abertos por ele abrem sem essa permissão.
 
 ## Como rodar
 

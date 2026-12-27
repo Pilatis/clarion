@@ -190,6 +190,9 @@ public static class Installer
             DeleteTask(task);
         }
 
+        progress.Report((0.2, "Devolvendo os ajustes da rede..."));
+        RestoreNetwork(folder);
+
         progress.Report((0.3, "Apagando os arquivos do app..."));
         if (File.Exists(Path.Combine(folder, ExeName)))
         {
@@ -211,21 +214,37 @@ public static class Installer
     public static void Launch(string folder) =>
         Process.Start(new ProcessStartInfo(Path.Combine(folder, ExeName)) { UseShellExecute = true })?.Dispose();
 
-    private static void DeleteTask(string name)
+    /// <summary>O próprio Clarion desfaz os ajustes da página Conexão antes de sair do PC.</summary>
+    private static void RestoreNetwork(string folder)
+    {
+        var app = Path.Combine(folder, ExeName);
+        if (File.Exists(app))
+        {
+            RunHidden(app, "--desfazer-rede", 120000);
+        }
+
+        // Mesmo sem o app, ninguém fica sem internet por causa dele.
+        RunHidden(InSystem("netsh.exe"), "advfirewall firewall delete rule name=\"Clarion - internet pausada\"", 10000);
+    }
+
+    private static void DeleteTask(string name) => RunHidden(InSystem("schtasks.exe"), $"/delete /tn \"{name}\" /f", 10000);
+
+    private static string InSystem(string program) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), program);
+
+    private static void RunHidden(string program, string arguments, int limit)
     {
         try
         {
-            var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
-            using var process = Process.Start(new ProcessStartInfo(Path.Combine(system, "schtasks.exe"), $"/delete /tn \"{name}\" /f")
+            using var process = Process.Start(new ProcessStartInfo(program, arguments)
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
             });
-            process?.WaitForExit(10000);
+            process?.WaitForExit(limit);
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            // Sem a tarefa: nada a fazer.
+            // Não abriu: a remoção continua.
         }
     }
 

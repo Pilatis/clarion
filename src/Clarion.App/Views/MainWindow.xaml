@@ -91,15 +91,26 @@
     <DockPanel Grid.Column="1">
       <DockPanel DockPanel.Dock="Top" Margin="44,14,44,-14" Panel.ZIndex="1" LastChildFill="False">
         <!-- Busca: abre a paleta de comandos (Ctrl+K) -->
-        <Button DockPanel.Dock="Right" Style="{StaticResource SearchPill}" controls:Tour.Key="busca" Command="{Binding OpenPaletteCommand}"
+        <Button DockPanel.Dock="Right" controls:Tour.Key="busca" Command="{Binding OpenPaletteCommand}"
                 ToolTip="Buscar páginas e ações (Ctrl+K)" AutomationProperties.Name="Buscar no Clarion">
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource SearchPill}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsToolPage}" Value="True">
+                  <Setter Property="Width" Value="112" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
           <DockPanel>
             <Border DockPanel.Dock="Right" CornerRadius="6" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource StrokeBrush}"
                     BorderThickness="1" Padding="6,1" Margin="14,0,0,0" VerticalAlignment="Center">
               <TextBlock Text="Ctrl K" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" />
             </Border>
             <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="13" Margin="0,0,10,0" Foreground="{DynamicResource TextSecondaryBrush}" />
-            <TextBlock Text="Buscar páginas e ações" FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+            <!-- Nas ferramentas, a busca encolhe para as abas caberem. -->
+            <TextBlock Text="Buscar páginas e ações" FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"
+                       Visibility="{Binding IsToolPage, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
           </DockPanel>
         </Button>
         <Border DockPanel.Dock="Left" controls:Motion.Reveal="True" Margin="0,0,16,0"
@@ -114,7 +125,7 @@
             </StackPanel>
           </Button>
           <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="4">
-            <ListBox ItemsSource="{Binding ToolPages}" SelectedItem="{Binding CurrentPage, Mode=OneWay}" Background="Transparent" BorderThickness="0"
+            <ListBox x:Name="ToolTabs" ItemsSource="{Binding ToolPages}" SelectedItem="{Binding CurrentPage, Mode=OneWay}" Background="Transparent" BorderThickness="0"
                      ItemContainerStyle="{StaticResource ToolTab}" PreviewMouseLeftButtonDown="OnToolTabClick" AutomationProperties.Name="Ferramentas"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListBox.Template>
@@ -129,10 +140,20 @@
               </ListBox.ItemsPanel>
               <ListBox.ItemTemplate>
                 <DataTemplate>
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="13" Margin="0,0,7,0" />
-                    <TextBlock Text="{Binding Title}" FontSize="12.5" VerticalAlignment="Center" />
+                  <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip="{Binding Title}">
+                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" FontSize="13" />
+                    <TextBlock x:Name="Title" Text="{Binding Title}" FontSize="12.5" VerticalAlignment="Center" Margin="7,0,0,0" />
                   </StackPanel>
+                  <DataTemplate.Triggers>
+                    <!-- Janela estreita: só a aba aberta mostra o nome. -->
+                    <MultiDataTrigger>
+                      <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Compact" />
+                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False" />
+                      </MultiDataTrigger.Conditions>
+                      <Setter TargetName="Title" Property="Visibility" Value="Collapsed" />
+                    </MultiDataTrigger>
+                  </DataTemplate.Triggers>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
@@ -181,6 +202,7 @@
     <!-- Pop-ups animados da limpeza: por cima de tudo, para aparecer também nas ações rápidas -->
     <local:CleaningPopup Grid.ColumnSpan="2" DataContext="{Binding Cleanup}" />
     <local:MemoryPopup Grid.ColumnSpan="2" DataContext="{Binding Memory}" />
+    <local:ConnectionPopup Grid.ColumnSpan="2" DataContext="{Binding Connection}" />
 
     <!-- Busca rápida (Ctrl+K) -->
     <Grid x:Name="Palette" Grid.ColumnSpan="2" Visibility="{Binding IsPaletteOpen, Converter={StaticResource BoolToVisibility}}">

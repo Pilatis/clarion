@@ -1,0 +1,315 @@
+<UserControl x:Class="Clarion.App.Views.ConnectionPopup"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Clarion.App.ViewModels"
+             xmlns:controls="clr-namespace:Clarion.App.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ConnectionViewModel}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Themes/Connection.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="PopupTitle" TargetType="TextBlock" BasedOn="{StaticResource HeadlineText}">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+      <Style x:Key="PopupMascot" TargetType="controls:Mascot">
+        <Setter Property="Width" Value="84" />
+        <Setter Property="Height" Value="84" />
+        <Setter Property="Margin" Value="-8,-6,14,-4" />
+        <Setter Property="DockPanel.Dock" Value="Left" />
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Grid x:Name="Shade" Visibility="{Binding IsDialogOpen, Converter={StaticResource BoolToVisibility}}" KeyboardNavigation.TabNavigation="Cycle">
+    <Grid.Style>
+      <Style TargetType="Grid">
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding IsDialogOpen}" Value="True">
+            <DataTrigger.EnterActions>
+              <BeginStoryboard>
+                <Storyboard>
+                  <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22" />
+                </Storyboard>
+              </BeginStoryboard>
+            </DataTrigger.EnterActions>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Grid.Style>
+    <Border Background="#B3000000" />
+    <Border x:Name="Box" Background="{DynamicResource DialogBrush}" Width="560" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,24"
+            RenderTransformOrigin="0.5,0.5">
+      <Border.RenderTransform>
+        <ScaleTransform />
+      </Border.RenderTransform>
+      <Border.Style>
+        <Style TargetType="Border" BasedOn="{StaticResource Card}">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsDialogOpen}" Value="True">
+              <DataTrigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" From="0.93" To="1" Duration="0:0:0.35">
+                      <DoubleAnimation.EasingFunction>
+                        <BackEase EasingMode="EaseOut" Amplitude="0.5" />
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" From="0.93" To="1" Duration="0:0:0.35">
+                      <DoubleAnimation.EasingFunction>
+                        <BackEase EasingMode="EaseOut" Amplitude="0.5" />
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </BeginStoryboard>
+              </DataTrigger.EnterActions>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <!-- A folga deixa o contorno do botão em foco aparecer inteiro. -->
+        <Grid Margin="4">
+          <!-- Otimizar agora? -->
+          <StackPanel Visibility="{Binding Dialog, Converter={StaticResource EnumToVisibility}, ConverterParameter=Optimize}">
+            <DockPanel Margin="0,0,0,18">
+              <controls:Mascot Style="{StaticResource PopupMascot}" Mood="Happy" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Otimizar agora?" Style="{StaticResource PopupTitle}" />
+                <TextBlock Text="Deixe ligado o que você quer. O Clarion faz tudo sozinho." Style="{StaticResource SubtitleText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Choices}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:OptimizeChoice}">
+                  <Border Style="{StaticResource Line}">
+                    <DockPanel>
+                      <Border DockPanel.Dock="Left" Style="{StaticResource IconBox}" Background="{DynamicResource Accent2SoftBrush}">
+                        <controls:LineIcon Kind="{Binding Icon}" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource Accent2TextBrush}" />
+                      </Border>
+                      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="14,0,0,0"
+                                AutomationProperties.Name="{Binding Title}" />
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource LineTitle}" />
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource LineText}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource WarningBox}">
+              <DockPanel>
+                <controls:LineIcon DockPanel.Dock="Left" Kind="Warning" Margin="0,0,12,0" VerticalAlignment="Top" Stroke="{DynamicResource WarningBrush}" />
+                <TextBlock Text="A internet cai por alguns segundos. Termine chamadas e partidas antes." Style="{StaticResource NoteText}" />
+              </DockPanel>
+            </Border>
+            <Border Style="{StaticResource NoteBox}">
+              <DockPanel>
+                <controls:LineIcon DockPanel.Dock="Left" Kind="Undo" Margin="0,0,12,0" VerticalAlignment="Top" Stroke="{DynamicResource AccentTextBrush}" />
+                <TextBlock Text="O que não ajudar é desfeito sozinho. Se a internet não voltar em 30 segundos, volta ao que era." Style="{StaticResource NoteText}" />
+              </DockPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+              <Button Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Command="{Binding OptimizeCommand}">
+                <StackPanel Orientation="Horizontal">
+                  <controls:LineIcon Kind="Bolt" Width="17" Height="17" Margin="0,0,9,0" Stroke="{DynamicResource OnAccentBrush}" />
+                  <TextBlock Text="Otimizar" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Content="Agora não" Style="{StaticResource SecondaryButton}" Command="{Binding CloseDialogCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Comparar DNS -->
+          <StackPanel Visibility="{Binding Dialog, Converter={StaticResource EnumToVisibility}, ConverterParameter=Dns}">
+            <DockPanel Margin="0,0,0,18">
+              <controls:Mascot Style="{StaticResource PopupMascot}" Mood="Searching" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Abrir sites mais rápido" Style="{StaticResource PopupTitle}" />
+                <TextBlock Text="O DNS encontra o endereço de cada site. Medi estes daqui do seu PC." Style="{StaticResource SubtitleText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding DnsRows}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:DnsRow}">
+                  <Border Style="{StaticResource Line}" MinHeight="58" Padding="0,10">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="112" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource LineTitle}" />
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource LineText}" FontSize="12.5" />
+                      </StackPanel>
+                      <DockPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" Style="{StaticResource BodyText}" MinWidth="52" TextAlignment="Right" Margin="10,0,0,0" />
+                        <ProgressBar x:Name="Bar" Style="{StaticResource Meter}" Value="{Binding Fraction, Mode=OneWay}" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+                      </DockPanel>
+                      <Border Grid.Column="2" Style="{StaticResource ToneBadge}" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding Badge}" Style="{StaticResource ProtectionBadgeText}" />
+                      </Border>
+                    </Grid>
+                  </Border>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsBest}" Value="True">
+                      <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource AccentGradientBrush}" />
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource NoteBox}">
+              <DockPanel>
+                <controls:LineIcon DockPanel.Dock="Left" Kind="Game" Margin="0,0,12,0" VerticalAlignment="Top" Stroke="{DynamicResource Accent2TextBrush}" />
+                <TextBlock Text="Deixa os sites começarem a abrir um pouco antes. Não aumenta a velocidade de download nem baixa o ping do jogo." Style="{StaticResource NoteText}" />
+              </DockPanel>
+            </Border>
+            <Border Style="{StaticResource WarningBox}">
+              <DockPanel>
+                <controls:LineIcon DockPanel.Dock="Left" Kind="Warning" Margin="0,0,12,0" VerticalAlignment="Top" Stroke="{DynamicResource WarningBrush}" />
+                <TextBlock Text="Redes de empresa, escola e controle dos pais costumam depender do DNS atual. Nesses casos, deixe como está." Style="{StaticResource NoteText}" />
+              </DockPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+              <Button Content="{Binding DnsActionText}" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Command="{Binding UseDnsCommand}"
+                      Visibility="{Binding DnsActionText, Converter={StaticResource EmptyToCollapsed}}" />
+              <Button Content="Deixar como está" Style="{StaticResource SecondaryButton}" Command="{Binding CloseDialogCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Reparar -->
+          <StackPanel Visibility="{Binding Dialog, Converter={StaticResource EnumToVisibility}, ConverterParameter=Repair}">
+            <DockPanel Margin="0,0,0,18">
+              <controls:Mascot Style="{StaticResource PopupMascot}" Mood="Worried" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Reparar a conexão?" Style="{StaticResource PopupTitle}" />
+                <TextBlock Text="O Clarion tenta na ordem e para assim que a internet voltar." Style="{StaticResource SubtitleText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Line}">
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Style="{StaticResource IconBox}" Background="{DynamicResource AccentSoftBrush}">
+                  <controls:LineIcon Kind="Refresh" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource AccentTextBrush}" />
+                </Border>
+                <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Background="{DynamicResource AccentSoftBrush}" Padding="10,5" VerticalAlignment="Center" Margin="14,0,0,0">
+                  <TextBlock Text="Automático" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="Limpar e reconectar" Style="{StaticResource LineTitle}" />
+                  <TextBlock Text="Limpa endereços guardados, renova o IP e reinicia a rede do PC" Style="{StaticResource LineText}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Line}">
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Style="{StaticResource IconBox}" Background="{DynamicResource Accent2SoftBrush}">
+                  <controls:LineIcon Kind="Wrench" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource Accent2TextBrush}" />
+                </Border>
+                <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Background="{DynamicResource Accent2SoftBrush}" Padding="10,5" VerticalAlignment="Center" Margin="14,0,0,0">
+                  <TextBlock Text="Pergunta antes" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Foreground="{DynamicResource Accent2TextBrush}" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="Refazer a rede do Windows" Style="{StaticResource LineTitle}" />
+                  <TextBlock Text="Só se o primeiro não resolver. Precisa reiniciar o PC" Style="{StaticResource LineText}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Line}">
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Style="{StaticResource IconBox}" Background="{DynamicResource WarningSoftBrush}">
+                  <controls:LineIcon Kind="Router" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource WarningBrush}" />
+                </Border>
+                <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Background="{DynamicResource WarningSoftBrush}" Padding="10,5" VerticalAlignment="Center" Margin="14,0,0,0">
+                  <TextBlock Text="Depende de você" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="Reiniciar o roteador" Style="{StaticResource LineTitle}" />
+                  <TextBlock Text="Só você consegue. Tire da tomada por 30 segundos" Style="{StaticResource LineText}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <Border Style="{StaticResource WarningBox}">
+              <DockPanel>
+                <controls:LineIcon DockPanel.Dock="Left" Kind="Warning" Margin="0,0,12,0" VerticalAlignment="Top" Stroke="{DynamicResource WarningBrush}" />
+                <TextBlock Text="A internet cai por alguns segundos. Termine chamadas e partidas antes." Style="{StaticResource NoteText}" />
+              </DockPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+              <Button Content="Reparar agora" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Command="{Binding RepairCommand}" />
+              <Button Content="Agora não" Style="{StaticResource SecondaryButton}" Command="{Binding CloseDialogCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Antes e depois -->
+          <StackPanel Visibility="{Binding Dialog, Converter={StaticResource EnumToVisibility}, ConverterParameter=Result}">
+            <DockPanel Margin="0,0,0,18">
+              <controls:Mascot Style="{StaticResource PopupMascot}" Mood="{Binding ResultMood}" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding ResultTitle}" Style="{StaticResource PopupTitle}" />
+                <TextBlock Text="{Binding ResultText}" Style="{StaticResource SubtitleText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12" Visibility="{Binding ResultIsGood, Converter={StaticResource BoolToVisibility}}">
+              <Border Width="16" Height="8" CornerRadius="4" Background="{DynamicResource TextTertiaryBrush}" Margin="0,0,8,0" />
+              <TextBlock Text="Antes" Style="{StaticResource LabelText}" FontSize="12.5" Margin="0,0,18,0" />
+              <Border Width="16" Height="8" CornerRadius="4" Background="{DynamicResource AccentGradientBrush}" Margin="0,0,8,0" />
+              <TextBlock Text="Depois" Style="{StaticResource LabelText}" FontSize="12.5" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Comparison}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:CompareRow}">
+                  <Border Style="{StaticResource Line}" MinHeight="62" Padding="0,10">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="108" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="92" />
+                      </Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                      </Grid.RowDefinitions>
+                      <TextBlock Grid.RowSpan="2" Text="{Binding Name}" Style="{StaticResource LineTitle}" VerticalAlignment="Center" />
+                      <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="8" Value="{Binding BeforeFraction, Mode=OneWay}" Background="Transparent"
+                                   Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+                      <ProgressBar Grid.Row="1" Grid.Column="1" Style="{StaticResource Meter}" Height="8" Value="{Binding AfterFraction, Mode=OneWay}" Background="Transparent"
+                                   Foreground="{DynamicResource AccentGradientBrush}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding Before}" Style="{StaticResource LineText}" TextWrapping="NoWrap" TextAlignment="Right" />
+                      <TextBlock x:Name="After" Grid.Row="1" Grid.Column="2" Text="{Binding After}" Style="{StaticResource LineTitle}" TextAlignment="Right" FontSize="13" />
+                    </Grid>
+                  </Border>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Better}" Value="True">
+                      <Setter TargetName="After" Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource NoteBox}">
+              <DockPanel>
+                <controls:LineIcon DockPanel.Dock="Left" Kind="Check" Margin="0,0,12,0" VerticalAlignment="Top" Stroke="{DynamicResource AccentTextBrush}" />
+                <TextBlock Text="{Binding ResultNote}" Style="{StaticResource NoteText}" />
+              </DockPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+              <Button Content="Concluir" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Command="{Binding CloseDialogCommand}" />
+              <Button Style="{StaticResource SecondaryButton}" Command="{Binding UndoResultCommand}" Visibility="{Binding ResultIsGood, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                  <controls:LineIcon Kind="Undo" Width="16" Height="16" Margin="0,0,9,0" Stroke="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="Desfazer tudo" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

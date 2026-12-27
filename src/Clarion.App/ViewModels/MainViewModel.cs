@@ -15,6 +15,7 @@ public sealed partial class MainViewModel : ObservableObject
         DuplicatesViewModel duplicates,
         ProgramsViewModel programs,
         DriversViewModel drivers,
+        ConnectionViewModel connection,
         AnalyticsViewModel analytics,
         ProcessesViewModel processes,
         StartupViewModel startup,
@@ -24,6 +25,7 @@ public sealed partial class MainViewModel : ObservableObject
         Home = home;
         Cleanup = cleanup;
         Memory = memory;
+        Connection = connection;
         _largeFiles = largeFiles;
         _settings = settings;
         Tools = new ToolsViewModel(Navigate);
@@ -46,6 +48,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("processos", "Processos", "\uE7F4", processes),
             new NavItem("inicializacao", "Inicialização", "\uE7E8", startup),
             new NavItem("drivers", "Drivers", "\uE772", drivers),
+            new NavItem("conexao", "Conexão", "\uE701", connection),
         ];
         Tools.SetTools(ToolPages, new Dictionary<string, string>
         {
@@ -55,6 +58,7 @@ public sealed partial class MainViewModel : ObservableObject
             ["processos"] = "O que está rodando agora e quanto cada um usa.",
             ["inicializacao"] = "O que abre junto com o Windows e deixa o PC lento para ligar.",
             ["drivers"] = "Drivers antigos, sem assinatura ou com problema, e onde atualizar.",
+            ["conexao"] = "Acha onde a internet trava, otimiza o Wi-Fi e mostra as quedas.",
         });
         _tools = tools;
         SelectedItem = Items[0];
@@ -90,6 +94,8 @@ public sealed partial class MainViewModel : ObservableObject
     public CleanupViewModel Cleanup { get; }
 
     public MemoryViewModel Memory { get; }
+
+    public ConnectionViewModel Connection { get; }
 
     /// <summary>Itens do menu lateral.</summary>
     public IReadOnlyList<NavItem> Items { get; }
@@ -258,6 +264,23 @@ public sealed partial class MainViewModel : ObservableObject
                 }
 
                 break;
+            case "testar-conexao":
+                Navigate("conexao");
+                if (Connection.TestCommand.CanExecute(null))
+                {
+                    Connection.Tab = ConnectionTab.Now;
+                    await Connection.TestCommand.ExecuteAsync(null);
+                }
+
+                break;
+            case "reparar-internet":
+                Navigate("conexao");
+                if (Connection.AskRepairCommand.CanExecute(null))
+                {
+                    Connection.AskRepairCommand.Execute(null);
+                }
+
+                break;
             case "arquivos-pesados":
                 Navigate("arquivos");
                 if (_largeFiles.ScanCommand.CanExecute(null))
@@ -313,6 +336,8 @@ public sealed partial class MainViewModel : ObservableObject
         "analisar-lixo" => "\uE721",
         "verificar-virus" => "\uEA18",
         "arquivos-pesados" => "\uEDA2",
+        "testar-conexao" => "\uE701",
+        "reparar-internet" => "\uE90F",
         "tema" => "\uE793",
         "tour" => "\uE897",
         "chat" => "\uE8BD",
@@ -328,6 +353,8 @@ public sealed partial class MainViewModel : ObservableObject
             new("analisar-lixo", "Analisar lixo", "Ações", "temporarios cache navegador lixeira"),
             new("verificar-virus", "Verificar vírus (rápida)", "Ações", "virus antivirus malware defender protecao ameaca"),
             new("arquivos-pesados", "Analisar arquivos pesados", "Ações", "disco espaco grandes mapa"),
+            new("testar-conexao", "Testar a conexão", "Ações", "internet wifi wi-fi ping lento caindo rede velocidade"),
+            new("reparar-internet", "Reparar a internet", "Ações", "sem internet caiu wifi conexao rede consertar"),
             new("tema", "Alternar tema claro e escuro", "Ações", "tema escuro claro aparencia"),
             new("tour", "Ver o tour da Clari", "Ajuda", "ajuda tutorial boas vindas como usar clari"),
             new("chat", "Conversar com a Clari", "Ajuda", "chat conversa assistente ajuda clari perguntar"),

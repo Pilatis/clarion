@@ -68,6 +68,12 @@ public sealed record AppSettings
     /// <summary>Histórico da proteção, do mais novo para o mais velho.</summary>
     public IReadOnlyList<ProtectionEvent> ProtectionHistory { get; init; } = [];
 
+    /// <summary>Avisar pela bandeja quando a internet cai.</summary>
+    public bool NotifyDrops { get; init; } = true;
+
+    /// <summary>Ligar o Ping estável sozinho quando um jogo abre.</summary>
+    public bool StablePingInGames { get; init; } = true;
+
     public ThemePreference Theme { get; init; } = ThemePreference.Dark;
 
     /// <summary>Categorias marcadas pelo usuário na última vez. Vazio usa o padrão de cada categoria.</summary>

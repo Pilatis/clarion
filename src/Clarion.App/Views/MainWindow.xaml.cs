@@ -11,12 +11,16 @@ namespace Clarion.App.Views;
 
 public partial class MainWindow : Window
 {
+    /// <summary>Abaixo disso, as abas das ferramentas com todos os nomes não cabem ao lado da busca.</summary>
+    private const double TabsFullWidth = 1230;
+
     private readonly MainViewModel _viewModel;
 
     public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
         DataContext = _viewModel = viewModel;
+        SizeChanged += (_, e) => ToolTabs.Tag = e.NewSize.Width < TabsFullWidth ? "Compact" : null;
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.IsPaletteOpen) && viewModel.IsPaletteOpen)

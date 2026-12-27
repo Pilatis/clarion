@@ -44,6 +44,7 @@ public sealed class ClariBrain(Random? random = null)
         ("obrigado", ["obrigad", "valeu", "vlw", "brigad", "thanks", "show", "top", "perfeito"]),
         ("tchau", ["tchau", "ate mais", "falou", "flw", "bye", "fui"]),
         ("status", ["como esta", "como ta", "status", "saude", "situacao", "diagnostico", "analise geral", "relatorio"]),
+        ("internet", ["internet", "wifi", "wi fi", "wi-fi", "ping", "conexao", "roteador", "operadora", "dns", "rede caindo", "lag no jogo"]),
         ("lento", ["lento", "devagar", "travando", "trava", "lag", "pesado demais", "demorando", "congel", "melhorar desempenho", "acelerar", "rapido"]),
         ("drivers", ["driver", "drive de", "placa de video", "atualizar driver", "dispositivo", "gerenciador de dispositivos"]),
         ("agendada", ["agend", "toda semana", "todo dia", "semanal", "lembrar de limpar", "analise automatica", "analisar sozinh"]),
@@ -147,6 +148,14 @@ public sealed class ClariBrain(Random? random = null)
                 ],
                 [new("Liberar memória agora", "liberar-memoria"), new("Ver inicialização", "ir:inicializacao"), new("Ver processos", "ir:processos")],
                 ClariTone.Pointing),
+
+            "internet" => new(
+                [
+                    "Na página Conexão eu testo o caminho do PC até a internet e mostro onde trava: no seu Wi-Fi, na operadora ou mais longe.",
+                    "O que der para melhorar por aqui eu ajusto, meço de novo e desfaço o que não ajudar. Defeito no roteador ou na operadora eu só consigo mostrar.",
+                ],
+                [new("Testar a conexão", "testar-conexao"), new("Reparar a internet", "reparar-internet")],
+                ClariTone.Searching),
 
             "memoria" => new(
                 [

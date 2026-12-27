@@ -1,0 +1,434 @@
+<UserControl x:Class="Clarion.App.Views.ConnectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Clarion.App.ViewModels"
+             xmlns:controls="clr-namespace:Clarion.App.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ConnectionViewModel}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Themes/Connection.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- Bloquinho de número do topo; o Tag diz se merece atenção -->
+      <Style x:Key="StatTile" TargetType="ContentControl">
+        <Setter Property="Margin" Value="6" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ContentControl">
+              <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="14,12" MinHeight="76">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock x:Name="Number" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource NumberText}" FontSize="24" />
+                  <TextBlock Text="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource CaptionText}"
+                             FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Warning">
+                  <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                </DataTrigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <Style x:Key="LegendDot" TargetType="Border">
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Margin" Value="16,0,7,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.RenderTransform>
+    <TranslateTransform />
+  </UserControl.RenderTransform>
+  <UserControl.Triggers>
+    <EventTrigger RoutedEvent="Loaded">
+      <BeginStoryboard Storyboard="{StaticResource PageEnter}" />
+    </EventTrigger>
+  </UserControl.Triggers>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="44,34,44,112" MaxWidth="1180">
+      <!-- Cabeçalho -->
+      <DockPanel Margin="0,0,0,20">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="20,0,0,0" controls:Motion.Reveal="True"
+                    Visibility="{Binding ShowSwitches, Converter={StaticResource BoolToVisibility}}">
+          <Button Style="{StaticResource SecondaryButton}" Margin="0,0,12,0" Command="{Binding CopyReportCommand}">
+            <StackPanel Orientation="Horizontal">
+              <controls:LineIcon Kind="Copy" Width="16" Height="16" Margin="0,0,9,0" Stroke="{DynamicResource TextPrimaryBrush}" />
+              <TextBlock Text="Copiar para o suporte" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="16,8">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="Avisar quedas" Style="{StaticResource BodyText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding NotifyDrops}" AutomationProperties.Name="Avisar quando a internet cair" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <Button DockPanel.Dock="Right" Content="{Binding StopText}" Style="{StaticResource GhostButton}" VerticalAlignment="Bottom" Command="{Binding StopWorkCommand}"
+                Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibility}}" />
+        <Grid>
+          <StackPanel Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+            <TextBlock Text="Ferramentas" Style="{StaticResource EyebrowText}" />
+            <TextBlock Text="Conexão" Style="{StaticResource TitleText}" Margin="0,4,0,6" />
+            <TextBlock Text="O Clarion acha onde a internet trava, ajusta o que dá e confere se melhorou." Style="{StaticResource SubtitleText}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel controls:Motion.Reveal="True" Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="Conexão" Style="{StaticResource EyebrowText}" />
+            <TextBlock Text="{Binding WorkTitle}" Style="{StaticResource TitleText}" Margin="0,4,0,6" />
+            <TextBlock Text="{Binding WorkSubtitle}" Style="{StaticResource SubtitleText}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </DockPanel>
+
+      <!-- ===== Trabalhando: teste, otimização ou reparo ===== -->
+      <StackPanel controls:Motion.Reveal="True" Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibility}}">
+        <Border Style="{StaticResource Card}" Padding="28,22,28,14" Margin="0,0,0,20">
+          <controls:ConnectionPath Router="{Binding RouterState}" Operator="{Binding OperatorState}" Internet="{Binding InternetState}"
+                                   RouterText="{Binding RouterText}" OperatorText="{Binding OperatorText}" InternetText="{Binding InternetText}" />
+        </Border>
+        <Border Style="{StaticResource Card}" Padding="28,26">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="236" Height="236" Margin="0,0,34,0" VerticalAlignment="Center">
+              <Ellipse>
+                <Ellipse.Fill>
+                  <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#338B5CF6" />
+                    <GradientStop Offset="1" Color="#008B5CF6" />
+                  </RadialGradientBrush>
+                </Ellipse.Fill>
+              </Ellipse>
+              <controls:RingGauge Value="{Binding WorkPercent}" Thickness="11" Margin="10" TrackBrush="{DynamicResource SurfaceAltBrush}"
+                                  FillBrush="{DynamicResource AccentGradientBrush}" />
+              <controls:BusyRing Thickness="3" />
+              <controls:Mascot Mood="Searching" Width="150" Height="150" AutomationProperties.Name="Clari" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{Binding RemainingText}" Style="{StaticResource BigNumberText}" FontSize="38" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock Text="{Binding WorkNote}" Style="{StaticResource SubtitleText}" Margin="0,4,0,18" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding Steps}" ItemTemplate="{StaticResource StepTemplate}" Focusable="False" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Visibility="{Binding IsWorking, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+        <!-- Abas -->
+        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="4" Margin="0,0,0,18" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Content="Agora" GroupName="AbasConexao" Style="{StaticResource Segment}"
+                         IsChecked="{Binding Tab, Converter={StaticResource EnumEquals}, ConverterParameter=Now}" />
+            <RadioButton Content="Apps usando a internet" GroupName="AbasConexao" Style="{StaticResource Segment}"
+                         IsChecked="{Binding Tab, Converter={StaticResource EnumEquals}, ConverterParameter=Apps}" />
+            <RadioButton Content="Histórico" GroupName="AbasConexao" Style="{StaticResource Segment}"
+                         IsChecked="{Binding Tab, Converter={StaticResource EnumEquals}, ConverterParameter=History}" />
+          </StackPanel>
+        </Border>
+
+        <controls:ActionToast Text="{Binding StatusText}" IsError="{Binding StatusIsError}" DismissCommand="{Binding DismissStatusCommand}" Margin="0,0,0,16" />
+
+        <!-- ===== Agora ===== -->
+        <StackPanel controls:Motion.Reveal="True" Visibility="{Binding Tab, Converter={StaticResource EnumToVisibility}, ConverterParameter=Now}">
+          <Border Style="{StaticResource Card}" Padding="28,24,28,14" Margin="0,0,0,20">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition x:Name="TilesColumn" Width="290" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <controls:Mascot Mood="{Binding Mood}" Width="136" Height="136" Margin="-12,0,16,0" VerticalAlignment="Center" AutomationProperties.Name="Clari" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                  <TextBlock Text="{Binding Headline}" Style="{StaticResource HeadlineText}" FontSize="25" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Explanation}" Style="{StaticResource SubtitleText}" Margin="0,5,0,16" TextWrapping="Wrap" />
+                  <WrapPanel>
+                    <Button Style="{StaticResource PrimaryButton}" Margin="0,0,10,8" Command="{Binding RunPrimaryCommand}">
+                      <StackPanel Orientation="Horizontal">
+                        <controls:LineIcon Kind="{Binding PrimaryIcon}" Width="17" Height="17" Margin="0,0,9,0" Stroke="{DynamicResource OnAccentBrush}" />
+                        <TextBlock Text="{Binding PrimaryText}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Content="Otimizar agora" Style="{StaticResource SecondaryButton}" Margin="0,0,10,8" Command="{Binding AskOptimizeCommand}"
+                            Visibility="{Binding ShowOptimize, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="Testar de novo" Style="{StaticResource SecondaryButton}" Margin="0,0,10,8" Command="{Binding TestCommand}"
+                            Visibility="{Binding ShowTest, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="Ver histórico" Style="{StaticResource SecondaryButton}" Margin="0,0,10,8" Command="{Binding OpenTabCommand}"
+                            CommandParameter="{x:Static vm:ConnectionTab.History}" Visibility="{Binding ShowHistory, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="Reparar" Style="{StaticResource GhostButton}" Margin="0,0,0,8" Command="{Binding AskRepairCommand}"
+                            Visibility="{Binding ShowRepair, Converter={StaticResource BoolToVisibility}}" />
+                  </WrapPanel>
+                </StackPanel>
+                <UniformGrid x:Name="Tiles" Grid.Column="2" Columns="2" Margin="12,-6,-6,-6" VerticalAlignment="Center"
+                             Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                  <ContentControl Style="{StaticResource StatTile}" Content="{Binding PingText}" Tag="{Binding PingTone}" AutomationProperties.Name="ping"
+                                  ToolTip="Tempo de ida e volta até a internet. Quanto menor, melhor para jogos e chamadas" />
+                  <ContentControl Style="{StaticResource StatTile}" Content="{Binding JitterText}" Tag="{Binding JitterTone}" AutomationProperties.Name="oscilação"
+                                  ToolTip="Quanto o ping muda de uma hora para outra. É o que causa travadinhas" />
+                  <ContentControl Style="{StaticResource StatTile}" Content="{Binding LossText}" Tag="{Binding LossTone}" AutomationProperties.Name="de perda"
+                                  ToolTip="Parte do que foi enviado e se perdeu no caminho" />
+                  <ContentControl Style="{StaticResource StatTile}" Content="{Binding SignalText}" Tag="{Binding SignalTone}" AutomationProperties.Name="{Binding SignalLabel}" />
+                </UniformGrid>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,20,0,20" />
+              <controls:ConnectionPath Router="{Binding RouterState}" Operator="{Binding OperatorState}" Internet="{Binding InternetState}"
+                                       RouterText="{Binding RouterText}" OperatorText="{Binding OperatorText}" InternetText="{Binding InternetText}" />
+            </StackPanel>
+          </Border>
+
+          <Grid x:Name="NowCards">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.35*" />
+              <ColumnDefinition Width="20" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Card}" Padding="26,22,26,10">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,14">
+                  <TextBlock DockPanel.Dock="Right" Text="O Clarion faz por você. Dá para desfazer" Style="{StaticResource LabelText}" FontSize="13" VerticalAlignment="Center"
+                             Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}" />
+                  <TextBlock Text="O que dá para melhorar" Style="{StaticResource SectionText}" VerticalAlignment="Center" />
+                </DockPanel>
+                <StackPanel Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                  <TextBlock Text="Faça um teste e eu mostro aqui o que vale ajustar neste PC: a faixa do Wi-Fi, a economia de energia e o DNS, que ajuda os sites a abrirem antes."
+                             Style="{StaticResource LineText}" LineHeight="21" Margin="0,0,0,16" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Improvements}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ImproveRow}">
+                      <Border Style="{StaticResource Line}" controls:Motion.EnterIndex="{Binding Index}">
+                        <DockPanel>
+                          <Border DockPanel.Dock="Left" Style="{StaticResource ToneBox}">
+                            <controls:LineIcon Style="{StaticResource ToneIcon}" />
+                          </Border>
+                          <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center" Margin="14,0,0,0"
+                                    IsChecked="{Binding DataContext.StablePingInGames, RelativeSource={RelativeSource AncestorType=ItemsControl}, Mode=OneWay}"
+                                    Command="{Binding DataContext.ToggleStablePingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    AutomationProperties.Name="Ping estável nos jogos"
+                                    Visibility="{Binding IsStablePing, Converter={StaticResource BoolToVisibility}}" />
+                          <Border DockPanel.Dock="Right" Style="{StaticResource ToneBadge}">
+                            <TextBlock Text="{Binding Badge}" Style="{StaticResource ProtectionBadgeText}" />
+                          </Border>
+                          <Button DockPanel.Dock="Right" Content="Comparar" Style="{StaticResource GhostButton}" MinHeight="34" Padding="10,0" Margin="8,0,-6,0" VerticalAlignment="Center"
+                                  Command="{Binding DataContext.CompareDnsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                  Visibility="{Binding CanCompare, Converter={StaticResource BoolToVisibility}}" />
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource LineTitle}" />
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource LineText}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <Border x:Name="UsageCard" Grid.Column="2" Style="{StaticResource Card}" Padding="26,22">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                  <TextBlock DockPanel.Dock="Right" Text="último minuto" Style="{StaticResource LabelText}" FontSize="13" VerticalAlignment="Center" />
+                  <TextBlock Text="Usando a internet agora" Style="{StaticResource SectionText}" VerticalAlignment="Center" />
+                </DockPanel>
+                <WrapPanel>
+                  <TextBlock Text="{Binding DownText}" Style="{StaticResource BigNumberText}" FontSize="32" Margin="0,0,10,0" />
+                  <TextBlock Style="{StaticResource LabelText}" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                    <Run Text="baixando," /> <Run Text="{Binding UpText, Mode=OneWay}" /> <Run Text="enviando" />
+                  </TextBlock>
+                </WrapPanel>
+                <controls:Sparkline Height="86" Margin="0,14,0,0" Values="{Binding SpeedHistory}" Maximum="{Binding ChartMaximum}" Capacity="60"
+                                    Stroke="{DynamicResource Accent2Brush}" Fill="{DynamicResource ChartFillBrush}" />
+                <Border Style="{StaticResource WarningBox}" Margin="0,16,0,0" controls:Motion.Reveal="True"
+                        Visibility="{Binding FullLineText, Converter={StaticResource EmptyToCollapsed}}">
+                  <DockPanel>
+                    <controls:LineIcon DockPanel.Dock="Left" Kind="Warning" Margin="0,1,12,0" VerticalAlignment="Top" Stroke="{DynamicResource WarningBrush}" />
+                    <TextBlock Text="{Binding FullLineText}" Style="{StaticResource NoteText}" />
+                  </DockPanel>
+                </Border>
+                <Button Content="Ver quais apps" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="-12,12,0,-6" Command="{Binding OpenTabCommand}"
+                        CommandParameter="{x:Static vm:ConnectionTab.Apps}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <StackPanel Orientation="Horizontal" Margin="4,20,0,0">
+            <controls:LineIcon Kind="Shield" Width="16" Height="16" Margin="0,0,9,0" Stroke="{DynamicResource AccentTextBrush}" />
+            <TextBlock Text="{Binding TestedText}" Style="{StaticResource LabelText}" FontSize="13" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ===== Apps usando a internet ===== -->
+        <StackPanel controls:Motion.Reveal="True" Visibility="{Binding Tab, Converter={StaticResource EnumToVisibility}, ConverterParameter=Apps}">
+          <Border Style="{StaticResource Card}" Padding="28,16" Margin="0,0,0,20">
+            <DockPanel>
+              <controls:Mascot DockPanel.Dock="Left" Mood="Searching" Width="104" Height="104" Margin="-8,0,18,0" AutomationProperties.Name="Clari" />
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,-6,0">
+                <ContentControl Style="{StaticResource StatTile}" MinWidth="132" Content="{Binding DownText}" AutomationProperties.Name="baixando" />
+                <ContentControl Style="{StaticResource StatTile}" MinWidth="132" Content="{Binding UpText}" AutomationProperties.Name="enviando" />
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding AppsTitle}" Style="{StaticResource HeadlineText}" FontSize="22" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding AppsText}" Style="{StaticResource SubtitleText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <Border Style="{StaticResource Card}" Padding="28,18,28,8">
+            <StackPanel>
+              <TextBlock Text="O Windows não me deixou ver o uso por app. Feche e abra o Clarion de novo como administrador." Style="{StaticResource BodyText}" TextWrapping="Wrap" Margin="0,4,0,12"
+                         Visibility="{Binding CanSeeApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+              <Grid Margin="0,0,0,12" Visibility="{Binding CanSeeApps, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="1.5*" />
+                  <ColumnDefinition Width="1.25*" />
+                  <ColumnDefinition Width="0.55*" />
+                  <ColumnDefinition Width="154" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="App" Style="{StaticResource CaptionText}" />
+                <TextBlock Grid.Column="1" Text="Baixando" Style="{StaticResource CaptionText}" />
+                <TextBlock Grid.Column="2" Text="Enviando" Style="{StaticResource CaptionText}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Apps}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:TrafficRow}">
+                    <Border Style="{StaticResource Line}" controls:Motion.Fade="True">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="1.5*" />
+                          <ColumnDefinition Width="1.25*" />
+                          <ColumnDefinition Width="0.55*" />
+                          <ColumnDefinition Width="154" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Margin="0,0,16,0">
+                          <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource AppIcon}" Width="36" Height="36" Focusable="False" Margin="0,0,14,0" />
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource LineTitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource LineText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" />
+                          </StackPanel>
+                        </DockPanel>
+                        <DockPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,20,0">
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Down}" Style="{StaticResource LineTitle}" Width="78" TextAlignment="Right" />
+                          <ProgressBar Style="{StaticResource Meter}" Value="{Binding Fraction, Mode=OneWay}" Foreground="{DynamicResource AccentGradientBrush}" VerticalAlignment="Center"
+                                       AutomationProperties.Name="Parte da internet usada" />
+                        </DockPanel>
+                        <TextBlock Grid.Column="2" Text="{Binding Up}" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
+                        <Button x:Name="Hold" Grid.Column="3" Content="{Binding ActionText}" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="14,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Command="{Binding DataContext.ToggleAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                Visibility="{Binding ActionText, Converter={StaticResource EmptyToCollapsed}}" />
+                      </Grid>
+                    </Border>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding IsHeld}" Value="True">
+                        <Setter TargetName="Hold" Property="Style" Value="{StaticResource Accent2Button}" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <StackPanel Orientation="Horizontal" Margin="4,20,0,0">
+            <controls:LineIcon Kind="Shield" Width="16" Height="16" Margin="0,0,9,0" Stroke="{DynamicResource AccentTextBrush}" />
+            <TextBlock Text="O app pausado continua aberto, só fica sem internet até você retomar ou sair do Clarion." Style="{StaticResource LabelText}" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ===== Histórico ===== -->
+        <StackPanel controls:Motion.Reveal="True" Visibility="{Binding Tab, Converter={StaticResource EnumToVisibility}, ConverterParameter=History}">
+          <Border Style="{StaticResource Card}" Padding="28,22" Margin="0,0,0,20">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,18">
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                  <Border Style="{StaticResource LegendDot}" Background="{DynamicResource AccentBrush}" />
+                  <TextBlock Text="Normal" Style="{StaticResource LabelText}" FontSize="12.5" />
+                  <Border Style="{StaticResource LegendDot}" Background="{DynamicResource WarningBrush}" />
+                  <TextBlock Text="Oscilou" Style="{StaticResource LabelText}" FontSize="12.5" />
+                  <Border Style="{StaticResource LegendDot}" Background="{DynamicResource DangerBrush}" />
+                  <TextBlock Text="Caiu" Style="{StaticResource LabelText}" FontSize="12.5" />
+                  <Border Style="{StaticResource LegendDot}" Background="{DynamicResource StrokeStrongBrush}" />
+                  <TextBlock Text="Sem medição" Style="{StaticResource LabelText}" FontSize="12.5" />
+                </WrapPanel>
+                <StackPanel>
+                  <TextBlock Text="{Binding DayTitle}" Style="{StaticResource SectionText}" TextWrapping="Wrap" />
+                  <TextBlock Text="Ping médio de cada hora. O Clarion mede enquanto está aberto, mesmo na bandeja." Style="{StaticResource LineText}" Margin="0,3,0,0" />
+                </StackPanel>
+              </DockPanel>
+              <controls:HourChart Height="150" Items="{Binding Hours}" AutomationProperties.Name="Ping médio das últimas 24 horas" />
+            </StackPanel>
+          </Border>
+
+          <Grid x:Name="HistoryCards">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="20" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource Card}" Padding="26,22,26,10">
+              <StackPanel>
+                <TextBlock Text="Quedas" Style="{StaticResource SectionText}" Margin="0,0,0,14" />
+                <TextBlock Text="Nenhuma queda registrada nos últimos 30 dias." Style="{StaticResource LineText}" Margin="0,0,0,14"
+                           Visibility="{Binding Drops.Count, Converter={StaticResource ZeroToVisible}}" />
+                <ItemsControl ItemsSource="{Binding Drops}" ItemTemplate="{StaticResource StepTemplate}" Focusable="False" />
+              </StackPanel>
+            </Border>
+            <Border x:Name="AdjustmentsCard" Grid.Column="2" Style="{StaticResource Card}" Padding="26,22,26,10">
+              <StackPanel>
+                <TextBlock Text="Ajustes que o Clarion fez" Style="{StaticResource SectionText}" Margin="0,0,0,14" />
+                <TextBlock Text="Nenhum ainda. Os que ficarem ligados aparecem aqui, com o botão de desfazer." Style="{StaticResource LineText}" Margin="0,0,0,14"
+                           Visibility="{Binding Adjustments.Count, Converter={StaticResource ZeroToVisible}}" />
+                <ItemsControl ItemsSource="{Binding Adjustments}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:AdjustmentRow}">
+                      <Border Style="{StaticResource Line}" controls:Motion.EnterIndex="{Binding Index}">
+                        <DockPanel>
+                          <Border DockPanel.Dock="Left" Style="{StaticResource ToneBox}">
+                            <controls:LineIcon Style="{StaticResource ToneIcon}" />
+                          </Border>
+                          <Button DockPanel.Dock="Right" Content="Desfazer" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="14,0" Margin="14,0,0,0" VerticalAlignment="Center"
+                                  Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                  Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}" />
+                          <Border DockPanel.Dock="Right" Style="{StaticResource ToneBadge}">
+                            <TextBlock Text="{Binding Badge}" Style="{StaticResource ProtectionBadgeText}" />
+                          </Border>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource LineTitle}" />
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource LineText}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

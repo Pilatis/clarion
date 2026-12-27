@@ -2,12 +2,14 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 using Clarion.App.Services;
+using Clarion.App.Services.Connection;
 using Clarion.App.ViewModels;
 using Clarion.App.Views;
 using Clarion.Core.Cleaning;
 using Clarion.Core.Formatting;
 using Clarion.Core.IO;
 using Clarion.Core.Memory;
+using Clarion.Core.Network;
 using Clarion.Core.Platform;
 using Clarion.Core.DiskUsage;
 using Clarion.Core.History;
@@ -44,6 +46,15 @@ public partial class App : Application
         // Sempre como administrador: sem permissão, passa a vez para uma cópia elevada e fecha.
         if (AdminStart.TryHandOff(args, InstanceName, ActivateEventName))
         {
+            Shutdown();
+            return;
+        }
+
+        // Pedido do desinstalador: devolve a rede ao que era e fecha, sem mostrar nada.
+        if (args.Contains(NetworkCleanup.UndoAllArgument))
+        {
+            Task.Run(() => NetworkCleanup.UndoAllAsync(new ConnectionStore(Path.Combine(DataFolder, "conexao.json")), new NetworkChanges(), new InternetPause()))
+                .Wait(TimeSpan.FromMinutes(2));
             Shutdown();
             return;
         }
@@ -108,6 +119,12 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        // Ninguém fica sem internet por um botão que não está mais na tela.
+        if (_services?.GetService<IInternetPause>() is { } pause)
+        {
+            Task.Run(pause.ResumeAllAsync).Wait(TimeSpan.FromSeconds(8));
+        }
+
         _services?.Dispose();
         _activateEvent?.Dispose();
         if (_instanceMutex is not null)
@@ -145,9 +162,11 @@ public partial class App : Application
         }
     }
 
+    private static string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Clarion");
+
     private static ServiceProvider ConfigureServices()
     {
-        var dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Clarion");
+        var dataFolder = DataFolder;
         MigrateLegacyData(dataFolder);
         var services = new ServiceCollection();
 
@@ -197,6 +216,15 @@ public partial class App : Application
         services.AddSingleton<IRiskScanner, RiskScanner>();
         services.AddSingleton<ProtectionService>();
         services.AddSingleton<ProtectionViewModel>();
+
+        services.AddSingleton(_ => new ConnectionStore(Path.Combine(dataFolder, "conexao.json")));
+        services.AddSingleton<IConnectionProbe, ConnectionProbe>();
+        services.AddSingleton<INetworkChanges, NetworkChanges>();
+        services.AddSingleton<IInternetPause, InternetPause>();
+        services.AddSingleton<IAppTrafficSource, AppTrafficSource>();
+        services.AddSingleton<IStablePing, StablePing>();
+        services.AddSingleton<ConnectionMonitor>();
+        services.AddSingleton<ConnectionViewModel>();
 
         services.AddSingleton<CleanupViewModel>();
         services.AddSingleton<MemoryViewModel>();
@@ -265,6 +293,7 @@ public partial class App : Application
         SetUpScheduledScan(main, settings, tray);
         PreloadDrivers();
         SetUpProtection(main, tray);
+        SetUpConnection(main, settings, tray);
         tray.Show();
     }
 
@@ -278,6 +307,51 @@ public partial class App : Application
             main.Navigate(alert.Page);
         });
         protection.Start();
+    }
+
+    /// <summary>Acompanha a internet: avisa quedas pela bandeja e, antes disso, arruma o que ficou pela metade.</summary>
+    private void SetUpConnection(MainViewModel main, SettingsService settings, TrayService tray)
+    {
+        var monitor = _services!.GetRequiredService<ConnectionMonitor>();
+        var store = _services!.GetRequiredService<ConnectionStore>();
+        var changes = _services!.GetRequiredService<INetworkChanges>();
+        var pause = _services!.GetRequiredService<IInternetPause>();
+
+        void Tell(string title, string message, ConnectionTab tab) => Dispatcher.BeginInvoke(() => tray.Notify(title, message, () =>
+        {
+            ShowWindow();
+            main.Connection.Tab = tab;
+            main.Navigate("conexao");
+        }));
+
+        monitor.WentDown += (_, cause) =>
+        {
+            if (settings.Current.NotifyDrops)
+            {
+                Tell("A internet caiu", $"{ConnectionText.Explain(cause)}. Clique para reparar.", ConnectionTab.Now);
+            }
+        };
+        monitor.CameBack += (_, drop) =>
+        {
+            // Queda curtinha já foi avisada: repetir só incomoda.
+            if (settings.Current.NotifyDrops && drop.Duration >= TimeSpan.FromSeconds(30))
+            {
+                Tell("A internet voltou", $"Ficou fora por {ConnectionText.HowLong(drop.Duration)}. {ConnectionText.Explain(drop.Cause)}.", ConnectionTab.History);
+            }
+        };
+        main.Connection.Finished += (_, message) =>
+        {
+            if (_window is not { IsActive: true })
+            {
+                Tell("Conexão", message, ConnectionTab.Now);
+            }
+        };
+
+        Task.Run(async () =>
+        {
+            await NetworkCleanup.RecoverAsync(store, changes, pause);
+            monitor.Start();
+        });
     }
 
     /// <summary>Lê os drivers em segundo plano pouco depois de abrir, para a página já abrir pronta.</summary>

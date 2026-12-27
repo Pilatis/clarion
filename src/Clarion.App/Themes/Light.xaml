@@ -29,7 +29,10 @@
   <SolidColorBrush x:Key="Accent2StrokeBrush" Color="#4D7C3AED" />
   <SolidColorBrush x:Key="WarningBrush" Color="#B45309" />
   <SolidColorBrush x:Key="WarningSoftBrush" Color="#1FD97706" />
+  <SolidColorBrush x:Key="WarningStrokeBrush" Color="#66B45309" />
   <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+  <SolidColorBrush x:Key="DangerSoftBrush" Color="#1ADC2626" />
+  <SolidColorBrush x:Key="DangerStrokeBrush" Color="#66DC2626" />
   <SolidColorBrush x:Key="SuccessBrush" Color="#059669" />
   <SolidColorBrush x:Key="HoverOverlayBrush" Color="#0A0F172A" />
 

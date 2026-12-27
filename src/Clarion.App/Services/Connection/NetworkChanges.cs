@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Clarion.Core.Network;
 using Microsoft.Win32;
@@ -43,7 +44,7 @@ public interface INetworkChanges : IAdjustmentUndo
 }
 
 /// <inheritdoc cref="INetworkChanges"/>
-public sealed class NetworkChanges : INetworkChanges
+public sealed partial class NetworkChanges : INetworkChanges
 {
     /// <summary>Quanto da internet as atualizações podem usar com o limite ligado.</summary>
     private const int UpdatePercent = 10;
@@ -279,27 +280,33 @@ public sealed class NetworkChanges : INetworkChanges
             ? (background, foreground)
             : null;
 
+    /// <summary>PC que faz parte de um domínio: a rede é cuidada pela empresa ou escola.</summary>
     private static bool IsCompanyPc()
     {
+        const int joinedDomain = 3;
+        var name = nint.Zero;
         try
         {
-            using var search = new System.Management.ManagementObjectSearcher("SELECT PartOfDomain FROM Win32_ComputerSystem");
-            using var results = search.Get();
-            foreach (var item in results)
+            return NetGetJoinInformation(null, out name, out var status) == 0 && status == joinedDomain;
+        }
+        catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException)
+        {
+            return false;
+        }
+        finally
+        {
+            if (name != nint.Zero)
             {
-                using (item)
-                {
-                    return item["PartOfDomain"] is true;
-                }
+                _ = NetApiBufferFree(name);
             }
         }
-        catch (Exception error) when (error is System.Management.ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
-        {
-            // Sem resposta: PC comum.
-        }
-
-        return false;
     }
+
+    [LibraryImport("netapi32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int NetGetJoinInformation(string? server, out nint name, out int status);
+
+    [LibraryImport("netapi32.dll")]
+    private static partial int NetApiBufferFree(nint buffer);
 
     private sealed record BandState(string Keyword, string Value);
 

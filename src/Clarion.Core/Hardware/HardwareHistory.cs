@@ -206,4 +206,33 @@ public sealed record HardwareHistory
                 .Select(day => (new DateTimeOffset(day, now.Offset), part?.Days.FirstOrDefault(d => d.Start.Date == day))),
         ];
     }
+
+    /// <summary>
+    /// Quanto um disco foi usado nos últimos dias. Nulo com menos de um dia inteiro de histórico: dividir
+    /// algumas horas por dia daria um número enganoso.
+    /// </summary>
+    public static DiskUse? Use(PartHistory? part, DateOnly today, int days)
+    {
+        var wear = part?.Wear.Where(w => w.Day > today.AddDays(-days)).OrderBy(w => w.Day).ToList();
+        if (wear is not { Count: > 1 })
+        {
+            return null;
+        }
+
+        var (first, last) = (wear[0], wear[^1]);
+        var span = last.Day.DayNumber - first.Day.DayNumber;
+        return new DiskUse(
+            span,
+            last.WrittenBytes >= first.WrittenBytes ? last.WrittenBytes - first.WrittenBytes : null,
+            first.LifePercent,
+            last.LifePercent,
+            last.Errors is { } now && first.Errors is { } before ? Math.Max(0, now - before) : null);
+    }
+}
+
+/// <summary>O uso de um disco num período.</summary>
+/// <remarks><see cref="Days"/>: quantos dias o histórico cobre de verdade.</remarks>
+public sealed record DiskUse(int Days, ulong? WrittenBytes, int? LifeBefore, int? LifeNow, long? NewErrors)
+{
+    public ulong? WrittenPerDay => WrittenBytes / (ulong)Math.Max(1, Days);
 }

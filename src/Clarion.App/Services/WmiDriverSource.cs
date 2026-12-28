@@ -1,4 +1,3 @@
-using System.Management;
 using Clarion.Core.Drivers;
 
 namespace Clarion.App.Services;
@@ -11,27 +10,27 @@ public sealed class WmiDriverSource : IDriverSource
     public IReadOnlyList<DriverRecord> ReadDrivers()
     {
         var list = new List<DriverRecord>();
-        Query(
+        Wmi.Query(
             "SELECT DeviceID, DeviceName, DeviceClass, Manufacturer, DriverProviderName, DriverVersion, DriverDate, IsSigned, Signer, InfName, HardWareID FROM Win32_PnPSignedDriver",
             item => list.Add(new DriverRecord(
-                Text(item, "DeviceID") ?? string.Empty,
-                Text(item, "DeviceName"),
-                Text(item, "DeviceClass"),
-                Text(item, "Manufacturer"),
-                Text(item, "DriverProviderName"),
-                Text(item, "DriverVersion"),
-                Date(item, "DriverDate"),
+                item.Text("DeviceID") ?? string.Empty,
+                item.Text("DeviceName"),
+                item.Text("DeviceClass"),
+                item.Text("Manufacturer"),
+                item.Text("DriverProviderName"),
+                item.Text("DriverVersion"),
+                item.Date("DriverDate"),
                 item["IsSigned"] as bool?,
-                Text(item, "Signer"),
-                Text(item, "InfName"),
-                Text(item, "HardWareID"))));
+                item.Text("Signer"),
+                item.Text("InfName"),
+                item.Text("HardWareID"))));
         return list;
     }
 
     public IReadOnlyList<DeviceProblem> ReadProblems()
     {
         var list = new List<DeviceProblem>();
-        Query(
+        Wmi.Query(
             "SELECT PNPDeviceID, Name, PNPClass, Manufacturer, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0",
             item =>
             {
@@ -39,10 +38,10 @@ public sealed class WmiDriverSource : IDriverSource
                 if (code is not 0 and not NotConnected)
                 {
                     list.Add(new DeviceProblem(
-                        Text(item, "PNPDeviceID") ?? string.Empty,
-                        Text(item, "Name"),
-                        Text(item, "PNPClass"),
-                        Text(item, "Manufacturer"),
+                        item.Text("PNPDeviceID") ?? string.Empty,
+                        item.Text("Name"),
+                        item.Text("PNPClass"),
+                        item.Text("Manufacturer"),
                         code));
                 }
             });
@@ -53,59 +52,11 @@ public sealed class WmiDriverSource : IDriverSource
     {
         string? manufacturer = null;
         string? model = null;
-        Query("SELECT Manufacturer, Model FROM Win32_ComputerSystem", item =>
+        Wmi.Query("SELECT Manufacturer, Model FROM Win32_ComputerSystem", item =>
         {
-            manufacturer = Text(item, "Manufacturer");
-            model = Text(item, "Model");
+            manufacturer = item.Text("Manufacturer");
+            model = item.Text("Model");
         });
         return new ComputerInfo(manufacturer, model);
-    }
-
-    private static void Query(string wql, Action<ManagementBaseObject> read)
-    {
-        try
-        {
-            using var searcher = new ManagementObjectSearcher(wql);
-            using var results = searcher.Get();
-            foreach (var item in results)
-            {
-                using (item)
-                {
-                    try
-                    {
-                        read(item);
-                    }
-                    catch (ManagementException)
-                    {
-                        // Um item com dados quebrados não derruba a lista toda.
-                    }
-                }
-            }
-        }
-        catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException
-                                       or PlatformNotSupportedException or TypeInitializationException)
-        {
-            // WMI indisponível: a página mostra a lista vazia com o aviso.
-        }
-    }
-
-    private static string? Text(ManagementBaseObject item, string name) =>
-        item[name]?.ToString() is { } text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
-
-    private static DateTime? Date(ManagementBaseObject item, string name)
-    {
-        if (Text(item, name) is not { } text)
-        {
-            return null;
-        }
-
-        try
-        {
-            return ManagementDateTimeConverter.ToDateTime(text);
-        }
-        catch (ArgumentOutOfRangeException)
-        {
-            return null;
-        }
     }
 }

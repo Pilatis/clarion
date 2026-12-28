@@ -8,6 +8,9 @@ public static class SpecBuilder
     private const string NoProblem = "Nenhum problema registrado";
     private const string Works = "Funcionando";
 
+    /// <summary>Código do Gerenciador de Dispositivos para "a pessoa desativou".</summary>
+    private const int Disabled = 22;
+
     public static IReadOnlyList<SpecPart> Build(PcSpecs specs, HardwareSnapshot health)
     {
         ArgumentNullException.ThrowIfNull(specs);
@@ -126,7 +129,8 @@ public static class SpecBuilder
         // Duas placas iguais no mesmo PC: sem como saber qual é qual, melhor não atribuir a temperatura.
         var matches = health.Gpus.Where(x => x.Name.Equals(g.Name, StringComparison.OrdinalIgnoreCase)).ToList();
         var now = matches.Count == 1 ? matches[0] : null;
-        var (state, title, detail) = g.ProblemCode != 0 ? Problem(g.ProblemCode)
+        var (state, title, detail) = IsBroken(g.ProblemCode) ? Problem(g.ProblemCode)
+            : g.ProblemCode == Disabled ? (PartState.Unknown, "Desativada", "Está desligada no Windows, no Gerenciador de Dispositivos")
             : now is { State: PartState.Attention } ? (PartState.Attention, "Quente demais", $"Está em {HardwareText.Degrees(now.TemperatureC)} e reduz a velocidade para se proteger")
             : now is { TemperatureC: { } t } ? (PartState.Good, "Tudo certo", $"Está em {HardwareText.Degrees(t)}. Fica quente a partir de {HardwareText.Degrees(now.Limit)}")
             : (PartState.Good, Works, "O Windows não registra problema nela");
@@ -264,12 +268,12 @@ public static class SpecBuilder
         foreach (var n in networks)
         {
             rows.Add(new(n.IsWifi ? "Wi-Fi" : "Rede por cabo", SpecText.Clean(n.Name)));
-            rows.Add(new("Situação", n.ProblemCode != 0 ? "Com problema" : n.IsConnected ? Join("Conectada", SpecText.Link(n.BitsPerSecond)) : "Desconectada"));
+            rows.Add(new("Situação", IsBroken(n.ProblemCode) ? "Com problema" : n.ProblemCode == Disabled ? "Desativada no Windows" : n.IsConnected ? Join("Conectada", SpecText.Link(n.BitsPerSecond)) : "Desconectada"));
             Add(rows, "Endereço físico (MAC)", n.Mac, SpecPrivacy.Network);
             Add(rows, "Endereço IP", string.Join(", ", n.Addresses), SpecPrivacy.Network);
         }
 
-        var broken = networks.FirstOrDefault(n => n.ProblemCode != 0);
+        var broken = networks.FirstOrDefault(n => IsBroken(n.ProblemCode));
         var (state, title, detail) = broken is null ? (PartState.Good, Works, "O Windows não registra problema nela") : Problem(broken.ProblemCode);
         return new SpecPart(SpecKind.Network, "network", "Rede", networks.Count == 1 ? networks[0].Name : SpecText.Count(networks.Count, "adaptador", "adaptadores"),
             (networks.Any(n => n.IsWifi), networks.Any(n => !n.IsWifi)) switch { (true, true) => "Wi-Fi e cabo", (true, false) => "Wi-Fi", _ => "Cabo" },
@@ -278,7 +282,7 @@ public static class SpecBuilder
 
     private static SpecPart Sound(IReadOnlyList<SoundSpec> sounds)
     {
-        var broken = sounds.FirstOrDefault(s => s.ProblemCode != 0);
+        var broken = sounds.FirstOrDefault(s => IsBroken(s.ProblemCode));
         var (state, title, detail) = broken is null ? (PartState.Good, Works, "O Windows não registra problema nele") : Problem(broken.ProblemCode);
         return new SpecPart(SpecKind.Sound, "sound", "Som", sounds.Count == 1 ? sounds[0].Name : SpecText.Count(sounds.Count, "dispositivo", "dispositivos"),
             sounds.Count == 1 ? sounds[0].Name : SpecText.Count(sounds.Count, "dispositivo", "dispositivos"), state, title, detail,
@@ -324,9 +328,11 @@ public static class SpecBuilder
             : (PartState.Attention, SpecText.Count(count, "erro registrado", "erros registrados"), $"O Windows corrigiu ou anotou falhas nesta peça nos últimos {SystemSignals.Days} dias");
     }
 
-    private static (PartState State, string Title, string Detail) Problem(int code) => code == 22
-        ? (PartState.Attention, "Desativada", "Alguém desligou esta peça no Windows")
-        : (PartState.Attention, "Com problema", $"O Windows não conseguiu usar esta peça (código {code}). Veja a página Drivers");
+    /// <summary>Peça desligada de propósito (22) ou que não está encaixada (45) não é defeito.</summary>
+    private static bool IsBroken(int code) => code is not (0 or Disabled or 45);
+
+    private static (PartState State, string Title, string Detail) Problem(int code) =>
+        (PartState.Attention, "Com problema", $"O Windows não conseguiu usar esta peça (código {code}). Veja a página Drivers");
 
     private static void AddSerial(List<SpecRow> rows, string label, string? serial) => Add(rows, label, serial, SpecPrivacy.Serial);
 

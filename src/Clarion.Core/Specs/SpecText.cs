@@ -43,7 +43,7 @@ public static partial class SpecText
         "ASUSTeK COMPUTER INC." => "ASUS",
         "Gigabyte Technology Co., Ltd." => "Gigabyte",
         "Micro-Star International Co., Ltd." or "Micro-Star International Co., Ltd" => "MSI",
-        { } other => other,
+        { } other => MakerCode().IsMatch(other) ? string.Empty : other,
     };
 
     public static string? MemoryType(int? smbios) => smbios switch
@@ -89,6 +89,10 @@ public static partial class SpecText
 
     /// <summary>"1 monitor", "2 monitores".</summary>
     public static string Count(int count, string one, string many) => $"{count} {(count == 1 ? one : many)}";
+
+    /// <summary>Alguns pentes de memória só trazem o código do fabricante ("04CB", "0x80CE").</summary>
+    [GeneratedRegex(@"^(0x)?[0-9A-F]{4,}$")]
+    private static partial Regex MakerCode();
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();

@@ -59,16 +59,30 @@ public sealed record SystemSignals(IReadOnlyList<SystemSignal>? Signals)
         return last;
     }
 
+    /// <summary>Os eventos do registro que falam de peças. É a lista usada tanto para procurar quanto para traduzir.</summary>
+    public static IReadOnlyList<SignalSource> Sources { get; } =
+    [
+        new("Microsoft-Windows-Kernel-Power", SignalKind.UnexpectedShutdown, 41),
+        new("Microsoft-Windows-WER-SystemErrorReporting", SignalKind.BlueScreen, 1001),
+        new("disk", SignalKind.DiskError, 7, 11, 51, 153, 154),
+        new("Ntfs", SignalKind.DiskError, 55),
+        new("Microsoft-Windows-Ntfs", SignalKind.DiskError, 55),
+        new("Microsoft-Windows-WHEA-Logger", SignalKind.ProcessorError, 18, 19),
+        new("Microsoft-Windows-WHEA-Logger", SignalKind.MemoryError, 46, 47),
+        new("Microsoft-Windows-WHEA-Logger", SignalKind.BoardError, 16, 17),
+    ];
+
     /// <summary>Traduz um evento do registro. Nulo quando ele não fala de peça.</summary>
-    public static SignalKind? Classify(string provider, int id) => (provider, id) switch
-    {
-        ("Microsoft-Windows-Kernel-Power", 41) => SignalKind.UnexpectedShutdown,
-        ("Microsoft-Windows-WER-SystemErrorReporting", 1001) => SignalKind.BlueScreen,
-        ("disk", 7 or 11 or 51 or 153 or 154) => SignalKind.DiskError,
-        ("Microsoft-Windows-Ntfs" or "Ntfs", 55) => SignalKind.DiskError,
-        ("Microsoft-Windows-WHEA-Logger", 18 or 19) => SignalKind.ProcessorError,
-        ("Microsoft-Windows-WHEA-Logger", 46 or 47) => SignalKind.MemoryError,
-        ("Microsoft-Windows-WHEA-Logger", 16 or 17) => SignalKind.BoardError,
-        _ => null,
-    };
+    public static SignalKind? Classify(string provider, int id) =>
+        Sources.FirstOrDefault(s => s.Provider.Equals(provider, StringComparison.OrdinalIgnoreCase) && s.Ids.Contains(id))?.Kind;
+
+    /// <summary>
+    /// Fica só com os erros dos discos internos. Pen drive tirado sem ejetar também gera erro de disco,
+    /// e isso não é defeito.
+    /// </summary>
+    public SystemSignals OnlyFrom(IReadOnlyList<DiskIdentity> disks) => Signals is null ? this
+        : new([.. Signals.Where(s => s.Disk is not { } number || disks.Any(d => d.Number == number && !d.IsExternal))]);
 }
+
+/// <summary>Uma origem do registro do Windows e os eventos dela que interessam.</summary>
+public sealed record SignalSource(string Provider, SignalKind Kind, params IReadOnlyList<int> Ids);

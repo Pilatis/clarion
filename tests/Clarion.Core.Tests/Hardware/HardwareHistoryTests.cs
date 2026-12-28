@@ -98,6 +98,18 @@ public sealed class HardwareHistoryTests : IDisposable
         Assert.InRange(JsonSerializer.Serialize(history).Length, 1, 60_000);
     }
 
+    [Fact]
+    public void Disk_use_needs_at_least_one_whole_day()
+    {
+        var today = DateOnly.FromDateTime(Samples.Now.LocalDateTime);
+        var part = new PartHistory("a", "SSD") { Wear = [new(today, 94, 500, 0)] };
+        Assert.Null(HardwareHistory.Use(part, today, 30));
+
+        part = part with { Wear = [new(today.AddDays(-40), 97, 0, 0), new(today.AddDays(-10), 95, 100, 0), new(today, 94, 500, 2)] };
+        var use = HardwareHistory.Use(part, today, 30)!;
+        Assert.Equal((10, 400UL, 40UL, 95, 94, 2L), (use.Days, use.WrittenBytes!.Value, use.WrittenPerDay!.Value, use.LifeBefore!.Value, use.LifeNow!.Value, use.NewErrors!.Value));
+    }
+
     // ---------- Avisos ----------
 
     [Fact]

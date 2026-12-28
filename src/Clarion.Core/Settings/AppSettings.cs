@@ -28,7 +28,16 @@ public sealed record AppSettings
 
     public bool MinimizeToTray { get; init; } = true;
 
-    public bool StartWithWindows { get; init; }
+    public bool StartWithWindows { get; init; } = true;
+
+    /// <summary>
+    /// Já ligou o início com o Windows e a bandeja para quem instalou antes de eles virem ligados
+    /// por padrão. Roda uma vez só: depois vale o que a pessoa escolher.
+    /// </summary>
+    public bool AlwaysOnDefaultsApplied { get; init; }
+
+    /// <summary>Ícone da bandeja com a porcentagem de memória no lugar da logo.</summary>
+    public bool TrayShowsMemory { get; init; }
 
     /// <summary>
     /// Abrir como administrador sem o Windows perguntar toda vez (tarefa do Agendador). Só tem

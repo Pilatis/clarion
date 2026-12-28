@@ -126,7 +126,7 @@
                       AutomationProperties.Name="Iniciar com o Windows" />
             <StackPanel>
               <TextBlock Text="Iniciar com o Windows" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
-              <TextBlock Text="Abre minimizado na bandeja para monitorar a memória." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
+              <TextBlock Text="Abre na bandeja quando o PC liga, para medir a memória, a conexão e a proteção o tempo todo. Aparece na lista de inicialização do Windows." Style="{StaticResource LabelText}" Margin="0,3,0,0" TextWrapping="Wrap" />
             </StackPanel>
           </DockPanel>
           <DockPanel Style="{StaticResource SettingRow}">
@@ -142,7 +142,15 @@
                       AutomationProperties.Name="Continuar na bandeja ao fechar" />
             <StackPanel>
               <TextBlock Text="Continuar na bandeja ao fechar" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
-              <TextBlock Text="Fechar a janela mantém o monitor de memória rodando." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
+              <TextBlock Text="Fechar a janela mantém as medições rodando. Para fechar de vez, use Sair no ícone da bandeja." Style="{StaticResource LabelText}" Margin="0,3,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+          <DockPanel Style="{StaticResource SettingRow}">
+            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding TrayShowsMemory}"
+                      AutomationProperties.Name="Mostrar a memória no ícone da bandeja" />
+            <StackPanel>
+              <TextBlock Text="Mostrar a memória no ícone da bandeja" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+              <TextBlock Text="Troca a logo pela porcentagem de memória em uso." Style="{StaticResource LabelText}" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
           <DockPanel Style="{StaticResource SettingRow}">

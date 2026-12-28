@@ -32,7 +32,8 @@ Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em 
 
 **Memória**
 
-- Mostrador e gráfico do uso de RAM em tempo real, com o percentual também no ícone da bandeja.
+- Mostrador e gráfico do uso de RAM em tempo real. O ícone da bandeja mostra a logo, com um ponto amarelo ou vermelho quando a memória fica alta (ou o percentual, se preferir).
+- Fica sempre rodando para medir: abre com o Windows, aparece na lista de inicialização do Windows e continua na bandeja ao fechar a janela.
 - Liberação manual em um clique: memória dos programas abertos, lista em espera e cache de arquivos do sistema.
 - Limpeza automática quando o uso passa de um limite, com intervalo mínimo entre limpezas, e limpeza agendada.
 - Programas ignorados escolhidos numa lista dos programas abertos, com busca e ícone (jogos, gravação de tela).

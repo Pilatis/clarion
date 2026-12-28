@@ -26,15 +26,24 @@ public static class AdminStart
             return false;
         }
 
-        // 1. Já aberto (normalmente como administrador): só mostra a janela.
+        var minimized = args.Contains(AdminLaunch.MinimizedArgument);
+
+        // 1. Já aberto (normalmente como administrador): só mostra a janela. No início com o
+        //    Windows, não mostra nada: o Clarion já está na bandeja.
         if (InstanceExists(instanceName))
         {
-            Activate(activateEventName);
+            if (!minimized)
+            {
+                Activate(activateEventName);
+            }
+
             return true;
         }
 
         // 2. Tarefa do Agendador: sem pergunta. Só vale se ela abre exatamente este .exe.
-        if (AdminLaunch.PointsTo(TaskScheduler.ReadXml(AdminLaunch.OpenTaskName), exe) && TaskScheduler.Run(AdminLaunch.OpenTaskName))
+        //    Aberto pelo início com o Windows, usa a tarefa que abre direto na bandeja.
+        var task = minimized ? AdminLaunch.LogonTaskName : AdminLaunch.OpenTaskName;
+        if (AdminLaunch.PointsTo(TaskScheduler.ReadXml(task), exe) && TaskScheduler.Run(task))
         {
             return true;
         }

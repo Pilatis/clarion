@@ -5,7 +5,8 @@ using Forms = System.Windows.Forms;
 namespace Clarion.App.Services;
 
 /// <summary>
-/// Ícone na bandeja que mostra o uso de memória em porcentagem, como um mostrador.
+/// Ícone do Clarion na bandeja. Mostra a logo, com um ponto amarelo ou vermelho quando a memória
+/// fica alta; opcionalmente, a porcentagem de memória no lugar da logo, como um mostrador.
 /// </summary>
 public sealed partial class TrayService : IDisposable
 {
@@ -13,6 +14,8 @@ public sealed partial class TrayService : IDisposable
     private Drawing.Icon? _currentIcon;
     private int _lastPercent = -1;
     private bool _lastDark;
+    private bool _lastShowsMemory;
+    private Drawing.Bitmap? _logo;
     private Action? _balloonAction;
 
     public TrayService()
@@ -44,7 +47,7 @@ public sealed partial class TrayService : IDisposable
                 OpenRequested?.Invoke(this, EventArgs.Empty);
             }
         };
-        Update(0, dark: true);
+        Update(0, dark: true, showsMemory: false);
     }
 
     public event EventHandler? OpenRequested;
@@ -62,8 +65,11 @@ public sealed partial class TrayService : IDisposable
 
     public void Hide() => _icon.Visible = false;
 
-    /// <summary>Atualiza o número do ícone e o texto ao passar o mouse.</summary>
-    public void Update(double usedPercent, bool dark, string? tooltip = null)
+    /// <summary>Troca entre a logo e a porcentagem de memória, sem esperar a próxima medição.</summary>
+    public void SetShowsMemory(bool showsMemory) => Update(Math.Max(_lastPercent, 0), _lastDark, showsMemory);
+
+    /// <summary>Atualiza o ícone e o texto ao passar o mouse.</summary>
+    public void Update(double usedPercent, bool dark, bool showsMemory, string? tooltip = null)
     {
         var percent = (int)Math.Round(Math.Clamp(usedPercent, 0, 99));
         if (tooltip is not null)
@@ -72,15 +78,22 @@ public sealed partial class TrayService : IDisposable
             _icon.Text = tooltip.Length > 127 ? tooltip[..127] : tooltip;
         }
 
-        if (percent == _lastPercent && dark == _lastDark)
+        if (!showsMemory && !_lastShowsMemory && _lastPercent >= 0 && Level(percent) == Level(_lastPercent))
+        {
+            _lastPercent = percent;
+            return; // a logo só muda quando o nível da memória muda
+        }
+
+        if (percent == _lastPercent && dark == _lastDark && showsMemory == _lastShowsMemory)
         {
             return;
         }
 
         _lastPercent = percent;
         _lastDark = dark;
+        _lastShowsMemory = showsMemory;
         var previous = _currentIcon;
-        _currentIcon = DrawIcon(percent, dark);
+        _currentIcon = showsMemory ? DrawIcon(percent, dark) : DrawLogo(percent);
         _icon.Icon = _currentIcon;
         if (previous is not null)
         {
@@ -96,12 +109,61 @@ public sealed partial class TrayService : IDisposable
         _icon.ShowBalloonTip(5000, title, message, Forms.ToolTipIcon.None);
     }
 
+    /// <summary>0 normal, 1 alta (70% ou mais), 2 muito alta (85% ou mais).</summary>
+    private static int Level(int percent) => percent >= 85 ? 2 : percent >= 70 ? 1 : 0;
+
+    private static Drawing.Color LevelColor(int percent) => Level(percent) switch
+    {
+        2 => Drawing.Color.FromArgb(0xF8, 0x71, 0x71),
+        1 => Drawing.Color.FromArgb(0xFB, 0xBF, 0x24),
+        _ => Drawing.Color.FromArgb(0x2D, 0xD4, 0xBF),
+    };
+
+    /// <summary>A logo do Clarion, com um ponto de aviso no canto quando a memória está alta.</summary>
+    private Drawing.Icon DrawLogo(int percent)
+    {
+        const int size = 32;
+        _logo ??= LoadLogo(size);
+        using var bitmap = new Drawing.Bitmap(size, size);
+        using (var g = Drawing.Graphics.FromImage(bitmap))
+        {
+            g.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.InterpolationMode = Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.Clear(Drawing.Color.Transparent);
+            if (_logo is not null)
+            {
+                g.DrawImage(_logo, 0, 0, size, size);
+            }
+
+            if (Level(percent) > 0)
+            {
+                using var ring = new Drawing.SolidBrush(Drawing.Color.FromArgb(0x07, 0x08, 0x0C));
+                using var dot = new Drawing.SolidBrush(LevelColor(percent));
+                g.FillEllipse(ring, 18, 18, 14, 14);
+                g.FillEllipse(dot, 20, 20, 10, 10);
+            }
+        }
+
+        return Drawing.Icon.FromHandle(bitmap.GetHicon());
+    }
+
+    private static Drawing.Bitmap? LoadLogo(int size)
+    {
+        var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Clarion;component/Assets/Clarion.ico"));
+        if (resource is null)
+        {
+            return null;
+        }
+
+        using var stream = resource.Stream;
+        using var icon = new Drawing.Icon(stream, size, size);
+        return icon.ToBitmap();
+    }
+
     private static Drawing.Icon DrawIcon(int percent, bool dark)
     {
         const int size = 32;
-        var accent = percent >= 85
-            ? Drawing.Color.FromArgb(0xF8, 0x71, 0x71)
-            : percent >= 70 ? Drawing.Color.FromArgb(0xFB, 0xBF, 0x24) : Drawing.Color.FromArgb(0x2D, 0xD4, 0xBF);
+        var accent = LevelColor(percent);
         var text = dark ? Drawing.Color.White : Drawing.Color.FromArgb(0x0F, 0x17, 0x2A);
 
         using var bitmap = new Drawing.Bitmap(size, size);
@@ -139,5 +201,7 @@ public sealed partial class TrayService : IDisposable
             DestroyIcon(_currentIcon.Handle);
             _currentIcon.Dispose();
         }
+
+        _logo?.Dispose();
     }
 }

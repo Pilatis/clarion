@@ -19,6 +19,20 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Arquivo_antigo_sem_as_opcoes_novas_fica_sempre_ligado()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(FilePath, """{ "StartWithWindows": false, "MinimizeToTray": true }""");
+
+        var settings = new JsonSettingsStore(FilePath).Load();
+
+        // O app vê que a migração ainda não rodou e liga o início com o Windows uma vez.
+        Assert.False(settings.AlwaysOnDefaultsApplied);
+        Assert.False(settings.TrayShowsMemory);
+        Assert.True(new AppSettings().StartWithWindows);
+    }
+
+    [Fact]
     public void Salva_e_carrega_as_preferencias()
     {
         var store = new JsonSettingsStore(FilePath);

@@ -20,7 +20,10 @@ public static partial class AdminLaunch
     /// <summary>Tarefa que abre o Clarion como administrador quando alguém abre o atalho.</summary>
     public const string OpenTaskName = "Clarion - abrir como administrador";
 
-    /// <summary>Tarefa que abre o Clarion na bandeja quando a pessoa entra no Windows.</summary>
+    /// <summary>
+    /// Tarefa que abre o Clarion na bandeja quando a pessoa entra no Windows. Quem a chama é o
+    /// Clarion aberto pela chave Run, para aparecer na lista de inicialização do Windows.
+    /// </summary>
     public const string LogonTaskName = "Clarion - iniciar com o Windows";
 
     /// <summary>Argumento usado pela tarefa de início com o Windows.</summary>
@@ -67,6 +70,8 @@ public static partial class AdminLaunch
             : "  <Triggers />";
         var description = atLogon
             ? "Abre o Clarion na bandeja quando você entra no Windows, já com permissão de administrador."
+            : arguments == MinimizedArgument
+            ? "Abre o Clarion na bandeja, com permissão de administrador, quando o Windows inicia o Clarion."
             : "Abre o Clarion com permissão de administrador sem o Windows perguntar toda vez. Só roda quando você abre o Clarion.";
         return $"""
             <?xml version="1.0" encoding="UTF-16"?>

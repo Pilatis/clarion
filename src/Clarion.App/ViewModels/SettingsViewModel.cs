@@ -45,6 +45,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         StartWithWindows = current.StartWithWindows;
         OpenWithoutPrompt = current.OpenWithoutPrompt;
         MinimizeToTray = current.MinimizeToTray;
+        TrayShowsMemory = current.TrayShowsMemory;
         NotifyOnClean = current.NotifyOnClean;
         AlertsEnabled = current.AlertsEnabled;
         ScanScheduleEnabled = current.ScanScheduleEnabled;
@@ -85,6 +86,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool MinimizeToTray { get; set; }
+
+    [ObservableProperty]
+    public partial bool TrayShowsMemory { get; set; }
 
     [ObservableProperty]
     public partial bool NotifyOnClean { get; set; }
@@ -178,6 +182,14 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         _startup.SetOpenWithoutPrompt(value);
         _settings.Update(s => s with { OpenWithoutPrompt = value });
+    }
+
+    partial void OnTrayShowsMemoryChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _settings.Update(s => s with { TrayShowsMemory = value });
+        }
     }
 
     partial void OnMinimizeToTrayChanged(bool value)

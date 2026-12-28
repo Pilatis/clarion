@@ -96,7 +96,7 @@ public partial class App : Application
         // pela tarefa do Agendador quando o Clarion já está em Arquivos de Programas).
         var startup = _services.GetRequiredService<StartupService>();
         Attempt(() => startup.SetOpenWithoutPrompt(settings.Current.OpenWithoutPrompt));
-        Attempt(() => startup.SetEnabled(settings.Current.StartWithWindows));
+        Attempt(() => ApplyAlwaysOn(settings, startup));
 
         var monitor = _services.GetRequiredService<MemoryMonitor>();
         Attempt(() => _services.GetRequiredService<AutoCleanService>());
@@ -274,6 +274,27 @@ public partial class App : Application
         return services.BuildServiceProvider();
     }
 
+    /// <summary>
+    /// O Clarion fica sempre rodando para medir: abre com o Windows e continua na bandeja ao
+    /// fechar. Quem instalou antes disso ganha os dois ligados uma vez. Se a pessoa desligou o
+    /// Clarion na lista de inicialização do Windows, isso vale e a opção do Clarion acompanha.
+    /// </summary>
+    private static void ApplyAlwaysOn(SettingsService settings, StartupService startup)
+    {
+        if (!settings.Current.AlwaysOnDefaultsApplied)
+        {
+            settings.Update(s => s with { StartWithWindows = true, MinimizeToTray = true, AlwaysOnDefaultsApplied = true });
+        }
+
+        if (settings.Current.StartWithWindows && StartupService.IsDisabledByWindows())
+        {
+            settings.Update(s => s with { StartWithWindows = false });
+            return; // fica na lista do Windows, desligado, para dar para ligar por lá também
+        }
+
+        startup.SetEnabled(settings.Current.StartWithWindows);
+    }
+
     private void SetUpTray(MainViewModel main, MemoryMonitor monitor, ThemeService theme, SettingsService settings)
     {
         var memory = main.Memory;
@@ -301,7 +322,11 @@ public partial class App : Application
             tray.Update(
                 snapshot.UsedPercent,
                 theme.IsDark,
+                settings.Current.TrayShowsMemory,
                 $"Clarion · memória {snapshot.UsedPercent:0}% ({ByteSize.Format(snapshot.UsedBytes)} de {ByteSize.Format(snapshot.TotalBytes)})"));
+
+        tray.SetShowsMemory(settings.Current.TrayShowsMemory);
+        settings.Changed += (_, s) => Dispatcher.BeginInvoke(() => tray.SetShowsMemory(s.TrayShowsMemory));
 
         memory.AutoCleaned += (_, result) =>
         {

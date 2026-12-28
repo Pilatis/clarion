@@ -1,4 +1,6 @@
+using Clarion.Core.Hardware;
 using Clarion.Core.Health;
+using Clarion.Core.Security;
 
 namespace Clarion.Core.Tests;
 
@@ -72,5 +74,23 @@ public class HealthScoreTests
         var report = HealthScore.Evaluate(new HealthInput(disk, memory, -5));
 
         Assert.InRange(report.Score, 0, 100);
+    }
+
+    [Fact]
+    public void Failing_disk_outranks_everything()
+    {
+        var report = HealthScore.Evaluate(new HealthInput(0.2, 20, 0, ProtectionState.ThreatFound, PartState.Critical));
+
+        Assert.Equal(HealthScore.FailingDiskCeiling, report.Score);
+        Assert.Equal((HealthLevel.Poor, HealthIssue.DiskFailing), (report.Level, report.MainIssue));
+    }
+
+    [Fact]
+    public void Disk_in_attention_costs_a_little_and_unknown_costs_nothing()
+    {
+        var worn = HealthScore.Evaluate(new HealthInput(0.2, 20, 0, Disks: PartState.Attention));
+
+        Assert.Equal((100 - HealthScore.WornDiskPenalty, HealthIssue.DiskWorn), (worn.Score, worn.MainIssue));
+        Assert.Equal(100, HealthScore.Evaluate(new HealthInput(0.2, 20, 0, Disks: PartState.Unknown)).Score);
     }
 }

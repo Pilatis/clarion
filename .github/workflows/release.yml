@@ -1,10 +1,14 @@
 name: Publicar versão
 
-# Roda quando uma tag "v1.2.3" é enviada. Compila, testa, gera o instalador e cria a versão
-# nas Releases do GitHub. O Clarion instalado procura essas versões para se atualizar.
+# Roda quando a versão em Directory.Build.props muda na main (ou uma tag "v1.2.3" é enviada).
+# Se essa versão ainda não foi publicada, testa, gera o instalador e cria a versão nas
+# Releases do GitHub. O Clarion instalado procura essas versões para se atualizar.
 on:
   push:
+    branches: [main]
+    paths: [Directory.Build.props, .github/workflows/release.yml]
     tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -19,25 +23,40 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Versão a partir da tag
+      - name: Versão
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            sed -i "s:<Version>.*</Version>:<Version>$VERSION</Version>:" Directory.Build.props
+          else
+            VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          sed -i "s:<Version>.*</Version>:<Version>$VERSION</Version>:" Directory.Build.props
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "A versão $VERSION já foi publicada."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Testar
+        if: steps.version.outputs.publish == 'true'
         run: dotnet test Clarion.slnx --configuration Release
 
       - name: Gerar o instalador
+        if: steps.version.outputs.publish == 'true'
         run: bash tools/gerar_instalador.sh
 
       - name: Publicar nas Releases
+        if: steps.version.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           NOTES="notas/v$VERSION.md"
           if [ -f "$NOTES" ]; then ARGS=(--notes-file "$NOTES"); else ARGS=(--generate-notes); fi
-          gh release create "$GITHUB_REF_NAME" "artifacts/Clarion-Setup-$VERSION.exe" \
-            --title "Clarion $VERSION" "${ARGS[@]}"
+          gh release create "v$VERSION" "artifacts/Clarion-Setup-$VERSION.exe" \
+            --target "$GITHUB_SHA" --title "Clarion $VERSION" "${ARGS[@]}"

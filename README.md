@@ -23,6 +23,16 @@ Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em 
 - Avisa pela bandeja quando algo precisa de atenção. Dá para desligar por 1 hora, até reiniciar ou até ligar de novo; o antivírus do Windows continua ligado.
 - Quem encontra e remove vírus é o Defender. O Clarion faz os pedidos a ele e aponta o que vale conferir.
 
+**Saúde do PC**
+
+- Lê direto de cada disco a vida que resta no SSD, a temperatura, as horas de uso, os dados gravados e os setores com defeito (NVMe, SATA e a maioria dos adaptadores USB).
+- Avisa pela bandeja quando um disco dá sinais de que pode parar, e faz a cópia dos arquivos dele para outro lugar.
+- Mostra a temperatura da placa de vídeo, a saúde da bateria do notebook e o que o Windows registrou nos últimos 30 dias: desligamentos inesperados, telas azuis e erros de disco ou de peças.
+- Configuração completa em um desenho da placa-mãe: processador, memória e encaixes livres, vídeo, discos, monitores, rede, som, Windows e segurança.
+- Ficha técnica em PDF ou texto. Números de série, nome do PC e endereços de rede só entram se você marcar.
+- Histórico de temperatura e desgaste de 24 horas, 7 e 30 dias, guardado só no PC.
+- O que uma peça não informa aparece como "Não informado". O app não estima nem inventa números, e não instala driver para medir.
+
 **Limpeza de armazenamento**
 
 - Analisa temporários do usuário e do Windows, Lixeira, cache de miniaturas, relatórios de erro e cache do Windows Update.
@@ -126,7 +136,7 @@ Rodar os testes:
 dotnet test
 ```
 
-Conferir as medições da conexão contra os contadores do Windows (precisa de administrador e internet):
+Conferir as medições da conexão e a leitura das peças contra o próprio Windows (precisa de administrador e internet):
 
 ```powershell
 dotnet test tests/Clarion.Windows.Tests

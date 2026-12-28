@@ -22,6 +22,10 @@ public class ClariBrainTests
     [InlineData("limpar o lixo", "limpar")]
     [InlineData("isso apaga meus arquivos?", "seguro")]
     [InlineData("o chrome tá com muito cache", "navegador")]
+    [InlineData("qual a vida do ssd?", "pecas")]
+    [InlineData("quero a ficha técnica do pc", "pecas")]
+    [InlineData("ver a saúde do pc", "pecas")]
+    [InlineData("o disco está cheio", "disco")]
     [InlineData("valeu!", "obrigado")]
     [InlineData("conta uma piada", "piada")]
     public void Understands_common_requests(string text, string topic) => Assert.Equal(topic, ClariBrain.Classify(text));

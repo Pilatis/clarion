@@ -3,10 +3,12 @@ using System.Windows;
 using System.Windows.Threading;
 using Clarion.App.Services;
 using Clarion.App.Services.Connection;
+using Clarion.App.Services.Hardware;
 using Clarion.App.ViewModels;
 using Clarion.App.Views;
 using Clarion.Core.Cleaning;
 using Clarion.Core.Formatting;
+using Clarion.Core.Hardware;
 using Clarion.Core.IO;
 using Clarion.Core.Memory;
 using Clarion.Core.Network;
@@ -246,6 +248,11 @@ public partial class App : Application
         services.AddSingleton<ConnectionMonitor>();
         services.AddSingleton<ConnectionViewModel>();
 
+        services.AddSingleton(_ => new HardwareStore(Path.Combine(dataFolder, "saude.json")));
+        services.AddSingleton<IHardwareProbe, HardwareProbe>();
+        services.AddSingleton<HardwareMonitor>();
+        services.AddSingleton<HardwareViewModel>();
+
         services.AddSingleton<CleanupViewModel>();
         services.AddSingleton<MemoryViewModel>();
         services.AddSingleton<HomeViewModel>();
@@ -343,6 +350,7 @@ public partial class App : Application
         Attempt(PreloadDrivers);
         Attempt(() => SetUpProtection(main, tray));
         Attempt(() => SetUpConnection(main, settings, tray));
+        Attempt(() => SetUpHardware(main, tray));
         Attempt(() => SetUpUpdates(main, tray));
     }
 
@@ -379,6 +387,18 @@ public partial class App : Application
             main.Navigate(alert.Page);
         });
         protection.Start();
+    }
+
+    /// <summary>Acompanha a saúde das peças e avisa pela bandeja antes de um disco parar.</summary>
+    private void SetUpHardware(MainViewModel main, TrayService tray)
+    {
+        var monitor = _services!.GetRequiredService<HardwareMonitor>();
+        monitor.AlertRaised += (_, alert) => Dispatcher.BeginInvoke(() => tray.Notify(alert.Title, alert.Message, () =>
+        {
+            ShowWindow();
+            main.Hardware.OpenCommand.Execute(null);
+        }));
+        monitor.Start();
     }
 
     /// <summary>Acompanha a internet: avisa quedas pela bandeja e, antes disso, arruma o que ficou pela metade.</summary>

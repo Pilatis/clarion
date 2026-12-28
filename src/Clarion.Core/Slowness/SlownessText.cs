@@ -146,8 +146,16 @@ public static class SlownessText
     /// <summary>O número e o que ele quer dizer, em uma linha.</summary>
     public static string Line(SlownessArea area, SlownessReading reading)
     {
-        var separator = area is SlownessArea.Memory or SlownessArea.Startup ? ", " : " ";
-        return $"{Value(area, reading)}{separator}{Detail(area, reading)}";
+        ArgumentNullException.ThrowIfNull(reading);
+        var continues = area switch
+        {
+            SlownessArea.Processor => reading.Processor is not null,
+            SlownessArea.Disk => reading.Disk?.ActivePercent is not null,
+            SlownessArea.Startup => reading.Startup is { BootTime: null },
+            SlownessArea.Internet => reading.Internet is { IsDown: true } or { PingMs: not null },
+            _ => false,
+        };
+        return $"{Value(area, reading)}{(continues ? " " : ", ")}{Detail(area, reading)}";
     }
 
     private static string ExplainProcessor(SlownessReason reason, SlownessReading reading)

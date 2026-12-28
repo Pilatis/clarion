@@ -46,6 +46,14 @@ public class SlownessDiagnosisTests
     }
 
     [Fact]
+    public void One_line_joins_the_number_and_its_meaning()
+    {
+        Assert.Equal("40% de uso médio", SlownessText.Line(SlownessArea.Processor, Calm with { Processor = new ProcessorReading(40) }));
+        Assert.Equal("5 programas abrem com o Windows", SlownessText.Line(SlownessArea.Startup, Calm with { Startup = new StartupReading(5, 0, 0) }));
+        Assert.Equal("Não medido, o Windows não informou", SlownessText.Line(SlownessArea.Internet, Calm with { Internet = null }));
+    }
+
+    [Fact]
     public void Missing_part_is_told_even_when_the_rest_is_fine()
     {
         var report = SlownessDiagnosis.From(Calm with { Disk = null });

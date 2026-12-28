@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Globalization;
+using System.Management;
 using System.Windows.Threading;
 using Clarion.App.Services.Slowness;
 using Clarion.Core.Slowness;
@@ -14,24 +14,27 @@ public class SlownessNumbersTests(ITestOutputHelper output)
     private static readonly string s_drive = Path.GetPathRoot(Path.GetTempPath())!.TrimEnd('\\');
 
     [Fact]
-    public async Task Counters_match_what_powershell_shows_for_the_same_seconds()
+    public async Task Disk_activity_matches_the_raw_windows_count_for_the_same_seconds()
     {
-        const int Seconds = 8;
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(9));
+        var writing = Task.Run(() => WriteUntil(stop.Token));
+        RawIdle();
+
+        var before = RawIdle();
         using var counters = WindowsCounters.Start(s_drive);
         Assert.NotNull(counters);
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(Seconds + 6));
-        var writing = Task.Run(() => WriteUntil(stop.Token));
-
-        // O PowerShell demora para abrir; o uso do disco é constante, então as duas médias se comparam.
-        var windows = await Task.Run(() => Counter($@"\LogicalDisk({s_drive})\% Idle Time", Seconds));
+        await Task.Delay(TimeSpan.FromSeconds(6));
         counters.Finish();
-        var idle = counters.Read(WindowsCounter.DiskIdle);
-        output.WriteLine($"livre: Clarion {idle:0.0}%, PowerShell {windows:0.0}%");
-        output.WriteLine($"resposta {counters.Read(WindowsCounter.DiskResponse) * 1000:0.00} ms; páginas {counters.Read(WindowsCounter.PagesInput):0.0}/s; velocidade {counters.Read(WindowsCounter.ProcessorSpeed):0.0}%");
+        var after = RawIdle();
         await writing;
 
+        var idle = counters.Read(WindowsCounter.DiskIdle);
+        var windows = 100.0 * (after.Idle - before.Idle) / (after.Time - before.Time);
+        output.WriteLine($"livre: Clarion {idle:0.00}%, Windows {windows:0.00}%");
+        output.WriteLine($"resposta {counters.Read(WindowsCounter.DiskResponse) * 1000:0.00} ms; páginas {counters.Read(WindowsCounter.PagesInput):0.0}/s; velocidade {counters.Read(WindowsCounter.ProcessorSpeed):0.0}%");
+
         Assert.NotNull(idle);
-        Assert.InRange(idle.Value, windows - 20, windows + 20);
+        Assert.InRange(idle.Value, windows - 5, windows + 5);
         Assert.InRange(counters.Read(WindowsCounter.DiskResponse)!.Value, 0.000001, 1);
         Assert.NotNull(counters.Read(WindowsCounter.PagesInput));
         Assert.InRange(counters.Read(WindowsCounter.ProcessorSpeed)!.Value, 1, 1000);
@@ -157,12 +160,12 @@ public class SlownessNumbersTests(ITestOutputHelper output)
         }
     }
 
-    private static double Counter(string path, int seconds)
+    /// <summary>O tempo parado do disco e o relógio, como o Windows guarda, sem conta nenhuma (WMI, unidades de 100 ns).</summary>
+    private static (ulong Idle, ulong Time) RawIdle()
     {
-        var script = $"((Get-Counter '{path}' -SampleInterval {seconds} -MaxSamples 1).CounterSamples[0].CookedValue).ToString([cultureinfo]::InvariantCulture)";
-        using var shell = Process.Start(new ProcessStartInfo("powershell", $"-NoProfile -Command \"{script}\"") { RedirectStandardOutput = true })!;
-        var text = shell.StandardOutput.ReadToEnd();
-        shell.WaitForExit();
-        return double.Parse(text.Trim(), CultureInfo.InvariantCulture);
+        using var search = new ManagementObjectSearcher(
+            $"SELECT PercentIdleTime, Timestamp_Sys100NS FROM Win32_PerfRawData_PerfDisk_LogicalDisk WHERE Name = '{s_drive}'");
+        using var disk = search.Get().Cast<ManagementObject>().Single();
+        return ((ulong)disk["PercentIdleTime"], (ulong)disk["Timestamp_Sys100NS"]);
     }
 }

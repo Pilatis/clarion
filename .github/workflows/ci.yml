@@ -24,6 +24,9 @@ jobs:
       - name: Testar
         run: dotnet test --configuration Release --no-build --verbosity normal
 
+      - name: Conferir as medições da conexão neste Windows
+        run: dotnet test tests/Clarion.Windows.Tests --configuration Release --logger "console;verbosity=detailed"
+
       - name: Publicar executável
         run: >
           dotnet publish src/Clarion.App/Clarion.App.csproj

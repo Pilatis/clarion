@@ -36,6 +36,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("protecao", "Proteção", "\uEA18", home.Protection),
             new NavItem("limpeza", "Limpeza", "\uE74D", cleanup),
             new NavItem("memoria", "Memória", "\uE9D2", memory),
+            new NavItem("conexao", "Conexão", "\uE701", connection),
             tools,
             new NavItem("analise", "Análise", "\uE9D9", analytics),
             new NavItem("configuracoes", "Configurações", "\uE713", settings, IsFooter: true),
@@ -48,7 +49,6 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("processos", "Processos", "\uE7F4", processes),
             new NavItem("inicializacao", "Inicialização", "\uE7E8", startup),
             new NavItem("drivers", "Drivers", "\uE772", drivers),
-            new NavItem("conexao", "Conexão", "\uE701", connection),
         ];
         Tools.SetTools(ToolPages, new Dictionary<string, string>
         {
@@ -58,7 +58,6 @@ public sealed partial class MainViewModel : ObservableObject
             ["processos"] = "O que está rodando agora e quanto cada um usa.",
             ["inicializacao"] = "O que abre junto com o Windows e deixa o PC lento para ligar.",
             ["drivers"] = "Drivers antigos, sem assinatura ou com problema, e onde atualizar.",
-            ["conexao"] = "Acha onde a internet trava, otimiza o Wi-Fi e mostra as quedas.",
         });
         _tools = tools;
         SelectedItem = Items[0];

@@ -213,5 +213,5 @@ public class DiagnosisTests
     [InlineData("::1", false)]
     [InlineData("::ffff:192.168.0.2", false)]
     public void Home_traffic_does_not_count_as_internet(string address, bool internet) =>
-        Assert.Equal(internet, TrafficMeter.IsInternet(IPAddress.Parse(address)));
+        Assert.Equal(internet, TrafficMeter.IsInternet(IPAddress.Parse(address), IPAddress.Parse(address.Contains(':', StringComparison.Ordinal) && !address.StartsWith("::ffff:", StringComparison.Ordinal) ? "2804:14c:1:2::10" : "192.168.0.10")));
 }

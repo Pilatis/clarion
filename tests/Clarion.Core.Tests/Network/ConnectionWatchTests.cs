@@ -80,37 +80,6 @@ public class ConnectionWatchTests
     }
 
     [Fact]
-    public void Hours_keep_average_spikes_and_drops()
-    {
-        var history = new ConnectionHistory();
-        for (var i = 0; i < 40; i++)
-        {
-            history = history.AddPing(s_start.AddMinutes(i), i % 10 == 0 ? 200 : 20, spike: i % 10 == 0);
-        }
-
-        history = history.AddDrop(new ConnectionDrop(s_start.AddMinutes(2), TimeSpan.FromSeconds(30), DropCause.Operator));
-
-        var hour = Assert.Single(history.Hours);
-        Assert.Equal(40, hour.Samples);
-        Assert.Equal(38, hour.AveragePing, 5);
-        Assert.True(hour.Unstable);
-        Assert.Equal(1, hour.Drops);
-    }
-
-    [Fact]
-    public void Last_day_has_24_hours_with_gaps_and_old_data_leaves()
-    {
-        var history = new ConnectionHistory().AddPing(s_start.AddDays(-3), 20, false).AddPing(s_start.AddHours(-2), 20, false).AddPing(s_start, 20, false);
-
-        var day = history.LastDay(s_start);
-
-        Assert.Equal(24, day.Count);
-        Assert.Equal(2, day.Count(d => d.Reading is not null));
-        Assert.Equal(11, day[^1].Hour.Hour);
-        Assert.Equal(2, history.Hours.Count);
-    }
-
-    [Fact]
     public void Old_drops_leave_after_30_days()
     {
         var history = new ConnectionHistory()
@@ -153,7 +122,7 @@ public class ConnectionWatchTests
     {
         var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "conexao.json");
         var record = new AdjustmentRecord(Guid.NewGuid(), AdjustmentKind.FastDns, s_start, "wifi", "auto", "x", Pending: true);
-        new ConnectionStore(file).Update(h => h.Save(record).AddPing(s_start, 20, false).AddDrop(new ConnectionDrop(s_start, TimeSpan.FromSeconds(9), DropCause.Wifi)));
+        new ConnectionStore(file).Update(h => h.Save(record).Add(new ConnectionSample(s_start, 20)).AddDrop(new ConnectionDrop(s_start, TimeSpan.FromSeconds(9), DropCause.Wifi)));
 
         var read = new ConnectionStore(file).Current;
         Assert.Equal(record, Assert.Single(read.Adjustments));

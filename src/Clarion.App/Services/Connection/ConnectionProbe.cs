@@ -38,6 +38,10 @@ public sealed partial class ConnectionProbe(TimeProvider time) : IConnectionProb
     private const int PingTimeout = 1000;
     private const int DnsTimeout = 1000;
 
+    /// <summary>Endereço que as olhadas medem. Só troca se ele parar de responder e o outro não.</summary>
+    private int _target;
+    private int _silences;
+
     public AdapterInfo? FindAdapter() => AdapterInfo.Find();
 
     public WifiSignal? ReadSignal(AdapterInfo adapter)
@@ -62,10 +66,28 @@ public sealed partial class ConnectionProbe(TimeProvider time) : IConnectionProb
         }
 
         var router = adapter.Gateway is { } gateway ? PingAsync(gateway) : Task.FromResult<double?>(null);
-        var internet = await PingAsync(s_targets[0]).ConfigureAwait(false) ?? await PingAsync(s_targets[1]).ConfigureAwait(false);
+        var internet = await PingAsync(s_targets[_target]).ConfigureAwait(false);
+        var online = internet is not null;
+        if (online)
+        {
+            _silences = 0;
+        }
+        else
+        {
+            // O outro endereço só diz se há internet: misturar os dois tempos esconderia a perda.
+            var other = await PingAsync(s_targets[1 - _target]).ConfigureAwait(false) is not null;
+            if (other && ++_silences >= ConnectionRecorder.BlockedAfter)
+            {
+                (_target, _silences) = (1 - _target, 0);
+            }
+
+            cancellation.ThrowIfCancellationRequested();
+            online = other || await CanConnectAsync(cancellation).ConfigureAwait(false);
+        }
+
         cancellation.ThrowIfCancellationRequested();
-        var online = internet is not null || await CanConnectAsync(cancellation).ConfigureAwait(false);
-        return new ConnectionGlance(now, true, adapter.IsWifi, await router.ConfigureAwait(false) is not null, online, internet);
+        return new ConnectionGlance(
+            now, true, adapter.IsWifi, await router.ConfigureAwait(false) is not null, online, internet, adapter.ReadBytes(), ReadSignal(adapter)?.QualityPercent);
     }
 
     public async Task<PathReading> PingRouterAsync(AdapterInfo? adapter, TimeSpan duration, CancellationToken cancellation)

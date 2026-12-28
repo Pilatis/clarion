@@ -6,8 +6,11 @@ namespace Clarion.Core.Network;
 /// <param name="IsWifi">A rede é Wi-Fi.</param>
 /// <param name="RouterReplied">O roteador respondeu.</param>
 /// <param name="Online">A internet respondeu.</param>
-/// <param name="PingMs">Tempo de resposta da internet, se respondeu ao ping.</param>
-public sealed record ConnectionGlance(DateTimeOffset When, bool LinkUp, bool IsWifi, bool RouterReplied, bool Online, double? PingMs);
+/// <param name="PingMs">Tempo de resposta da internet, se respondeu ao ping. Vem sempre do mesmo endereço, para os números serem comparáveis.</param>
+/// <param name="Bytes">Contador do adaptador neste instante.</param>
+/// <param name="Signal">Sinal do Wi-Fi, de 0 a 100.</param>
+public sealed record ConnectionGlance(
+    DateTimeOffset When, bool LinkUp, bool IsWifi, bool RouterReplied, bool Online, double? PingMs, AdapterBytes? Bytes = null, int? Signal = null);
 
 /// <summary>
 /// Acompanha a conexão e reconhece quedas. Uma olhada sem resposta não é queda: precisa de três

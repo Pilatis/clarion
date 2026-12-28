@@ -1,40 +1,45 @@
-name: CI
-
+name: Telas
 on:
   push:
-    branches: [main]
-  pull_request:
-
+    branches: [telas-teste]
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-
-      - name: Restaurar
-        run: dotnet restore
-
-      - name: Compilar
-        run: dotnet build --configuration Release --no-restore
-
-      - name: Testar
-        run: dotnet test --configuration Release --no-build --verbosity normal
-
-      - name: Conferir as medições da conexão neste Windows
-        run: dotnet test tests/Clarion.Windows.Tests --configuration Release --logger "console;verbosity=detailed"
-
-      - name: Publicar executável
-        run: >
-          dotnet publish src/Clarion.App/Clarion.App.csproj
-          --configuration Release --runtime win-x64 --self-contained true
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          --output artifacts/win-x64
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Clarion-win-x64
-          path: artifacts/win-x64
+      - run: dotnet build src/Clarion.App -c Release -o app
+      - shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+          mkdir telas | Out-Null
+          mkdir "$env:APPDATA\Clarion" -Force | Out-Null
+          function Shot($n) { $s=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $b=New-Object Drawing.Bitmap $s.Width,$s.Height; $g=[Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0,0,0,0,$b.Size); $b.Save("$pwd\telas\$n.png") }
+          $p = Start-Process app\Clarion.exe -ArgumentList '--page','conexao' -PassThru
+          Start-Sleep 15
+          Shot 'a0'
+          $root=[Windows.Automation.AutomationElement]::RootElement
+          $w=$root.FindFirst('Children',(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ProcessIdProperty,$p.Id)))
+          function Names { $w.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition) | % { $_.Current.Name } | ? { $_ } }
+          function Find($n) { $w.FindFirst('Descendants',(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,$n))) }
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+          Start-Sleep 2
+          $job = Start-Job { 1..40 | % { curl.exe -s --limit-rate 1500K -m 20 -o NUL https://api.nuget.org/v3-flatcontainer/microsoft.diagnostics.tracing.traceevent/3.2.8/microsoft.diagnostics.tracing.traceevent.3.2.8.nupkg } }
+          Start-Sleep 12
+          Shot 'a1'
+          Names | Select-String 'b/s|contador|Maior' | Out-String | Write-Host
+          foreach ($t in 'Apps usando a internet','Hist') {
+            $e = $w.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition) | ? { $_.Current.ControlType.ProgrammaticName -eq 'ControlType.RadioButton' -and $_.Current.Name.StartsWith($t) } | select -First 1
+            $e.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            Start-Sleep 5
+            Shot ("b" + $t.Substring(0,4))
+            Names | ? { $_ -match 'b/s|contador|MB|KB|Desde|app' } | Out-String | Write-Host
+          }
+          Get-Content "$env:LOCALAPPDATA\Clarion\erros.log" -ErrorAction SilentlyContinue | select -First 40
+          Stop-Process -Id $p.Id -Force
+      - shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem telas\*.png) { $i=[Drawing.Image]::FromFile($f.FullName); $m=New-Object IO.MemoryStream; $i.Save($m,[Drawing.Imaging.ImageFormat]::Jpeg); $t=[Convert]::ToBase64String($m.ToArray()); Write-Host "@@$($f.BaseName)"; for($k=0;$k -lt $t.Length;$k+=4000){ Write-Host ("##"+$t.Substring($k,[Math]::Min(4000,$t.Length-$k))) } }

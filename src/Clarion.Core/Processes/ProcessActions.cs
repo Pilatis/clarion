@@ -27,6 +27,9 @@ public interface IProcessActions
 
     ProcessActionResult SetPriority(string processName, ProgramPriority priority);
 
+    /// <summary>Todos os processos do programa já cedem a vez para os outros.</summary>
+    bool HasLowPriority(string processName);
+
     /// <summary>Indica se o programa pode ser finalizado por aqui.</summary>
     bool CanEnd(string processName);
 }

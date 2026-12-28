@@ -15,7 +15,7 @@ public sealed record ToolItem(NavItem Nav, string Description, int Index)
 
 /// <summary>
 /// Página "Ferramentas": reúne o que não precisa ficar no menu lateral o tempo todo
-/// (arquivos pesados, duplicados, programas, processos, inicialização e drivers).
+/// (saúde do PC, arquivos pesados, duplicados, programas, processos, inicialização e drivers).
 /// </summary>
 public sealed partial class ToolsViewModel(Action<string> navigate) : ObservableObject
 {

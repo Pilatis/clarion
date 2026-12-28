@@ -16,6 +16,7 @@ public sealed partial class MainViewModel : ObservableObject
         ProgramsViewModel programs,
         DriversViewModel drivers,
         ConnectionViewModel connection,
+        HardwareViewModel hardware,
         AnalyticsViewModel analytics,
         ProcessesViewModel processes,
         StartupViewModel startup,
@@ -26,6 +27,7 @@ public sealed partial class MainViewModel : ObservableObject
         Cleanup = cleanup;
         Memory = memory;
         Connection = connection;
+        Hardware = hardware;
         _largeFiles = largeFiles;
         _settings = settings;
         Tools = new ToolsViewModel(Navigate);
@@ -43,6 +45,7 @@ public sealed partial class MainViewModel : ObservableObject
         ];
         ToolPages =
         [
+            new NavItem("saude", "Saúde do PC", "\uE95E", hardware),
             new NavItem("arquivos", "Arquivos pesados", "\uEDA2", largeFiles),
             new NavItem("duplicados", "Duplicados", "\uE8C8", duplicates),
             new NavItem("programas", "Programas", "\uE71D", programs),
@@ -50,8 +53,10 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("inicializacao", "Inicialização", "\uE7E8", startup),
             new NavItem("drivers", "Drivers", "\uE772", drivers),
         ];
+        _homePages = [new NavItem("lento", "Por que meu PC está lento?", "\uE9D9", home.Slowness)];
         Tools.SetTools(ToolPages, new Dictionary<string, string>
         {
+            ["saude"] = "Vida e temperatura dos discos, todas as peças do PC e a ficha técnica.",
             ["arquivos"] = "Mapa do que mais ocupa o disco, com origem de cada arquivo.",
             ["duplicados"] = "Fotos, vídeos e downloads repetidos. Uma cópia sempre fica.",
             ["programas"] = "Desinstala programas e mostra as sobras que ficaram.",
@@ -63,6 +68,8 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedItem = Items[0];
         CurrentPage = Items[0];
         home.NavigateRequested += (_, key) => Navigate(key);
+        home.Slowness.CommandRequested += async (_, command) => await RunAsync(command);
+        hardware.NavigateRequested += (_, key) => Navigate(key);
         analytics.NavigateRequested += (_, key) => Navigate(key);
         _commands = BuildCommands();
         Tour = new TourViewModel(settingsService, Navigate, () => RunAsync("analisar-lixo"));
@@ -96,6 +103,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public ConnectionViewModel Connection { get; }
 
+    public HardwareViewModel Hardware { get; }
+
     /// <summary>Itens do menu lateral.</summary>
     public IReadOnlyList<NavItem> Items { get; }
 
@@ -103,6 +112,9 @@ public sealed partial class MainViewModel : ObservableObject
     public IReadOnlyList<NavItem> ToolPages { get; }
 
     public ToolsViewModel Tools { get; }
+
+    /// <summary>Páginas que abrem a partir do Início e não ocupam lugar no menu.</summary>
+    private readonly IReadOnlyList<NavItem> _homePages;
 
     private readonly NavItem _tools;
     private bool _syncing;
@@ -132,7 +144,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void Navigate(string key)
     {
-        var item = Items.FirstOrDefault(i => i.Key == key) ?? ToolPages.FirstOrDefault(i => i.Key == key);
+        var item = Items.Concat(ToolPages).Concat(_homePages).FirstOrDefault(i => i.Key == key);
         if (item is null)
         {
             return;
@@ -140,7 +152,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         CurrentPage = item;
         _syncing = true;
-        SelectedItem = ToolPages.Contains(item) ? _tools : item;
+        SelectedItem = ToolPages.Contains(item) ? _tools : _homePages.Contains(item) ? Items[0] : item;
         _syncing = false;
     }
 
@@ -255,6 +267,14 @@ public sealed partial class MainViewModel : ObservableObject
                 }
 
                 break;
+            case "por-que-lento":
+                Navigate("lento");
+                if (Home.Slowness.MeasureCommand.CanExecute(null))
+                {
+                    await Home.Slowness.MeasureCommand.ExecuteAsync(null);
+                }
+
+                break;
             case "verificar-virus":
                 Navigate("protecao");
                 if (Home.Protection.ScanQuickCommand.CanExecute(null))
@@ -279,6 +299,23 @@ public sealed partial class MainViewModel : ObservableObject
                     Connection.AskRepairCommand.Execute(null);
                 }
 
+                break;
+            case "conferir-pecas":
+                Navigate("saude");
+                Hardware.Tab = HardwareTab.Health;
+                if (Hardware.CheckCommand.CanExecute(null))
+                {
+                    await Hardware.CheckCommand.ExecuteAsync(null);
+                }
+
+                break;
+            case "configuracao-pc":
+                Hardware.Tab = HardwareTab.Specs;
+                Navigate("saude");
+                break;
+            case "ficha-tecnica":
+                Navigate("saude");
+                await Hardware.OpenSheetCommand.ExecuteAsync(null);
                 break;
             case "arquivos-pesados":
                 Navigate("arquivos");
@@ -333,10 +370,14 @@ public sealed partial class MainViewModel : ObservableObject
         "liberar-memoria" => "\uE945",
         "limpeza-rapida" => "\uE74D",
         "analisar-lixo" => "\uE721",
+        "por-que-lento" => "\uE9D9",
         "verificar-virus" => "\uEA18",
         "arquivos-pesados" => "\uEDA2",
         "testar-conexao" => "\uE701",
         "reparar-internet" => "\uE90F",
+        "conferir-pecas" => "\uE95E",
+        "configuracao-pc" => "\uE950",
+        "ficha-tecnica" => "\uE8A5",
         "tema" => "\uE793",
         "tour" => "\uE897",
         "chat" => "\uE8BD",
@@ -350,10 +391,14 @@ public sealed partial class MainViewModel : ObservableObject
             new("limpeza-rapida", "Limpeza rápida", "Ações", "limpar lixo temporarios rapido", "Ctrl+L"),
             new("liberar-memoria", "Liberar memória agora", "Ações", "ram otimizar memoria", "Ctrl+M"),
             new("analisar-lixo", "Analisar lixo", "Ações", "temporarios cache navegador lixeira"),
+            new("por-que-lento", "Por que meu PC está lento?", "Ações", "lento devagar travando trava lag demora desempenho diagnostico"),
             new("verificar-virus", "Verificar vírus (rápida)", "Ações", "virus antivirus malware defender protecao ameaca"),
             new("arquivos-pesados", "Analisar arquivos pesados", "Ações", "disco espaco grandes mapa"),
             new("testar-conexao", "Testar a conexão", "Ações", "internet wifi wi-fi ping lento caindo rede velocidade"),
             new("reparar-internet", "Reparar a internet", "Ações", "sem internet caiu wifi conexao rede consertar"),
+            new("conferir-pecas", "Conferir a saúde das peças", "Ações", "saude pc disco ssd hd temperatura vida defeito smart bateria"),
+            new("configuracao-pc", "Ver a configuração do PC", "Ações", "pecas hardware processador placa de video memoria placa mae componentes"),
+            new("ficha-tecnica", "Baixar a ficha técnica do PC", "Ações", "pdf especificacoes configuracao vender suporte pecas"),
             new("tema", "Alternar tema claro e escuro", "Ações", "tema escuro claro aparencia"),
             new("tour", "Ver o tour da Clari", "Ajuda", "ajuda tutorial boas vindas como usar clari"),
             new("chat", "Conversar com a Clari", "Ajuda", "chat conversa assistente ajuda clari perguntar"),

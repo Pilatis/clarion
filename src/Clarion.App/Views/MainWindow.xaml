@@ -203,6 +203,7 @@
     <local:CleaningPopup Grid.ColumnSpan="2" DataContext="{Binding Cleanup}" />
     <local:MemoryPopup Grid.ColumnSpan="2" DataContext="{Binding Memory}" />
     <local:ConnectionPopup Grid.ColumnSpan="2" DataContext="{Binding Connection}" />
+    <local:SheetPopup Grid.ColumnSpan="2" DataContext="{Binding Hardware}" />
 
     <!-- Busca rápida (Ctrl+K) -->
     <Grid x:Name="Palette" Grid.ColumnSpan="2" Visibility="{Binding IsPaletteOpen, Converter={StaticResource BoolToVisibility}}">

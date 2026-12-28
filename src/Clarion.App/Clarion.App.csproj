@@ -23,6 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Clarion.Windows.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Fonts\*.ttf" />
     <Resource Include="Assets\Clarion.ico" />
     <Resource Include="Assets\clarion-horizontal.png" />

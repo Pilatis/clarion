@@ -102,11 +102,6 @@ public class ConnectionNumbersTests(ITestOutputHelper output)
         Assert.NotNull(glance.Bytes);
     }
 
-    private static long WindowsCounter(string adapter)
-    {
-        using var shell = Process.Start(new ProcessStartInfo("powershell", $"-NoProfile -Command \"(Get-NetAdapterStatistics -Name '{adapter}').ReceivedBytes\"") { RedirectStandardOutput = true })!;
-        var text = shell.StandardOutput.ReadToEnd();
-        shell.WaitForExit();
-        return long.Parse(text.Trim(), CultureInfo.InvariantCulture);
-    }
+    private static long WindowsCounter(string adapter) =>
+        long.Parse(PowerShellReference.Ask($"(Get-NetAdapterStatistics -Name '{adapter}').ReceivedBytes"), CultureInfo.InvariantCulture);
 }

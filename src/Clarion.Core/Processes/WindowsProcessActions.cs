@@ -57,6 +57,9 @@ public sealed class WindowsProcessActions : IProcessActions
             return true;
         });
 
+    public bool HasLowPriority(string processName) =>
+        ForEach(processName, p => p.PriorityClass is ProcessPriorityClass.Idle or ProcessPriorityClass.BelowNormal) is { Affected: > 0, Failed: 0 };
+
     private static ProcessActionResult ForEach(string processName, Func<Process, bool> action)
     {
         var affected = 0;

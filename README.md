@@ -2,9 +2,9 @@
 
 ![Clarion](assets/brand/banner.png)
 
-Clarion é um app para Windows que libera espaço em disco e mantém o uso de memória sob controle. Ele junta duas ideias em uma interface limpa: a limpeza de arquivos temporários e caches, e um monitor de RAM com limpeza manual ou automática.
+Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em disco, mantém a memória sob controle, acha arquivos repetidos, ajuda a proteger contra ameaças e melhora a conexão. Tudo numa interface própria, com a Clari, a mascote do app, explicando cada passo.
 
-> Status: versão 0.1, em desenvolvimento. Limpeza de armazenamento e memória funcionando. Arquivos pesados, desempenho e drivers vêm a seguir.
+> Status: versão 0.1, em desenvolvimento ativo. Feito em C# com .NET 10 e WPF.
 
 ## O que ele faz
 
@@ -44,6 +44,32 @@ Clarion é um app para Windows que libera espaço em disco e mantém o uso de me
 - Ranking dos programas que mais consomem, por memória ou CPU, com os processos de cada um somados.
 - Gráfico de rosca com a divisão da memória entre os maiores programas.
 
+**Arquivos pesados**
+
+- Mapa das pastas de um disco, do maior para o menor, e lista dos arquivos que mais ocupam espaço, com filtro por tipo.
+- Diz de onde cada arquivo veio (Downloads, Docker, emulador do Android...) para ficar fácil decidir.
+- Só manda para a Lixeira, nunca apaga direto, e sempre com confirmação.
+
+**Duplicados**
+
+- Acha arquivos idênticos pelo conteúdo, não pelo nome: compara tamanho, uma amostra e por fim o arquivo inteiro (SHA-256).
+- Pastas copiadas inteiras aparecem num cartão só, com "Manter esta pasta" e um botão de Lixeira por cartão, além do botão geral no topo.
+- Deixa de fora o Windows, Arquivos de Programas, dados de programas, jogos, pastas de ferramentas de código (`.git`, `node_modules`, `bin`/`obj`), arquivos de programa e arquivos ocultos ou só na nuvem.
+- Cada grupo sempre mantém uma cópia, e tudo vai para a Lixeira.
+
+**Programas**
+
+- Lista os programas instalados com tamanho e data, e desinstala usando o desinstalador do próprio programa.
+- Depois, procura sobras (pastas que ficaram para trás) com regras conservadoras e só manda para a Lixeira o que você marcar.
+
+**Inicialização**
+
+- O que abre junto com o Windows, com o impacto de cada item, para ligar ou desligar.
+
+**Drivers**
+
+- Lista os drivers do PC por categoria, aponta os antigos, com problema ou sem assinatura, e mostra onde atualizar (site do fabricante ou Windows Update). Nunca instala nada sozinho.
+
 **Processos**
 
 - Lista completa do que está aberto, agrupada por programa, com busca e ordenação por memória, CPU ou nome.
@@ -60,6 +86,12 @@ Clarion é um app para Windows que libera espaço em disco e mantém o uso de me
 - Histórico de 24 horas com quedas e causa provável, aviso pela bandeja e um resumo para mandar ao suporte da operadora.
 - Desinstalar o Clarion devolve a rede ao que era.
 
+**Clari e busca**
+
+- Chat com a Clari, que responde dúvidas sobre o app e oferece as ações certas em botões.
+- Tour de boas-vindas e busca de páginas e ações no topo da janela (Ctrl+K).
+- Análise agendada: analisa o lixo no dia e hora escolhidos e avisa pela bandeja, sem limpar sozinho.
+
 ## Segurança
 
 O app foi feito para nunca apagar o que não deve:
@@ -71,7 +103,9 @@ O app foi feito para nunca apagar o que não deve:
 - Arquivos em uso são pulados, nunca forçados. Caches de navegador só são limpos com o navegador fechado.
 - Histórico e cookies vêm desmarcados. O histórico do Firefox não é oferecido porque fica no mesmo banco que os favoritos.
 - A limpeza de memória nunca encerra processos e ignora processos do sistema.
-- O app abre como administrador, para não pedir permissão a cada ação. Sites, pastas e arquivos abertos por ele abrem sem essa permissão.
+- O app abre como administrador, para não pedir permissão a cada ação. O Windows pergunta uma vez; depois, uma tarefa do Agendador abre o Clarion sem perguntar. Essa tarefa só é criada com o app instalado em Arquivos de Programas, pasta que só administradores alteram.
+- Sites, pastas e arquivos abertos pelo Clarion abrem pelo Explorador, sem a permissão de administrador.
+- Arquivos pesados, duplicados e sobras de programas só vão para a Lixeira, para dar para desfazer.
 
 ## Como rodar
 
@@ -99,7 +133,7 @@ Cada push na `main` também gera o executável pelo GitHub Actions (aba Actions,
 
 ## Instalador
 
-`src/Clarion.Setup` é um instalador próprio, com a identidade do app, feito em WPF sobre o .NET Framework 4.8 (já vem no Windows 10 e 11, então o instalador não precisa de nada antes). Ele instala por usuário em `%LocalAppData%\Programs\Clarion`, sem pedir administrador, cria atalhos no Menu Iniciar e, se o usuário quiser, na Área de Trabalho, e aparece em "Aplicativos instalados" com um desinstalador que também tem a identidade do app.
+`src/Clarion.Setup` é um instalador próprio, com a identidade do app, feito em WPF sobre o .NET Framework 4.8 (já vem no Windows 10 e 11, então o instalador não precisa de nada antes). Ele instala em `Arquivos de Programas\Clarion` (pede administrador uma vez, porque o app roda como administrador), cria atalhos no Menu Iniciar e, se o usuário quiser, na Área de Trabalho, e aparece em "Aplicativos instalados" com um desinstalador que também tem a identidade do app. Versões antigas, que ficavam em `%LocalAppData%\Programs\Clarion`, são levadas para o lugar novo na atualização.
 
 ```bash
 bash tools/gerar_instalador.sh   # gera artifacts/Clarion-Setup-<versão>.exe
@@ -133,7 +167,8 @@ São quatro logos: nome, nome com ícone (horizontal e empilhada) e ícone. Os a
 
 ## Próximos passos
 
-- Atualização automática.
+- Atualização automática pelas versões publicadas aqui no GitHub.
+- Página web do Clarion.
 - Assinatura de código do instalador.
 
 ## Licença

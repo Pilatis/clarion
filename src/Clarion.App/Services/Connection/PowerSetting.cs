@@ -11,20 +11,9 @@ internal static partial class PowerSetting
     /// <summary>Plano em uso e nível: 0 = desempenho máximo, 3 = economia máxima. Nulo se o PC não tem essa opção.</summary>
     public static (Guid Plan, uint Level)? Read()
     {
-        if (PowerGetActiveScheme(0, out var pointer) != 0)
-        {
-            return null;
-        }
-
-        try
-        {
-            var plan = Marshal.PtrToStructure<Guid>(pointer);
-            return PowerReadACValueIndex(0, plan, s_wireless, s_powerSaving, out var level) == 0 && level <= 3 ? (plan, level) : null;
-        }
-        finally
-        {
-            _ = LocalFree(pointer);
-        }
+        return PowerPlan.Active() is { } plan && PowerReadACValueIndex(0, plan, s_wireless, s_powerSaving, out var level) == 0 && level <= 3
+            ? (plan, level)
+            : null;
     }
 
     public static bool Write(Guid plan, uint level)
@@ -35,16 +24,8 @@ internal static partial class PowerSetting
         }
 
         // Reaplicar o plano só se ele for o que está em uso: trocar o plano da pessoa não é o combinado.
-        return Read() is not { } now || now.Plan != plan || PowerSetActiveScheme(0, plan) == 0;
+        return Read() is not { } now || now.Plan != plan || PowerPlan.Use(plan);
     }
-
-    [LibraryImport("powrprof.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial uint PowerGetActiveScheme(IntPtr root, out IntPtr scheme);
-
-    [LibraryImport("powrprof.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial uint PowerSetActiveScheme(IntPtr root, in Guid scheme);
 
     [LibraryImport("powrprof.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -53,8 +34,4 @@ internal static partial class PowerSetting
     [LibraryImport("powrprof.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial uint PowerWriteACValueIndex(IntPtr root, in Guid scheme, in Guid group, in Guid setting, uint value);
-
-    [LibraryImport("kernel32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial IntPtr LocalFree(IntPtr memory);
 }

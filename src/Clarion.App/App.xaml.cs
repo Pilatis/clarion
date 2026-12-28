@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Clarion.App.Services;
 using Clarion.App.Services.Connection;
+using Clarion.App.Services.Slowness;
 using Clarion.App.ViewModels;
 using Clarion.App.Views;
 using Clarion.Core.Cleaning;
@@ -184,7 +185,7 @@ public partial class App : Application
 
     private static string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Clarion");
 
-    private static ServiceProvider ConfigureServices()
+    internal static ServiceProvider ConfigureServices()
     {
         var dataFolder = DataFolder;
         MigrateLegacyData(dataFolder);
@@ -248,6 +249,8 @@ public partial class App : Application
 
         services.AddSingleton<CleanupViewModel>();
         services.AddSingleton<MemoryViewModel>();
+        services.AddSingleton<ISlownessProbe, SlownessProbe>();
+        services.AddSingleton<SlownessViewModel>();
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<AnalyticsViewModel>();
         services.AddSingleton<ProcessesViewModel>();

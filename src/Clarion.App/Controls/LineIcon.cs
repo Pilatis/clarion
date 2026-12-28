@@ -3,7 +3,7 @@ using System.Windows.Media;
 
 namespace Clarion.App.Controls;
 
-/// <summary>Desenhos de linha usados na página Conexão.</summary>
+/// <summary>Desenhos de linha usados nas páginas Conexão e PC lento.</summary>
 public enum LineIconKind
 {
     Wifi,
@@ -23,6 +23,11 @@ public enum LineIconKind
     Pulse,
     Cross,
     Download,
+    Chip,
+    Memory,
+    Disk,
+    Power,
+    Rocket,
 }
 
 /// <summary>Um ícone de linha desenhado em código, na cor pedida, que fica nítido em qualquer tamanho.</summary>
@@ -49,6 +54,11 @@ public sealed class LineIcon : FrameworkElement
         [LineIconKind.Pulse] = Shape("M3 12H7L10 4L14 20L17 12H21"),
         [LineIconKind.Cross] = Shape("M6 6L18 18M18 6L6 18"),
         [LineIconKind.Download] = Shape("M12 4V18M6 12L12 18L18 12"),
+        [LineIconKind.Chip] = Shape("M8 6H16A2 2 0 0 1 18 8V16A2 2 0 0 1 16 18H8A2 2 0 0 1 6 16V8A2 2 0 0 1 8 6ZM10 10H14V14H10ZM9 6V3M15 6V3M9 21V18M15 21V18M6 9H3M6 15H3M21 9H18M21 15H18"),
+        [LineIconKind.Memory] = Shape("M4 7H20A1 1 0 0 1 21 8V16H3V8A1 1 0 0 1 4 7ZM7 10.5V12.5M12 10.5V12.5M17 10.5V12.5M6 16V19M10 16V19M14 16V19M18 16V19"),
+        [LineIconKind.Disk] = Shape("M6 5H18L21 14V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18V14ZM3 14H21M16.5 17V17.1M13 17V17.1"),
+        [LineIconKind.Power] = Shape("M12 3V11M7 6.5A7.5 7.5 0 1 0 17 6.5"),
+        [LineIconKind.Rocket] = Shape("M12 3C15.5 5.5 16.5 9.5 15.5 15H8.5C7.5 9.5 8.5 5.5 12 3ZM12 9V9.1M8.3 12L5 15.5V19L8.8 16.5M15.7 12L19 15.5V19L15.2 16.5M12 18V21"),
     };
 
     public static readonly DependencyProperty KindProperty = DependencyProperty.Register(

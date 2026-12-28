@@ -39,6 +39,13 @@ Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em 
 - Programas ignorados escolhidos numa lista dos programas abertos, com busca e ícone (jogos, gravação de tela).
 - Mostra quanto foi liberado de verdade, medindo antes e depois.
 
+**Por que meu PC está lento?**
+
+- Um botão na tela inicial: em uns 10 segundos, mede processador, memória, disco, inicialização e internet e diz o motivo em português, do que mais pesa para o que menos pesa.
+- Aponta o programa responsável e já oferece o que resolve: liberar memória, diminuir a prioridade, finalizar (sempre com confirmação), limpar o disco, escolher o que abre com o Windows ou reparar a internet.
+- Só mostra motivos com uma medição por trás. Se está tudo bem, ou se algo não deu para medir, diz isso.
+- Depois de resolver, mede de novo e mostra o antes e o depois.
+
 **Análise**
 
 - Uso de CPU e memória ao vivo em um gráfico só, e os indicadores principais.

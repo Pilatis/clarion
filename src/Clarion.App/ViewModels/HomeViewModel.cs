@@ -26,11 +26,12 @@ public sealed partial class HomeViewModel : ObservableObject
     private DriveSnapshot _drive;
     private bool _live;
 
-    public HomeViewModel(CleanupViewModel cleanup, MemoryViewModel memory, ProtectionViewModel protection, UsageService usage)
+    public HomeViewModel(CleanupViewModel cleanup, MemoryViewModel memory, ProtectionViewModel protection, SlownessViewModel slowness, UsageService usage)
     {
         Cleanup = cleanup;
         Memory = memory;
         Protection = protection;
+        Slowness = slowness;
         _usage = usage;
         Tiles = [_cpuTile, _reclaimTile, _diskTile, _systemTile, _browserTile, _recycleTile];
         _cpuTile.Caption = $"{Environment.ProcessorCount} núcleos";
@@ -56,6 +57,9 @@ public sealed partial class HomeViewModel : ObservableObject
     public MemoryViewModel Memory { get; }
 
     public ProtectionViewModel Protection { get; }
+
+    /// <summary>"Por que meu PC está lento?": o cartão daqui abre a página dele.</summary>
+    public SlownessViewModel Slowness { get; }
 
     public ObservableCollection<StatTile> Tiles { get; }
 

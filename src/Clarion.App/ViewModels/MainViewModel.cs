@@ -50,6 +50,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("inicializacao", "Inicialização", "\uE7E8", startup),
             new NavItem("drivers", "Drivers", "\uE772", drivers),
         ];
+        _homePages = [new NavItem("lento", "Por que meu PC está lento?", "\uE9D9", home.Slowness)];
         Tools.SetTools(ToolPages, new Dictionary<string, string>
         {
             ["arquivos"] = "Mapa do que mais ocupa o disco, com origem de cada arquivo.",
@@ -63,6 +64,7 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedItem = Items[0];
         CurrentPage = Items[0];
         home.NavigateRequested += (_, key) => Navigate(key);
+        home.Slowness.CommandRequested += async (_, command) => await RunAsync(command);
         analytics.NavigateRequested += (_, key) => Navigate(key);
         _commands = BuildCommands();
         Tour = new TourViewModel(settingsService, Navigate, () => RunAsync("analisar-lixo"));
@@ -104,6 +106,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     public ToolsViewModel Tools { get; }
 
+    /// <summary>Páginas que abrem a partir do Início e não ocupam lugar no menu.</summary>
+    private readonly IReadOnlyList<NavItem> _homePages;
+
     private readonly NavItem _tools;
     private bool _syncing;
 
@@ -132,7 +137,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void Navigate(string key)
     {
-        var item = Items.FirstOrDefault(i => i.Key == key) ?? ToolPages.FirstOrDefault(i => i.Key == key);
+        var item = Items.Concat(ToolPages).Concat(_homePages).FirstOrDefault(i => i.Key == key);
         if (item is null)
         {
             return;
@@ -140,7 +145,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         CurrentPage = item;
         _syncing = true;
-        SelectedItem = ToolPages.Contains(item) ? _tools : item;
+        SelectedItem = ToolPages.Contains(item) ? _tools : _homePages.Contains(item) ? Items[0] : item;
         _syncing = false;
     }
 
@@ -255,6 +260,14 @@ public sealed partial class MainViewModel : ObservableObject
                 }
 
                 break;
+            case "por-que-lento":
+                Navigate("lento");
+                if (Home.Slowness.MeasureCommand.CanExecute(null))
+                {
+                    await Home.Slowness.MeasureCommand.ExecuteAsync(null);
+                }
+
+                break;
             case "verificar-virus":
                 Navigate("protecao");
                 if (Home.Protection.ScanQuickCommand.CanExecute(null))
@@ -333,6 +346,7 @@ public sealed partial class MainViewModel : ObservableObject
         "liberar-memoria" => "\uE945",
         "limpeza-rapida" => "\uE74D",
         "analisar-lixo" => "\uE721",
+        "por-que-lento" => "\uE9D9",
         "verificar-virus" => "\uEA18",
         "arquivos-pesados" => "\uEDA2",
         "testar-conexao" => "\uE701",
@@ -350,6 +364,7 @@ public sealed partial class MainViewModel : ObservableObject
             new("limpeza-rapida", "Limpeza rápida", "Ações", "limpar lixo temporarios rapido", "Ctrl+L"),
             new("liberar-memoria", "Liberar memória agora", "Ações", "ram otimizar memoria", "Ctrl+M"),
             new("analisar-lixo", "Analisar lixo", "Ações", "temporarios cache navegador lixeira"),
+            new("por-que-lento", "Por que meu PC está lento?", "Ações", "lento devagar travando trava lag demora desempenho diagnostico"),
             new("verificar-virus", "Verificar vírus (rápida)", "Ações", "virus antivirus malware defender protecao ameaca"),
             new("arquivos-pesados", "Analisar arquivos pesados", "Ações", "disco espaco grandes mapa"),
             new("testar-conexao", "Testar a conexão", "Ações", "internet wifi wi-fi ping lento caindo rede velocidade"),

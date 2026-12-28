@@ -89,9 +89,10 @@
     </Style>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
-    <Grid Margin="44,34,44,28" MaxWidth="1480">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid Margin="44,34,44,112" MaxWidth="1480">
       <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
@@ -200,11 +201,26 @@
         </Border>
       </Grid>
 
+      <!-- PC lento -->
+      <Border Grid.Row="2" Style="{StaticResource Card}" Padding="24,18" Margin="0,0,0,20">
+        <DockPanel>
+          <Border DockPanel.Dock="Left" Width="46" Height="46" CornerRadius="14" Margin="0,0,18,0" Background="{DynamicResource AccentSoftBrush}">
+            <controls:LineIcon Kind="Pulse" Width="23" Height="23" HorizontalAlignment="Center" Stroke="{DynamicResource AccentTextBrush}" />
+          </Border>
+          <Button DockPanel.Dock="Right" Content="{Binding Slowness.CardButton}" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" Margin="20,0,0,0"
+                  Command="{Binding DataContext.RunByIdCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="por-que-lento" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Por que meu PC está lento?" Style="{StaticResource SectionText}" />
+            <TextBlock Text="{Binding Slowness.CardText}" Style="{StaticResource LabelText}" Margin="0,3,0,0" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
       <!-- Proteção -->
-      <local:ProtectionCard Grid.Row="2" DataContext="{Binding Protection}" Margin="0,0,0,20" />
+      <local:ProtectionCard Grid.Row="3" DataContext="{Binding Protection}" Margin="0,0,0,20" />
 
       <!-- Números rápidos -->
-      <ItemsControl Grid.Row="3" controls:Tour.Key="numeros" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4" AlternationCount="100">
+      <ItemsControl Grid.Row="4" controls:Tour.Key="numeros" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4" AlternationCount="100">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <UniformGrid Columns="3" />
@@ -241,7 +257,7 @@
       </ItemsControl>
 
       <!-- Rodapé -->
-      <DockPanel Grid.Row="4">
+      <DockPanel Grid.Row="5">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <TextBlock Text="&#xE83D;" Style="{StaticResource IconText}" FontSize="13" Foreground="{DynamicResource AccentTextBrush}" />
           <TextBlock Text="Nada é apagado sem você revisar e confirmar" Style="{StaticResource CaptionText}" Margin="8,0,0,0"

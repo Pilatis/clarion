@@ -78,11 +78,11 @@ public sealed class EnumToVisibilityConverter : IValueConverter
         throw new NotSupportedException();
 }
 
-/// <summary>Visible quando o número é zero (para mensagens de "nada encontrado").</summary>
+/// <summary>Visible quando o número é zero (para mensagens de "nada encontrado"). Com ConverterParameter="Invert", quando não é.</summary>
 public sealed class ZeroToVisibleConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value is 0 ? Visibility.Visible : Visibility.Collapsed;
+        value is 0 != parameter is "Invert" ? Visibility.Visible : Visibility.Collapsed;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();

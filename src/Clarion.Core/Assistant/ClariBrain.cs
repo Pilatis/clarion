@@ -142,11 +142,10 @@ public sealed class ClariBrain(Random? random = null)
 
             "lento" => new(
                 [
-                    "Vamos resolver isso! Quando o PC fica lento, normalmente é uma destas três coisas:",
-                    $"1. Memória cheia (agora está em {memory}).\n2. Muitos programas abrindo com o Windows.\n3. Algum programa usando muito processador.",
-                    "Por qual você quer começar?",
+                    $"Vamos resolver isso! Eu meço processador, memória (agora em {memory}), disco, inicialização e internet, e digo o que está pesando.",
+                    "Leva uns 10 segundos. O melhor é medir enquanto o PC está lento.",
                 ],
-                [new("Liberar memória agora", "liberar-memoria"), new("Ver inicialização", "ir:inicializacao"), new("Ver processos", "ir:processos")],
+                [new("Descobrir o motivo", "por-que-lento"), new("Liberar memória agora", "liberar-memoria"), new("Ver processos", "ir:processos")],
                 ClariTone.Pointing),
 
             "internet" => new(

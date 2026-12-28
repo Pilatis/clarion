@@ -14,38 +14,81 @@ public class TrafficTests
     };
 
     [Fact]
-    public void Traffic_is_grouped_by_app_and_sorted()
+    public void Apps_show_every_byte_and_the_exact_speed()
     {
-        var meter = new TrafficMeter();
-        meter.Add(1, 1_000_000, received: true);
-        meter.Add(2, 1_000_000, received: true);
-        meter.Add(2, 500_000, received: false);
-        meter.Add(3, 9_000_000, received: true);
-        meter.Add(99, 9_000_000, received: true);
+        var meter = new TrafficMeter(start: 100);
+        for (var second = 101; second <= 110; second++)
+        {
+            meter.Add(1, 1_000, received: true, second);
+            meter.Add(2, 500, received: false, second);
+            meter.Add(3, 9_000, received: true, second);
+            meter.Add(99, 70, received: true, second);
+        }
 
-        var apps = meter.Read(TimeSpan.FromSeconds(1), Describe);
+        var apps = meter.Read(now: 111, Describe);
 
-        Assert.Equal(["steam", "chrome"], apps.Select(a => a.Name));
-        Assert.Equal(2_000_000 * 8 * 0.6, apps[1].DownBitsPerSecond, 1);
-        Assert.Equal(500_000 * 8 * 0.6, apps[1].UpBitsPerSecond, 1);
+        Assert.Equal(["steam", "chrome", TrafficMeter.Closed], apps.Select(a => a.Name));
+        Assert.Equal((10_000, 5_000), (apps[1].DownBytes, apps[1].UpBytes));
+        Assert.Equal((8_000.0, 4_000.0), (apps[1].DownBitsPerSecond, apps[1].UpBitsPerSecond));
         Assert.Equal([@"C:\chrome.exe"], apps[1].Paths);
+
+        // Quem já fechou continua na soma: nenhum byte some.
+        Assert.Equal(700, apps[2].DownBytes);
     }
 
     [Fact]
-    public void Quiet_app_fades_and_then_leaves()
+    public void Speed_goes_to_zero_but_the_total_stays()
     {
-        var meter = new TrafficMeter();
-        meter.Add(3, 1_000_000, received: true);
-        var first = meter.Read(TimeSpan.FromSeconds(1), Describe)[0].DownBitsPerSecond;
-        var second = Assert.Single(meter.Read(TimeSpan.FromSeconds(1), Describe)).DownBitsPerSecond;
-        Assert.True(second < first);
+        var meter = new TrafficMeter(start: 100);
+        meter.Add(3, 3_000, received: true, second: 105);
 
-        for (var i = 0; i < 9; i++)
-        {
-            meter.Read(TimeSpan.FromSeconds(1), Describe);
-        }
+        Assert.Equal(8_000, Assert.Single(meter.Read(107, Describe)).DownBitsPerSecond);
+        Assert.Equal(8_000, Assert.Single(meter.Read(109, Describe)).DownBitsPerSecond);
+        var later = Assert.Single(meter.Read(110, Describe));
+        Assert.Equal((0.0, 3_000), (later.DownBitsPerSecond, later.DownBytes));
+        Assert.Equal(3_000, Assert.Single(meter.Read(500, Describe)).DownBytes);
+    }
 
-        Assert.Empty(meter.Read(TimeSpan.FromSeconds(1), Describe));
+    [Fact]
+    public void Late_events_still_count()
+    {
+        var meter = new TrafficMeter(start: 100);
+        meter.Read(105, Describe);
+        meter.Add(3, 1_000, received: true, second: 102);
+
+        Assert.Equal(1_000, Assert.Single(meter.Read(106, Describe)).DownBytes);
+    }
+
+    [Theory]
+    [InlineData("192.168.0.10", "142.250.1.1", true)]
+    [InlineData("192.168.0.10", "192.168.0.1", false)]
+    [InlineData("192.168.0.10", "239.255.255.250", false)]
+    [InlineData("200.10.10.10", "255.255.255.255", false)]
+    [InlineData("127.0.0.1", "127.0.0.1", false)]
+    [InlineData("100.70.0.1", "100.70.0.2", false)]
+    [InlineData("::ffff:192.168.0.10", "::ffff:8.8.8.8", true)]
+    [InlineData("2804:14c:1:2::10", "2800:3f0:4001::200e", true)]
+    [InlineData("2804:14c:1:2::10", "2804:14c:1:2::99", false)]
+    [InlineData("2804:14c:1:2::10", "ff02::fb", false)]
+    [InlineData("fe80::1", "fe80::2", false)]
+    public void Only_the_internet_counts_and_not_the_house(string one, string other, bool internet)
+    {
+        Assert.Equal(internet, TrafficMeter.IsInternet(System.Net.IPAddress.Parse(one), System.Net.IPAddress.Parse(other)));
+        Assert.Equal(internet, TrafficMeter.IsInternet(System.Net.IPAddress.Parse(other), System.Net.IPAddress.Parse(one)));
+    }
+
+    [Fact]
+    public void Adapter_speed_uses_the_time_between_the_two_readings()
+    {
+        var first = new AdapterBytes("a", 1_000, 500, TimeSpan.FromSeconds(10));
+
+        var traffic = new AdapterBytes("a", 3_500, 750, TimeSpan.FromSeconds(12)).Since(first)!;
+
+        Assert.Equal((10_000.0, 1_000.0), (traffic.DownBitsPerSecond, traffic.UpBitsPerSecond));
+        Assert.Null(first.Since(null));
+        Assert.Null(first.Since(first));
+        Assert.Null(new AdapterBytes("b", 3_500, 750, TimeSpan.FromSeconds(12)).Since(first));
+        Assert.Null(new AdapterBytes("a", 10, 0, TimeSpan.FromSeconds(12)).Since(first));
     }
 
     [Theory]
@@ -68,10 +111,30 @@ public class TrafficTests
         Assert.Equal(full, LineCongestion.IsFull(idle, now, speed));
 
     [Theory]
-    [InlineData(86_400_000, "86 Mb/s")]
-    [InlineData(2_640_000, "2,6 Mb/s")]
-    [InlineData(10_000, "0 Mb/s")]
-    public void Speed_reads_like_an_internet_plan(double bits, string text) => Assert.Equal(text, ConnectionText.Speed(bits));
+    [InlineData(0, "0 b/s")]
+    [InlineData(0.4, "1 b/s")]
+    [InlineData(640, "640 b/s")]
+    [InlineData(10_000, "10,0 kb/s")]
+    [InlineData(49_000, "49,0 kb/s")]
+    [InlineData(999_600, "1,00 Mb/s")]
+    [InlineData(2_644_000, "2,64 Mb/s")]
+    [InlineData(9_997_000, "10,0 Mb/s")]
+    [InlineData(86_440_000, "86,4 Mb/s")]
+    [InlineData(99_960_000, "100 Mb/s")]
+    [InlineData(412_300_000, "412 Mb/s")]
+    [InlineData(1_250_000_000, "1,25 Gb/s")]
+    public void Speed_never_hides_a_small_number(double bits, string text) => Assert.Equal(text, ConnectionText.Speed(bits));
+
+    [Fact]
+    public void Small_ping_and_loss_never_read_as_zero()
+    {
+        Assert.Equal("menos de 1 ms", ConnectionText.Ms(0));
+        Assert.Equal("3,4 ms", ConnectionText.Ms(3.4));
+        Assert.Equal("10 ms", ConnectionText.Ms(9.97));
+        Assert.Equal("0%", ConnectionText.Percent(0));
+        Assert.Equal("menos de 0,1%", ConnectionText.Percent(0.02));
+        Assert.Equal("1,3%", ConnectionText.Percent(1.25));
+    }
 
     [Fact]
     public void Dates_read_like_a_person_would_say()
@@ -102,15 +165,26 @@ public class TrafficTests
     }
 
     [Fact]
-    public void Day_summary_covers_calm_and_troubled_days()
+    public void Summary_covers_calm_troubled_and_barely_measured_days()
     {
-        var empty = new ConnectionHistory();
-        Assert.StartsWith("Ainda não há medições", ConnectionText.DaySummary(empty.LastDay(s_now)), StringComparison.Ordinal);
+        const string day = "Nas últimas 24 horas";
+        var history = new ConnectionHistory();
+        Assert.StartsWith("Ainda não há medições", ConnectionText.Summary(history.LastDay(s_now), day), StringComparison.Ordinal);
 
-        var calm = empty.AddPing(s_now, 20, false);
-        Assert.Equal("Nas últimas 24 horas, a internet ficou estável", ConnectionText.DaySummary(calm.LastDay(s_now)));
+        var blocked = history.Add(new ConnectionSample(s_now) { Covered = TimeSpan.FromHours(1) });
+        Assert.EndsWith("esta rede não responde ao ping", ConnectionText.Summary(blocked.LastDay(s_now), day), StringComparison.Ordinal);
 
-        var drop = calm.AddDrop(new ConnectionDrop(s_now, TimeSpan.FromSeconds(9), DropCause.Wifi));
-        Assert.Equal("Nas últimas 24 horas, a internet caiu 1 vez", ConnectionText.DaySummary(drop.LastDay(s_now)));
+        history = history.Add(new ConnectionSample(s_now, 20));
+        Assert.Equal("Nas últimas 24 horas, medi pouco tempo para dizer como foi", ConnectionText.Summary(history.LastDay(s_now), day));
+
+        for (var i = 0; i < HourReading.EnoughSamples; i++)
+        {
+            history = history.Add(new ConnectionSample(s_now, 20));
+        }
+
+        Assert.Equal("Nas últimas 24 horas, a internet ficou estável", ConnectionText.Summary(history.LastDay(s_now), day));
+
+        history = history.AddDrop(new ConnectionDrop(s_now, TimeSpan.FromSeconds(9), DropCause.Wifi));
+        Assert.Equal("Nas últimas 24 horas, a internet caiu 1 vez", ConnectionText.Summary(history.LastDay(s_now), day));
     }
 }

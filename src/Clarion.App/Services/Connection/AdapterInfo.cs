@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using Clarion.Core.Network;
 
 namespace Clarion.App.Services.Connection;
 
@@ -56,13 +58,16 @@ public sealed record AdapterInfo(
         }
     }
 
-    /// <summary>Total de bytes que já passaram pelo adaptador.</summary>
-    public (long Down, long Up)? ReadBytes()
+    /// <summary>
+    /// Total de bytes que já passaram pelo adaptador: o mesmo contador que o Windows mostra em
+    /// "Status" da conexão. A hora é a da leitura, para a velocidade não errar se a tela atrasar.
+    /// </summary>
+    public AdapterBytes? ReadBytes()
     {
         try
         {
             var stats = NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n => n.Id == Id)?.GetIPStatistics();
-            return stats is null ? null : (stats.BytesReceived, stats.BytesSent);
+            return stats is null ? null : new AdapterBytes(Id, stats.BytesReceived, stats.BytesSent, Stopwatch.GetElapsedTime(0));
         }
         catch (NetworkInformationException)
         {

@@ -14,7 +14,7 @@ namespace Clarion.App.ViewModels;
 
 /// <summary>
 /// Página Conexão: testa por trecho, otimiza com um clique e mostra o resultado. As partes de
-/// otimizar e reparar estão em ConnectionViewModel.Actions.cs; apps e histórico, em ConnectionViewModel.Live.cs.
+/// otimizar e reparar estão em ConnectionViewModel.Actions.cs; apps, em ConnectionViewModel.Live.cs; histórico, em ConnectionViewModel.History.cs.
 /// </summary>
 public sealed partial class ConnectionViewModel : ObservableObject, IDisposable
 {
@@ -448,7 +448,9 @@ public sealed partial class ConnectionViewModel : ObservableObject, IDisposable
         SignalText = !reading.IsWifi && reading.HasNetwork ? "Cabo" : _signal is { } s ? $"{s.QualityPercent}%" : "–";
         SignalLabel = !reading.IsWifi && reading.HasNetwork ? "ligado direto" : _signal?.Band is { } band ? $"sinal em {band}" : "sinal do Wi-Fi";
         SignalTone = Mark(_signal is { IsWeak: true });
-        TestedText = $"Testado {When(_testedAt!.Value)}. O resultado fica só no seu PC.";
+        TestedText = internet.HasReplies
+            ? $"Testado {When(_testedAt!.Value)}, com {internet.Sent} medidas até a internet. O resultado fica só no seu PC."
+            : $"Testado {When(_testedAt!.Value)}. O resultado fica só no seu PC.";
 
         RenderImprovements(diagnosis.Verdict);
         RenderVerdict(diagnosis.Verdict, reading);

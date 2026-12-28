@@ -84,7 +84,9 @@ Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em 
 - Ping estável: com um jogo aberto, pede ao Windows para não procurar outras redes e volta ao normal quando o jogo fecha.
 - Mostra quais apps usam a internet, pausa a internet de um app sem fechá-lo e limita as atualizações do Windows.
 - Reparo em etapas, do mais leve ao mais forte, que para assim que a internet volta.
-- Histórico de 24 horas com quedas e causa provável, aviso pela bandeja e um resumo para mandar ao suporte da operadora.
+- Velocidade lida do contador do próprio Windows, segundo a segundo, e uso por app somado byte a byte, com os dois totais lado a lado para conferir.
+- Histórico de 24 horas, 7 e 30 dias: ping (médio, menor e maior), oscilação, perda, tempo sem internet, dados baixados e enviados, picos e sinal do Wi-Fi, com os detalhes de cada hora ou dia.
+- Quedas com causa provável, aviso pela bandeja e um resumo para mandar ao suporte da operadora.
 - Desinstalar o Clarion devolve a rede ao que era.
 
 **Clari e busca**
@@ -122,6 +124,12 @@ Rodar os testes:
 
 ```powershell
 dotnet test
+```
+
+Conferir as medições da conexão contra os contadores do Windows (precisa de administrador e internet):
+
+```powershell
+dotnet test tests/Clarion.Windows.Tests
 ```
 
 Gerar um executável único:

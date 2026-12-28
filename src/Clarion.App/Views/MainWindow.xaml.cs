@@ -12,7 +12,7 @@ namespace Clarion.App.Views;
 public partial class MainWindow : Window
 {
     /// <summary>Abaixo disso, as abas das ferramentas com todos os nomes não cabem ao lado da busca.</summary>
-    private const double TabsFullWidth = 1230;
+    private const double TabsFullWidth = 1140;
 
     private readonly MainViewModel _viewModel;
 

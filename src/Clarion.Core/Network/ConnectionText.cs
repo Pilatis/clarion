@@ -8,15 +8,34 @@ public static class ConnectionText
 {
     private static readonly CultureInfo s_culture = CultureInfo.GetCultureInfo("pt-BR");
 
-    public static string Ms(double value) => value.ToString(value < 10 && value > 0 ? "0.#" : "0", s_culture) + " ms";
+    /// <summary>O Windows mede a resposta em milissegundos inteiros: abaixo de 1, só dá para dizer isso.</summary>
+    public static string Ms(double value) => value < 1 ? "menos de 1 ms" : value.ToString(value < 9.95 ? "0.#" : "0", s_culture) + " ms";
 
-    public static string Percent(double value) => value.ToString(value is > 0 and < 10 ? "0.#" : "0", s_culture) + "%";
+    /// <summary>Uma perda pequena nunca aparece como zero.</summary>
+    public static string Percent(double value) => value switch
+    {
+        <= 0 => "0%",
+        < 0.1 => "menos de 0,1%",
+        < 9.95 => value.ToString("0.#", s_culture) + "%",
+        _ => value.ToString("0", s_culture) + "%",
+    };
 
-    /// <summary>Velocidade no jeito dos planos de internet: "86 Mb/s".</summary>
+    /// <summary>
+    /// Velocidade no jeito dos planos de internet, na unidade que mostra o número: "640 b/s",
+    /// "12,4 kb/s", "3,42 Mb/s". Só é "0 b/s" quando não passou nada.
+    /// </summary>
     public static string Speed(double bitsPerSecond)
     {
-        var mega = bitsPerSecond / 1_000_000;
-        return mega < 0.05 ? "0 Mb/s" : mega.ToString(mega >= 10 ? "0" : "0.#", s_culture) + " Mb/s";
+        var (value, unit) = bitsPerSecond switch
+        {
+            <= 0 => (0, "b/s"),
+            < 999.5 => (Math.Max(1, bitsPerSecond), "b/s"),
+            < 999_500 => (bitsPerSecond / 1_000, "kb/s"),
+            < 999_500_000 => (bitsPerSecond / 1_000_000, "Mb/s"),
+            _ => (bitsPerSecond / 1_000_000_000, "Gb/s"),
+        };
+        var format = unit == "b/s" || value >= 99.95 ? "0" : value >= 9.995 || unit == "kb/s" ? "0.0" : "0.00";
+        return $"{value.ToString(format, s_culture)} {unit}";
     }
 
     public static string Change(string what, double? before, double after) =>
@@ -79,27 +98,33 @@ public static class ConnectionText
         _ => "Não deu para saber onde foi a falha",
     };
 
-    /// <summary>Resumo das últimas 24 horas.</summary>
-    public static string DaySummary(IReadOnlyList<(DateTimeOffset Hour, HourReading? Reading)> hours)
+    /// <summary>Uma frase sobre o período.</summary>
+    /// <param name="slots">As barras do período.</param>
+    /// <param name="period">"Nas últimas 24 horas", "Nos últimos 7 dias".</param>
+    public static string Summary(IReadOnlyList<HistorySlot> slots, string period)
     {
-        ArgumentNullException.ThrowIfNull(hours);
-        var measured = hours.Select(h => h.Reading).OfType<HourReading>().ToList();
-        if (measured.Count == 0)
+        ArgumentNullException.ThrowIfNull(slots);
+        var total = HourReading.Combine(default, slots.Select(s => s.Reading));
+        if (total is null)
         {
             return "Ainda não há medições. Deixe o Clarion aberto e eu acompanho";
         }
 
-        var drops = measured.Sum(h => h.Drops);
-        var unstable = measured.Count(h => h.Unstable);
-        return (drops, unstable) switch
+        var unstable = slots.Sum(s => s.UnstableHours);
+        var hours = unstable == 1 ? "1 hora" : $"{unstable} horas";
+        return (total.Drops, unstable) switch
         {
-            (0, 0) => "Nas últimas 24 horas, a internet ficou estável",
-            (0, 1) => "Nas últimas 24 horas, a internet oscilou em 1 hora",
-            (0, _) => $"Nas últimas 24 horas, a internet oscilou em {unstable} horas",
-            (_, 0) => $"Nas últimas 24 horas, a internet caiu {Times(drops)}",
-            _ => $"Nas últimas 24 horas, a internet caiu {Times(drops)} e oscilou",
+            (0, 0) when total.Samples == 0 && total.Covered > TimeSpan.FromMinutes(5) => $"{period}, a internet funcionou, mas esta rede não responde ao ping",
+            (0, 0) when !total.HasEnough => $"{period}, medi pouco tempo para dizer como foi",
+            (0, 0) => $"{period}, a internet ficou estável",
+            (0, _) => $"{period}, a internet oscilou em {hours}",
+            (_, 0) => $"{period}, a internet caiu {Times(total.Drops)}",
+            _ => $"{period}, a internet caiu {Times(total.Drops)} e oscilou em {hours}",
         };
     }
+
+    /// <summary>"1 vez", "3 vezes".</summary>
+    public static string Times(int count) => count == 1 ? "1 vez" : $"{count.ToString("N0", s_culture)} vezes";
 
     /// <summary>O texto para mandar ao suporte da operadora. Não leva nome de rede, endereço nem lista de apps.</summary>
     public static string SupportReport(PathReading? reading, DateTimeOffset? testedAt, WifiSignal? signal, ConnectionHistory history, DateTimeOffset now)
@@ -122,6 +147,14 @@ public static class ConnectionText
         }
 
         var drops = history.Drops.Where(d => now - d.Start < TimeSpan.FromDays(7)).OrderByDescending(d => d.Start).ToList();
+        if (HourReading.Combine(default, history.LastDays(now, 7).Select(d => d.Reading)) is { } week)
+        {
+            text.AppendLine().Append(s_culture, $"Últimos 7 dias: ping médio {Ms(week.AveragePing)}");
+            text.Append(week.MaximumPing is { } slowest ? $", maior {Ms(slowest)}" : string.Empty);
+            text.Append(week.LossPercent is { } loss ? $", perda {Percent(loss)}" : string.Empty);
+            text.AppendLine(s_culture, $" ({week.Samples:N0} medidas)");
+        }
+
         text.AppendLine().AppendLine(s_culture, $"Quedas nos últimos 7 dias: {drops.Count}");
         foreach (var drop in drops.Take(20))
         {
@@ -149,8 +182,6 @@ public static class ConnectionText
             : $"{name}: sem resposta ao teste");
 
     private static string Bare(double value) => Ms(value)[..^3];
-
-    private static string Times(int count) => count == 1 ? "1 vez" : $"{count} vezes";
 
     private static string Capital(string text) => text.Length == 0 ? text : char.ToUpper(text[0], s_culture) + text[1..];
 }

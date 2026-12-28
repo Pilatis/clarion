@@ -398,6 +398,7 @@ public partial class App : Application
             ShowWindow();
             main.Hardware.OpenCommand.Execute(null);
         }));
+        monitor.Failed += (_, error) => Log(error);
         monitor.Start();
     }
 

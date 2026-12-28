@@ -41,6 +41,9 @@ public sealed class HardwareMonitor(IHardwareProbe probe, HardwareStore store, S
     /// <summary>Um disco precisa da pessoa.</summary>
     public event EventHandler<HardwareAlert>? AlertRaised;
 
+    /// <summary>Uma rodada inteira deu errado, o que as leituras não preveem: vai para o registro de erros.</summary>
+    public event EventHandler<Exception>? Failed;
+
     /// <summary>A última leitura; <see cref="HardwareSnapshot.HasData"/> falso até a primeira terminar.</summary>
     public HardwareSnapshot Current { get; private set; } = HardwareSnapshot.Empty;
 
@@ -111,7 +114,16 @@ public sealed class HardwareMonitor(IHardwareProbe probe, HardwareStore store, S
             while (true)
             {
                 var age = time.GetLocalNow() - _listed;
-                await RoundAsync(full: age > (IsWatched && Current.When < time.GetLocalNow() - s_watched * 3 ? s_stale : s_relist)).ConfigureAwait(false);
+                try
+                {
+                    await RoundAsync(full: age > (IsWatched && Current.When < time.GetLocalNow() - s_watched * 3 ? s_stale : s_relist)).ConfigureAwait(false);
+                }
+                catch (Exception error) when (error is not (OperationCanceledException or ObjectDisposedException))
+                {
+                    // Uma rodada com defeito não pode deixar os discos sem vigia: a próxima tenta de novo.
+                    Failed?.Invoke(this, error);
+                }
+
                 await _wake.WaitAsync(IsWatched ? s_watched : s_calm, token).ConfigureAwait(false);
             }
         }

@@ -266,6 +266,8 @@ public partial class App : Application
         services.AddSingleton<DriversViewModel>();
         services.AddSingleton<StartupViewModel>();
         services.AddSingleton<HistoryViewModel>();
+        services.AddSingleton<UpdateService>();
+        services.AddSingleton<UpdateViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<MainViewModel>();
 
@@ -316,6 +318,30 @@ public partial class App : Application
         Attempt(PreloadDrivers);
         Attempt(() => SetUpProtection(main, tray));
         Attempt(() => SetUpConnection(main, settings, tray));
+        Attempt(() => SetUpUpdates(main, tray));
+    }
+
+    /// <summary>Procura versão nova 2 minutos depois de abrir e a cada 6 horas (de fato, uma vez por dia).</summary>
+    private void SetUpUpdates(MainViewModel main, TrayService tray)
+    {
+        UpdateService.CleanOldDownloads();
+        var updates = _services!.GetRequiredService<UpdateViewModel>();
+        updates.Found += (_, update) => tray.Notify(
+            $"Clarion {update.Version.ToString(3)} disponível",
+            "Clique para ver o que mudou e atualizar.",
+            () =>
+            {
+                ShowWindow();
+                main.Navigate("configuracoes");
+            });
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
+        timer.Tick += async (_, _) =>
+        {
+            timer.Interval = TimeSpan.FromHours(6);
+            await updates.CheckInBackgroundAsync();
+        };
+        timer.Start();
     }
 
     /// <summary>A vigia da proteção: avisa pela bandeja e abre a página certa no clique.</summary>

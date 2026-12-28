@@ -31,9 +31,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly StartupService _startup;
     private readonly bool _loading;
 
-    public SettingsViewModel(SettingsService settings, ThemeService theme, StartupService startup, ProtectionViewModel protection)
+    public SettingsViewModel(SettingsService settings, ThemeService theme, StartupService startup, ProtectionViewModel protection, UpdateViewModel updates)
     {
         Protection = protection;
+        Updates = updates;
         _settings = settings;
         _theme = theme;
         _startup = startup;
@@ -55,6 +56,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Para copiar o diagnóstico da proteção.</summary>
     public ProtectionViewModel Protection { get; }
+
+    /// <summary>Versões novas do Clarion.</summary>
+    public UpdateViewModel Updates { get; }
 
     public string Version { get; } =
         Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]

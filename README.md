@@ -141,6 +141,17 @@ bash tools/gerar_instalador.sh   # gera artifacts/Clarion-Setup-<versão>.exe
 
 O script publica o app, compacta a publicação, compila o desinstalador e embute os dois no instalador. O desinstalador só apaga uma pasta que contém o `Clarion.exe` e pergunta antes de remover as preferências.
 
+## Atualizações
+
+O Clarion procura versões novas nas [Releases](https://github.com/Pilatis/clarion/releases) uma vez por dia e avisa pela bandeja. Instalar fica em Configurações > Atualizações e sempre depende de confirmação. O instalador baixado vai para uma pasta em ProgramData que só administradores alteram, e a impressão digital SHA-256 informada pelo GitHub é conferida no download e de novo antes de abrir o instalador. Sem impressão digital, a versão é ignorada.
+
+Para publicar uma versão, envie uma tag. O workflow `Publicar versão` testa, gera o instalador e cria a Release, usando como texto o arquivo `notas/v<versão>.md`, se existir:
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
 ## Arquitetura
 
 | Projeto | Responsabilidade |
@@ -167,7 +178,6 @@ São quatro logos: nome, nome com ícone (horizontal e empilhada) e ícone. Os a
 
 ## Próximos passos
 
-- Atualização automática pelas versões publicadas aqui no GitHub.
 - Página web do Clarion.
 - Assinatura de código do instalador.
 

@@ -251,6 +251,24 @@ public static class Installer
     private static string StartMenuShortcut =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk");
 
+    /// <summary>Já existe atalho na Área de Trabalho (a atualização mantém como estava).</summary>
+    public static bool HasDesktopShortcut => File.Exists(DesktopShortcut);
+
+    /// <summary>Espera o Clarion fechar sozinho (ele fecha ao abrir a atualização); se não fechar, fecha.</summary>
+    public static void WaitForAppToClose(TimeSpan timeout)
+    {
+        var until = DateTime.UtcNow + timeout;
+        while (RunningApp().Length > 0 && DateTime.UtcNow < until)
+        {
+            Thread.Sleep(300);
+        }
+
+        if (RunningApp().Length > 0)
+        {
+            CloseRunningApp();
+        }
+    }
+
     private static string DesktopShortcut =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk");
 

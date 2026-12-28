@@ -34,7 +34,7 @@ public partial class App : Application
         var target = e.Args.Length >= 2 && e.Args[0] == "--from-temp" ? e.Args[1] : null;
         try
         {
-            new MainWindow(target).Show();
+            new MainWindow(target, auto: e.Args.Contains("--atualizar")).Show();
         }
         catch (Exception error)
         {

@@ -9,12 +9,15 @@ public partial class MainWindow : Window
 {
     private readonly bool _uninstall;
     private readonly string _folder;
+    private readonly bool _auto;
     private bool _busy;
 
     /// <param name="uninstallFolder">Pasta a remover, quando rodando como desinstalador.</param>
-    public MainWindow(string? uninstallFolder)
+    /// <param name="auto">Atualização pedida pelo próprio Clarion: instala sem perguntar e abre o app no fim.</param>
+    public MainWindow(string? uninstallFolder, bool auto = false)
     {
         InitializeComponent();
+        _auto = auto && Installer.HasPayload;
         _uninstall = !Installer.HasPayload;
         _folder = uninstallFolder ?? (Installer.HasPayload ? Installer.DefaultFolder : Installer.InstalledFolder ?? Installer.DefaultFolder);
         FolderText.Text = _folder;
@@ -38,7 +41,15 @@ public partial class MainWindow : Window
             MainButton.Content = "Atualizar";
         }
 
-        Loaded += (_, _) => BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.25)));
+        Loaded += (_, _) =>
+        {
+            BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.25)));
+            if (_auto)
+            {
+                Headline.Text = "Atualizando o Clarion";
+                _ = AutoUpdateAsync();
+            }
+        };
     }
 
     private void OnDrag(object sender, MouseButtonEventArgs e)
@@ -68,13 +79,27 @@ public partial class MainWindow : Window
         _ = RunAsync();
     }
 
+    /// <summary>Modo atualização: espera o Clarion fechar, instala e abre a versão nova.</summary>
+    private async Task AutoUpdateAsync()
+    {
+        DesktopShortcut.IsChecked = Installer.HasDesktopShortcut;
+        await Task.Run(() => Installer.WaitForAppToClose(TimeSpan.FromSeconds(20)));
+        var ok = await RunAsync();
+        if (ok)
+        {
+            await Task.Delay(900);
+            Installer.Launch(_folder);
+            Close();
+        }
+    }
+
     private void OnCloseAppAndContinue(object sender, RoutedEventArgs e)
     {
         Installer.CloseRunningApp();
         _ = RunAsync();
     }
 
-    private async Task RunAsync()
+    private async Task<bool> RunAsync()
     {
         _busy = true;
         CloseButton.Visibility = Visibility.Hidden;
@@ -107,6 +132,7 @@ public partial class MainWindow : Window
 
             await Task.Delay(350);
             Show(DonePanel);
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -114,6 +140,7 @@ public partial class MainWindow : Window
             DoneBody.Text = $"{ex.Message}\nFeche o Clarion e tente de novo.";
             LaunchNow.Visibility = Visibility.Collapsed;
             Show(DonePanel);
+            return false;
         }
         finally
         {

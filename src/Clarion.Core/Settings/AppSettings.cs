@@ -36,6 +36,15 @@ public sealed record AppSettings
     /// </summary>
     public bool OpenWithoutPrompt { get; init; } = true;
 
+    /// <summary>Procurar versões novas no GitHub uma vez por dia (só avisa; instalar depende da pessoa).</summary>
+    public bool CheckForUpdates { get; init; } = true;
+
+    /// <summary>Última vez que procurou versão nova.</summary>
+    public DateTime? LastUpdateCheck { get; init; }
+
+    /// <summary>Versão nova que já foi avisada pela bandeja (para não repetir o aviso).</summary>
+    public string? NotifiedUpdate { get; init; }
+
     /// <summary>Se o tour de boas-vindas da Clari já foi visto (ou pulado).</summary>
     public bool TourSeen { get; init; }
 

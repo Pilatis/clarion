@@ -12,6 +12,25 @@ public enum ConnectionTab
     History,
 }
 
+/// <summary>Período do histórico.</summary>
+public enum HistoryRange
+{
+    Day,
+    Week,
+    Month,
+}
+
+/// <summary>O que a altura das barras do histórico mostra.</summary>
+public enum HistoryMetric
+{
+    Ping,
+    Loss,
+    Data,
+}
+
+/// <summary>Um número do histórico, com o que ajuda a entender embaixo.</summary>
+public sealed record HistoryTile(string Name, string Value, string Detail, ProtectionTone Tone = ProtectionTone.Neutral);
+
 /// <summary>O que a página está fazendo.</summary>
 public enum ConnectionWork
 {
@@ -135,6 +154,10 @@ public sealed partial class TrafficRow(string key, string name, ImageSource? ico
 
     [ObservableProperty]
     public partial string Up { get; set; } = string.Empty;
+
+    /// <summary>Total baixado e enviado desde que a página abriu.</summary>
+    [ObservableProperty]
+    public partial string Total { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial double Fraction { get; set; }

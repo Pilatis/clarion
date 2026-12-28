@@ -44,6 +44,7 @@ public partial class ConnectionView : UserControl
         Grid.SetRow(Tiles, narrow ? 1 : 0);
         Tiles.Margin = narrow ? new Thickness(-6, 10, -6, 0) : new Thickness(12, -6, -6, -6);
         Tiles.Columns = narrow ? 4 : 2;
+        Tag = narrow ? 2 : 4;
         TilesColumn.Width = narrow ? new GridLength(0) : new GridLength(290);
     }
 

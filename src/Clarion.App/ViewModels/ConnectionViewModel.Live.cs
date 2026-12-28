@@ -6,24 +6,25 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Clarion.App.Controls;
 using Clarion.App.Services.Connection;
+using Clarion.Core.Formatting;
 using Clarion.Core.Network;
 using Clarion.Core.Processes;
 
 namespace Clarion.App.ViewModels;
 
-/// <summary>O que muda sozinho com a página aberta: uso da internet, apps, Ping estável e histórico.</summary>
+/// <summary>O que muda sozinho com a página aberta: uso da internet, apps e Ping estável.</summary>
 public sealed partial class ConnectionViewModel
 {
     private const string WindowsServices = "svchost";
     private const int ChartPoints = 60;
-    private const int MaximumApps = 12;
+    private const int MaximumApps = 30;
 
     private readonly DispatcherTimer _live = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Dictionary<string, IReadOnlyList<string>> _paused = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _changing = new(StringComparer.OrdinalIgnoreCase);
     private AdapterInfo? _counted;
-    private (long Down, long Up)? _bytes;
-    private long _bytesAt;
+    private AdapterBytes? _bytes;
+    private AdapterBytes? _appsFrom;
     private double _speed;
     private double? _pingNow;
     private double? _fullPing;
@@ -36,7 +37,9 @@ public sealed partial class ConnectionViewModel
         _monitor.IsWatched = true;
         RenderHistory();
         _live.Start();
-        CanSeeApps = await Task.Run(_traffic.StartListening);
+
+        // O contador do adaptador primeiro: assim ele nunca marca menos que a soma dos apps.
+        (_appsFrom, CanSeeApps) = await Task.Run(() => (_probe.FindAdapter()?.ReadBytes(), _traffic.StartListening()));
     }
 
     public void Deactivate()
@@ -44,6 +47,8 @@ public sealed partial class ConnectionViewModel
         _monitor.IsWatched = false;
         _live.Stop();
         _bytes = null;
+        _appsFrom = null;
+        SpeedHistory.Clear();
         _ = Task.Run(_traffic.StopListening);
     }
 
@@ -53,10 +58,14 @@ public sealed partial class ConnectionViewModel
     public partial bool CanSeeApps { get; set; } = true;
 
     [ObservableProperty]
-    public partial string DownText { get; set; } = "0 Mb/s";
+    public partial string DownText { get; set; } = "–";
 
     [ObservableProperty]
-    public partial string UpText { get; set; } = "0 Mb/s";
+    public partial string UpText { get; set; } = "–";
+
+    /// <summary>A maior velocidade do gráfico, que não tem escala desenhada.</summary>
+    [ObservableProperty]
+    public partial string PeakText { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial double ChartMaximum { get; set; } = 1_000_000;
@@ -75,6 +84,16 @@ public sealed partial class ConnectionViewModel
 
     public ObservableCollection<TrafficRow> Apps { get; } = [];
 
+    [ObservableProperty]
+    public partial string AppsDownText { get; set; } = "–";
+
+    [ObservableProperty]
+    public partial string AppsUpText { get; set; } = "–";
+
+    /// <summary>A soma dos apps ao lado do contador do adaptador: dá para conferir que nada ficou de fora.</summary>
+    [ObservableProperty]
+    public partial string AppsCheckText { get; set; } = string.Empty;
+
     private async void RefreshLive()
     {
         if (_refreshing)
@@ -88,7 +107,11 @@ public sealed partial class ConnectionViewModel
             await RefreshSpeedAsync();
             if (CanSeeApps)
             {
-                RenderApps(await Task.Run(_traffic.Read));
+                var reading = await Task.Run(_traffic.Read);
+                if (_live.IsEnabled)
+                {
+                    RenderApps(reading);
+                }
             }
 
             // O histórico muda devagar: de minuto em minuto basta.
@@ -111,16 +134,17 @@ public sealed partial class ConnectionViewModel
             var found = _counted is null || _ticks % 10 == 0 ? _probe.FindAdapter() : _counted;
             return (found, found?.ReadBytes());
         });
-        var now = Stopwatch.GetTimestamp();
-        if (adapter?.Id == _counted?.Id && _bytes is { } old && bytes is { } fresh && fresh.Down >= old.Down && fresh.Up >= old.Up)
+        if (!_live.IsEnabled)
         {
-            var seconds = Math.Max(0.2, Stopwatch.GetElapsedTime(_bytesAt, now).TotalSeconds);
-            var down = (fresh.Down - old.Down) * 8 / seconds;
-            var up = (fresh.Up - old.Up) * 8 / seconds;
-            ShowSpeed(down, up);
+            return;
         }
 
-        (_counted, _bytes, _bytesAt) = (adapter, bytes, now);
+        if (bytes?.Since(_bytes) is { } traffic)
+        {
+            ShowSpeed(traffic.DownBitsPerSecond, traffic.UpBitsPerSecond);
+        }
+
+        (_counted, _bytes) = (adapter, bytes);
     }
 
     private void ShowSpeed(double down, double up)
@@ -134,8 +158,11 @@ public sealed partial class ConnectionViewModel
             SpeedHistory.RemoveAt(0);
         }
 
+        var peak = SpeedHistory.Max();
+        PeakText = $"Maior velocidade baixando no último minuto: {ConnectionText.Speed(peak)}";
+
         // Folga em cima da linha, e nunca uma escala tão pequena que o silêncio pareça montanha.
-        ChartMaximum = Math.Max(2_000_000, SpeedHistory.Max() * 1.15);
+        ChartMaximum = Math.Max(1_000_000, peak * 1.15);
         RenderFullLine();
     }
 
@@ -164,17 +191,19 @@ public sealed partial class ConnectionViewModel
 
     // ---------- Apps ----------
 
-    private void RenderApps(IReadOnlyList<AppTraffic> traffic)
+    private void RenderApps(TrafficReading reading)
     {
         var limited = UpdatesLimited;
+        var traffic = reading.Apps;
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var shown = traffic.Where(t => t.DownBitsPerSecond + t.UpBitsPerSecond > 2_000 || _paused.ContainsKey(t.Name)).Take(MaximumApps).ToList();
-        var top = Math.Max(1_000_000, shown.Count == 0 ? 0 : shown.Max(s => s.DownBitsPerSecond));
+        var shown = traffic.Where((t, i) => i < MaximumApps || _paused.ContainsKey(t.Name)).ToList();
         foreach (var name in _paused.Keys.Where(p => shown.All(s => !s.Name.Equals(p, StringComparison.OrdinalIgnoreCase))))
         {
-            shown.Add(new AppTraffic(name, _paused[name], 0, 0));
+            shown.Add(new AppTraffic(name, _paused[name], 0, 0, 0, 0));
         }
 
+        // A barra compara os apps entre si; com quase nada passando, ninguém parece encher a internet.
+        var top = Math.Max(1_000_000, shown.Count == 0 ? 0 : shown.Max(s => s.DownBitsPerSecond));
         var position = 0;
         foreach (var app in shown)
         {
@@ -195,6 +224,7 @@ public sealed partial class ConnectionViewModel
             row.IsHeld = row.IsWindows ? limited : _paused.ContainsKey(app.Name);
             row.Down = ConnectionText.Speed(app.DownBitsPerSecond);
             row.Up = ConnectionText.Speed(app.UpBitsPerSecond);
+            row.Total = $"{ByteSize.Format(app.DownBytes)} / {ByteSize.Format(app.UpBytes)}";
             row.Fraction = app.DownBitsPerSecond / top;
             row.Detail = Describe(row, app);
             row.ActionText = _changing.Contains(app.Name) ? "Um instante" : (row.IsWindows, row.IsHeld) switch
@@ -215,19 +245,50 @@ public sealed partial class ConnectionViewModel
             }
         }
 
-        var total = shown.Sum(s => s.DownBitsPerSecond + s.UpBitsPerSecond);
-        var first = shown.Count > 0 ? shown[0] : null;
-        AppsTitle = first is null || total < 200_000 ? "Quase nada usando a internet agora"
-            : first.DownBitsPerSecond + first.UpBitsPerSecond > total * 0.7 && total > 2_000_000 ? $"{Apps[0].Name} está usando quase toda a internet"
-            : shown.Count == 1 ? "1 app usando a internet" : $"{shown.Count} apps usando a internet";
-        AppsText = FullLineText.Length > 0 ? FullLineText : "A lista muda sozinha. Conta só o que vai e vem da internet, não da rede de casa.";
+        RenderAppsTotal(reading);
+    }
+
+    private void RenderAppsTotal(TrafficReading reading)
+    {
+        var traffic = reading.Apps;
+        var (down, up) = (traffic.Sum(t => t.DownBitsPerSecond), traffic.Sum(t => t.UpBitsPerSecond));
+        AppsDownText = ConnectionText.Speed(down);
+        AppsUpText = ConnectionText.Speed(up);
+
+        var active = traffic.Where(t => t.DownBitsPerSecond + t.UpBitsPerSecond > 0).ToList();
+        var first = active.MaxBy(t => t.DownBitsPerSecond + t.UpBitsPerSecond);
+        AppsTitle = first is null ? "Nenhum app trocando dados agora"
+            : first.DownBitsPerSecond + first.UpBitsPerSecond > (down + up) * 0.7 && down + up > 2_000_000
+                && Apps.FirstOrDefault(r => r.Key.Equals(first.Name, StringComparison.OrdinalIgnoreCase)) is { } row ? $"{row.Name} está usando quase toda a internet"
+            : active.Count == 1 ? "1 app usando a internet agora" : $"{active.Count} apps usando a internet agora";
+        AppsText = FullLineText.Length > 0 ? FullLineText : "Conta só o que vai e vem da internet, não da rede de casa. Velocidade média dos últimos 3 segundos.";
+
+        _appsFrom ??= _bytes;
+        if (_bytes?.Since(_appsFrom) is not { } total)
+        {
+            // Trocou de rede no meio: recomeça a comparação.
+            (_appsFrom, AppsCheckText) = (_bytes, string.Empty);
+            return;
+        }
+
+        var (appsDown, appsUp) = (traffic.Sum(t => t.DownBytes), traffic.Sum(t => t.UpBytes));
+        AppsCheckText = $"Desde que você abriu a página, há {ConnectionText.HowLong(total.Elapsed)}: os apps baixaram {ByteSize.Format(appsDown)} e enviaram {ByteSize.Format(appsUp)}. "
+            + $"O contador do Windows marca {ByteSize.Format(total.DownBytes)} e {ByteSize.Format(total.UpBytes)}, porque inclui a rede de casa e os dados de controle."
+            + (_counted is { HasVpn: true } ? " Com a VPN ligada, o mesmo dado aparece duas vezes: no app e na VPN." : string.Empty)
+            + (reading.IsComplete ? string.Empty : " O Windows deixou de avisar parte do tráfego, então a lista por app pode estar abaixo do real.");
     }
 
     private TrafficRow NewRow(AppTraffic app)
     {
         var windows = app.Name.Equals(WindowsServices, StringComparison.OrdinalIgnoreCase);
         var path = app.Paths.Count > 0 ? app.Paths[0] : null;
-        return new TrafficRow(app.Name, windows ? "Atualizações e serviços do Windows" : _icons.GetDisplayName(app.Name, path), windows ? null : _icons.GetIcon(path)) { IsWindows = windows };
+        var name = app.Name switch
+        {
+            TrafficMeter.Closed => "Programas que já fecharam",
+            "System" => "Sistema do Windows",
+            _ => windows ? "Atualizações e serviços do Windows" : null,
+        };
+        return new TrafficRow(app.Name, name ?? _icons.GetDisplayName(app.Name, path), name is null ? _icons.GetIcon(path) : null) { IsWindows = windows };
     }
 
     private static string Describe(TrafficRow row, AppTraffic app) => (row.IsWindows, row.IsHeld) switch
@@ -235,6 +296,8 @@ public sealed partial class ConnectionViewModel
         (true, true) => "Atualizações limitadas a 10% da internet",
         (true, _) => "Dá para limitar a velocidade das atualizações",
         (_, true) => "Aberto, mas sem internet até você retomar",
+        _ when app.Name == TrafficMeter.Closed => "Usaram a internet e fecharam em seguida",
+        _ when app.DownBitsPerSecond + app.UpBitsPerSecond <= 0 => "Parado agora",
         _ => app.DownBitsPerSecond >= app.UpBitsPerSecond * 2 ? "Baixando agora" : app.UpBitsPerSecond >= app.DownBitsPerSecond * 2 ? "Enviando agora" : "Trocando dados",
     };
 
@@ -384,101 +447,7 @@ public sealed partial class ConnectionViewModel
         Post(RenderStablePing);
     }
 
-    // ---------- Histórico ----------
-
-    [ObservableProperty]
-    public partial string DayTitle { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial IReadOnlyList<HourBar>? Hours { get; set; }
-
-    [ObservableProperty]
-    public partial IReadOnlyList<DropRow> Drops { get; set; } = [];
-
-    [ObservableProperty]
-    public partial IReadOnlyList<AdjustmentRow> Adjustments { get; set; } = [];
-
-    [ObservableProperty]
-    public partial bool NotifyDrops { get; set; }
-
-    partial void OnNotifyDropsChanged(bool value)
-    {
-        if (_settings.Current.NotifyDrops != value)
-        {
-            _settings.Update(s => s with { NotifyDrops = value });
-        }
-    }
-
-    private void OnWentDown(object? sender, DropCause cause) => Post(() =>
-    {
-        _down = cause;
-        RenderIfIdle();
-    });
-
-    private void OnCameBack(object? sender, ConnectionDrop drop) => Post(() =>
-    {
-        _down = null;
-        if (_reading is { OnlineWithoutPing: false, Internet.HasReplies: false })
-        {
-            // O último teste foi feito sem internet: não descreve mais nada.
-            (_reading, _testedAt) = (null, null);
-        }
-
-        RenderHistory();
-        RenderIfIdle();
-    });
-
-    /// <summary>Durante um teste ou reparo, o caminho na tela é o do trabalho em andamento.</summary>
-    private void RenderIfIdle()
-    {
-        if (!IsWorking)
-        {
-            Render();
-        }
-    }
-
-    private void RenderHistory()
-    {
-        var now = _time.GetLocalNow();
-        var history = _store.Current;
-        var day = history.LastDay(now);
-        DayTitle = ConnectionText.DaySummary(day);
-        Hours = [.. day.Select(d => Bar(d.Hour, d.Reading))];
-        Drops = [.. history.Drops.OrderByDescending(d => d.Start).Take(8).Select((d, i) => new DropRow(
-            d.Cause switch { DropCause.Wifi => LineIconKind.Wifi, DropCause.Router => LineIconKind.Router, DropCause.Operator => LineIconKind.Tower, _ => LineIconKind.Cross },
-            $"{ConnectionText.When(d.Start, now)}, por {ConnectionText.HowLong(d.Duration)}",
-            ConnectionText.Explain(d.Cause),
-            ConnectionText.Cause(d.Cause),
-            d.Cause switch { DropCause.Operator => ProtectionTone.Danger, DropCause.Unknown => ProtectionTone.Neutral, _ => ProtectionTone.Warning },
-            i))];
-        Adjustments = [.. history.Adjustments.Where(a => !a.Pending).Take(10).Select((a, i) => new AdjustmentRow(
-            a,
-            a.Kind switch
-            {
-                AdjustmentKind.PreferFiveGhz => LineIconKind.Wifi,
-                AdjustmentKind.FastDns => LineIconKind.Globe,
-                AdjustmentKind.WifiPower => LineIconKind.Bolt,
-                AdjustmentKind.LimitUpdates => LineIconKind.Download,
-                _ => LineIconKind.Wrench,
-            },
-            Name(a),
-            ConnectionText.When(a.When, now) + (a.Detail.Length > 0 ? ". " + a.Detail : string.Empty),
-            a.Undone ? "Desfeito" : a.CanUndo ? string.Empty : "Concluído",
-            a.CanUndo ? ProtectionTone.Good : ProtectionTone.Neutral,
-            i))];
-    }
-
-    private static HourBar Bar(DateTimeOffset hour, HourReading? reading)
-    {
-        var label = $"{hour.Hour}h";
-        return reading switch
-        {
-            null => new HourBar(label, 0, HourTone.Off, $"{label}: sem medição (PC desligado ou Clarion fechado)"),
-            { Drops: > 0 } => new HourBar(label, reading.AveragePing, HourTone.Down, $"{label}: caiu {(reading.Drops == 1 ? "1 vez" : $"{reading.Drops} vezes")}"),
-            { Unstable: true } => new HourBar(label, reading.AveragePing, HourTone.Unstable, $"{label}: oscilou, ping médio de {ConnectionText.Ms(reading.AveragePing)}"),
-            _ => new HourBar(label, reading.AveragePing, HourTone.Normal, $"{label}: ping médio de {ConnectionText.Ms(reading.AveragePing)}"),
-        };
-    }
+    // ---------- Suporte ----------
 
     [RelayCommand]
     private void CopyReport()

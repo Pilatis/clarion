@@ -7,19 +7,20 @@ using System.Windows.Media.Animation;
 
 namespace Clarion.App.Controls;
 
-/// <summary>Como foi uma hora da conexão.</summary>
+/// <summary>Como foi uma hora (ou um dia) da conexão.</summary>
 public enum HourTone
 {
     Off,
+    Few,
     Normal,
     Unstable,
     Down,
 }
 
-/// <summary>Uma barra: a altura é o ping médio e a cor, como a hora foi.</summary>
+/// <summary>Uma barra: a altura é a medida e a cor, como o período foi.</summary>
 public sealed record HourBar(string Label, double Value, HourTone Tone, string Tooltip);
 
-/// <summary>Gráfico das últimas 24 horas, com as barras subindo ao aparecer.</summary>
+/// <summary>Gráfico de barras do histórico. As barras sobem ao aparecer; clicar (ou usar as setas) escolhe uma.</summary>
 public sealed class HourChart : FrameworkElement
 {
     private const double LabelHeight = 22;
@@ -31,7 +32,44 @@ public sealed class HourChart : FrameworkElement
     private static readonly DependencyProperty GrowProperty = DependencyProperty.Register(
         "Grow", typeof(double), typeof(HourChart), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(
+        nameof(Maximum), typeof(double), typeof(HourChart), new FrameworkPropertyMetadata(100.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty MaximumTextProperty = DependencyProperty.Register(
+        nameof(MaximumText), typeof(string), typeof(HourChart), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.Register(
+        nameof(SelectedIndex), typeof(int), typeof(HourChart),
+        new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
     private int _hovered = -1;
+
+    public HourChart()
+    {
+        Focusable = true;
+        Cursor = Cursors.Hand;
+    }
+
+    /// <summary>Valor do topo do gráfico.</summary>
+    public double Maximum
+    {
+        get => (double)GetValue(MaximumProperty);
+        set => SetValue(MaximumProperty, value);
+    }
+
+    /// <summary>O valor do topo, escrito na linha de cima.</summary>
+    public string MaximumText
+    {
+        get => (string)GetValue(MaximumTextProperty);
+        set => SetValue(MaximumTextProperty, value);
+    }
+
+    /// <summary>Barra escolhida; -1 quando nenhuma.</summary>
+    public int SelectedIndex
+    {
+        get => (int)GetValue(SelectedIndexProperty);
+        set => SetValue(SelectedIndexProperty, value);
+    }
 
     public IReadOnlyList<HourBar>? Items
     {
@@ -52,12 +90,21 @@ public sealed class HourChart : FrameworkElement
         drawingContext.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, ActualWidth, ActualHeight));
         var slot = ActualWidth / items.Count;
         var bar = slot * 0.82;
-        // Pelo menos 100 ms de escala: um dia calmo aparece baixinho, como deve.
-        var max = Math.Max(100, items.Max(i => i.Value));
+        var max = Math.Max(Maximum, double.Epsilon);
         var grow = (double)GetValue(GrowProperty);
         var typeface = new Typeface(TryFindResource("TextFont") as FontFamily ?? TextElement.GetFontFamily(this), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
+        var line = new Pen(TryFindResource("StrokeBrush") as Brush, 1);
+        drawingContext.DrawLine(line, new Point(0, 0.5), new Point(ActualWidth, 0.5));
+        drawingContext.DrawLine(line, new Point(0, Math.Round(height / 2) + 0.5), new Point(ActualWidth, Math.Round(height / 2) + 0.5));
+        if (MaximumText.Length > 0)
+        {
+            drawingContext.DrawText(new FormattedText(MaximumText, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, 11.5, TryFindResource("TextTertiaryBrush") as Brush, dpi), new Point(0, 4));
+        }
+
+        // 7 dias cabem todos; 24 horas e 30 dias, um a cada 6.
+        var every = items.Count <= 12 ? 1 : 6;
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
@@ -65,21 +112,27 @@ public sealed class HourChart : FrameworkElement
             var h = item.Tone switch
             {
                 HourTone.Off => 4,
-                HourTone.Down => Math.Max(height * 0.55, item.Value / max * height) * grow,
-                _ => Math.Max(8, item.Value / max * height * grow),
+                _ => Math.Max(8, Math.Min(1, item.Value / max) * height * grow),
             };
             var brush = item.Tone switch
             {
-                HourTone.Normal => "AccentBrush",
+                HourTone.Normal or HourTone.Few => "AccentBrush",
                 HourTone.Unstable => "WarningBrush",
                 HourTone.Down => "DangerBrush",
                 _ => "StrokeStrongBrush",
             };
-            drawingContext.PushOpacity(i == _hovered || item.Tone != HourTone.Normal ? 1 : 0.65);
+            var chosen = i == SelectedIndex;
+            if (chosen)
+            {
+                drawingContext.DrawRoundedRectangle(TryFindResource("SurfaceAltBrush") as Brush, null, new Rect(i * slot, 0, slot, height + LabelHeight), 6, 6);
+            }
+
+            drawingContext.PushOpacity(i == _hovered || chosen ? 1 : item.Tone == HourTone.Few ? 0.3 : SelectedIndex >= 0 ? 0.45 : item.Tone == HourTone.Normal ? 0.75 : 1);
             drawingContext.DrawRoundedRectangle(TryFindResource(brush) as Brush, null, new Rect(x, height - h, bar, h), 4, 4);
             drawingContext.Pop();
 
-            if (i % 6 == 0 || i == items.Count - 1)
+            // O último sempre tem nome; o vizinho dele não, para um não cobrir o outro.
+            if (i == items.Count - 1 || (i % every == 0 && (every == 1 || items.Count - 1 - i >= 3)))
             {
                 var text = new FormattedText(item.Label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, 11.5, TryFindResource("TextTertiaryBrush") as Brush, dpi);
                 drawingContext.DrawText(text, new Point(Math.Clamp(x + (bar / 2) - (text.Width / 2), 0, ActualWidth - text.Width), height + 7));
@@ -95,6 +148,34 @@ public sealed class HourChart : FrameworkElement
         {
             Hover(Math.Clamp((int)(e.GetPosition(this).X / (ActualWidth / items.Count)), 0, items.Count - 1));
         }
+    }
+
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        Focus();
+        if (_hovered >= 0)
+        {
+            SelectedIndex = _hovered == SelectedIndex ? -1 : _hovered;
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnKeyDown(e);
+        if (Items is not { Count: > 0 } items || e.Key is not (Key.Left or Key.Right or Key.Escape))
+        {
+            return;
+        }
+
+        SelectedIndex = e.Key switch
+        {
+            Key.Escape => -1,
+            Key.Left => SelectedIndex < 0 ? items.Count - 1 : Math.Max(0, SelectedIndex - 1),
+            _ => SelectedIndex < 0 ? 0 : Math.Min(items.Count - 1, SelectedIndex + 1),
+        };
+        e.Handled = true;
     }
 
     protected override void OnMouseLeave(MouseEventArgs e)

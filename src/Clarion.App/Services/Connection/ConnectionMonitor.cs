@@ -7,7 +7,7 @@ namespace Clarion.App.Services.Connection;
 public sealed record GameChange(string? Name);
 
 /// <summary>
-/// Acompanha a conexão enquanto o Clarion está aberto, mesmo na bandeja: guarda o ping de cada
+/// Acompanha a conexão enquanto o Clarion está aberto, mesmo na bandeja: guarda as medições de cada
 /// hora, reconhece quedas e liga o Ping estável quando um jogo abre.
 /// </summary>
 public sealed class ConnectionMonitor(IConnectionProbe probe, IStablePing stable, ConnectionStore store, SettingsService settings, TimeProvider time) : IDisposable
@@ -20,6 +20,7 @@ public sealed class ConnectionMonitor(IConnectionProbe probe, IStablePing stable
 
     private readonly CancellationTokenSource _stop = new();
     private readonly ConnectionWatch _watch = new();
+    private readonly ConnectionRecorder _recorder = new();
     private DateTimeOffset _flushed;
     private DateTimeOffset _reinforced;
     private bool _wasDown;
@@ -76,6 +77,12 @@ public sealed class ConnectionMonitor(IConnectionProbe probe, IStablePing stable
         stable.Dispose();
         if (_started)
         {
+            if (_watch.IsDown)
+            {
+                // Fechou no meio de uma queda: o que já passou dela fica registrado.
+                store.Update(h => h.AddDrop(new ConnectionDrop(_watch.DownSince, time.GetLocalNow() - _watch.DownSince, _watch.Cause)), write: false);
+            }
+
             store.Flush();
         }
 
@@ -111,10 +118,8 @@ public sealed class ConnectionMonitor(IConnectionProbe probe, IStablePing stable
     private void Process(ConnectionGlance glance)
     {
         var drop = _watch.Add(glance);
-        if (glance.PingMs is { } ping)
-        {
-            store.Update(h => h.AddPing(glance.When, ping, _watch.IsSpike(ping)), write: false);
-        }
+        var sample = _recorder.Add(glance, glance.PingMs is { } ping && _watch.IsSpike(ping), _watch.IsDown);
+        store.Update(h => h.Add(sample), write: false);
 
         if (_watch.IsDown && !_wasDown)
         {

@@ -211,6 +211,7 @@ public sealed partial class SlownessViewModel : ObservableObject, IDisposable
         SlownessFix.ChooseStartup => "ir:inicializacao",
         SlownessFix.TestConnection => "testar-conexao",
         SlownessFix.RepairConnection => "reparar-internet",
+        SlownessFix.SeeHardware => "ir:saude",
         _ => null,
     };
 

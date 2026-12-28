@@ -1,3 +1,5 @@
+using Clarion.Core.Hardware;
+
 namespace Clarion.Core.Slowness;
 
 /// <summary>As partes do PC que o diagnóstico confere, na ordem da tela.</summary>
@@ -25,6 +27,16 @@ public enum SlownessKind
     MemoryFull,
     DiskBusy,
     DiskFull,
+
+    /// <summary>O disco do Windows avisa que pode parar.</summary>
+    DiskFailing,
+
+    /// <summary>O disco do Windows esquentou e reduz a velocidade para se proteger.</summary>
+    DiskHot,
+
+    /// <summary>O Windows está num HD, e ele não está dando conta.</summary>
+    DiskIsHard,
+
     StartupHeavy,
     InternetDown,
     InternetUnstable,
@@ -44,6 +56,7 @@ public enum SlownessFix
     BalancedPower,
     TestConnection,
     RepairConnection,
+    SeeHardware,
 }
 
 /// <summary>Um motivo encontrado, sempre com uma medição por trás.</summary>
@@ -91,5 +104,15 @@ public sealed record SlownessReport(SlownessReading Reading, IReadOnlyList<Slown
         ? []
         : [.. previous.Reasons.Where(before =>
             Reasons.All(now => now.Kind != before.Kind)
-            && Checks.Any(c => c.Area == before.Area && c.State != CheckState.NotMeasured))];
+            && Checks.Any(c => c.Area == before.Area && c.State != CheckState.NotMeasured)
+            && KnowsAgain(before.Kind))];
+
+    /// <summary>O disco é medido por mais de um caminho: o que ficou sem resposta não conta como resolvido.</summary>
+    private bool KnowsAgain(SlownessKind kind) => kind switch
+    {
+        SlownessKind.DiskBusy or SlownessKind.DiskIsHard => Reading.Disk?.ActivePercent is not null,
+        SlownessKind.DiskHot => Reading.Disk?.Hardware?.Reading?.TemperatureC is not null,
+        SlownessKind.DiskFailing => Reading.Disk?.Hardware?.Verdict.State == PartState.Good,
+        _ => true,
+    };
 }

@@ -45,6 +45,7 @@ public sealed class ClariBrain(Random? random = null)
         ("tchau", ["tchau", "ate mais", "falou", "flw", "bye", "fui"]),
         ("status", ["como esta", "como ta", "status", "saude", "situacao", "diagnostico", "analise geral", "relatorio"]),
         ("internet", ["internet", "wifi", "wi fi", "wi-fi", "ping", "conexao", "roteador", "operadora", "dns", "rede caindo", "lag no jogo"]),
+        ("pecas", ["saude do pc", "saude do meu pc", "saude do ssd", "saude do hd", "saude do disco", "vida do ssd", "vida do hd", "vida do disco", "peca", "temperatura", "esquentando", "quente", "ficha tecnica", "configuracao do", "configuracoes do pc", "especificac", "hardware", "meu processador", "minha placa", "bateria", "disco falhando", "hd falhando", "ssd falhando"]),
         ("lento", ["lento", "devagar", "travando", "trava", "lag", "pesado demais", "demorando", "congel", "melhorar desempenho", "acelerar", "rapido"]),
         ("drivers", ["driver", "drive de", "placa de video", "atualizar driver", "dispositivo", "gerenciador de dispositivos"]),
         ("agendada", ["agend", "toda semana", "todo dia", "semanal", "lembrar de limpar", "analise automatica", "analisar sozinh"]),
@@ -154,6 +155,14 @@ public sealed class ClariBrain(Random? random = null)
                     "O que der para melhorar por aqui eu ajusto, meço de novo e desfaço o que não ajudar. Defeito no roteador ou na operadora eu só consigo mostrar.",
                 ],
                 [new("Testar a conexão", "testar-conexao"), new("Reparar a internet", "reparar-internet")],
+                ClariTone.Searching),
+
+            "pecas" => new(
+                [
+                    "Na página Saúde do PC eu pergunto direto a cada disco a vida que resta, a temperatura e os erros, e aviso antes de um deles parar.",
+                    "Lá também tem todas as peças do computador e a ficha técnica em PDF, para suporte ou para vender o PC.",
+                ],
+                [new("Conferir as peças", "conferir-pecas"), new("Ver a configuração", "configuracao-pc"), new("Baixar a ficha técnica", "ficha-tecnica")],
                 ClariTone.Searching),
 
             "memoria" => new(

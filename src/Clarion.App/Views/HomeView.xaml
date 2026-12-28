@@ -87,11 +87,23 @@
         </DataTrigger>
       </Style.Triggers>
     </Style>
+  <!-- Com um disco em risco, limpar deixa de ser a sugestão -->
+    <Style x:Key="ReviewButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Cleanup.HasResults}" Value="False">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding DiskIsFailing}" Value="True">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
   </UserControl.Resources>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <Grid Margin="44,34,44,112" MaxWidth="1480">
       <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
@@ -159,9 +171,10 @@
               </StackPanel>
 
               <WrapPanel Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                <Button Content="Revisar e limpar" Style="{StaticResource PrimaryButton}" Margin="0,0,12,0"
-                        Command="{Binding NavigateCommand}" CommandParameter="limpeza"
-                        Visibility="{Binding Cleanup.HasResults, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Ver o que fazer" Style="{StaticResource PrimaryButton}" Margin="0,0,12,0" Command="{Binding Hardware.OpenCommand}"
+                        Visibility="{Binding DiskIsFailing, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Revisar e limpar" Margin="0,0,12,0"
+                        Style="{StaticResource ReviewButton}" Command="{Binding NavigateCommand}" CommandParameter="limpeza" />
                 <Button Content="Analisar agora" Style="{StaticResource PrimaryButton}" Margin="0,0,12,0"
                         Command="{Binding AnalyzeCommand}"
                         Visibility="{Binding Cleanup.IsNotAnalyzed, Converter={StaticResource BoolToVisibility}}" />
@@ -219,8 +232,11 @@
       <!-- Proteção -->
       <local:ProtectionCard Grid.Row="3" DataContext="{Binding Protection}" Margin="0,0,0,20" />
 
+      <!-- Saúde das peças -->
+      <local:HardwareStrip Grid.Row="4" DataContext="{Binding Hardware}" Margin="0,0,0,20" />
+
       <!-- Números rápidos -->
-      <ItemsControl Grid.Row="4" controls:Tour.Key="numeros" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4" AlternationCount="100">
+      <ItemsControl Grid.Row="5" controls:Tour.Key="numeros" ItemsSource="{Binding Tiles}" Focusable="False" Margin="-8,0,-8,4" AlternationCount="100">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <UniformGrid Columns="3" />
@@ -257,7 +273,7 @@
       </ItemsControl>
 
       <!-- Rodapé -->
-      <DockPanel Grid.Row="5">
+      <DockPanel Grid.Row="6">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <TextBlock Text="&#xE83D;" Style="{StaticResource IconText}" FontSize="13" Foreground="{DynamicResource AccentTextBrush}" />
           <TextBlock Text="Nada é apagado sem você revisar e confirmar" Style="{StaticResource CaptionText}" Margin="8,0,0,0"

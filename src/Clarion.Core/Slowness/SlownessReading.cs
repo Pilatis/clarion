@@ -1,3 +1,5 @@
+using Clarion.Core.Hardware;
+
 namespace Clarion.Core.Slowness;
 
 /// <summary>Um programa e quanto ele pesou durante a medição.</summary>
@@ -38,7 +40,9 @@ public sealed record MemoryReading(double UsedPercent, long UsedBytes, long Tota
 /// <param name="ActivePercent">Parte do tempo em que o disco esteve ocupado.</param>
 /// <param name="ResponseMs">Quanto cada leitura ou gravação demorou, em média.</param>
 /// <param name="TopUser">Quem mais usou o disco.</param>
-public sealed record DiskReading(string Name, long FreeBytes, long TotalBytes, double? ActivePercent = null, double? ResponseMs = null, DiskUser? TopUser = null)
+/// <param name="Hardware">O tipo, a temperatura e a saúde da peça, lidos pela Saúde do PC.</param>
+public sealed record DriveReading(string Name, long FreeBytes, long TotalBytes, double? ActivePercent = null, double? ResponseMs = null, DiskUser? TopUser = null,
+    DiskStatus? Hardware = null)
 {
     public double FreeFraction => TotalBytes <= 0 ? 1 : (double)FreeBytes / TotalBytes;
 }
@@ -61,7 +65,7 @@ public sealed record SlownessReading
 
     public MemoryReading? Memory { get; init; }
 
-    public DiskReading? Disk { get; init; }
+    public DriveReading? Disk { get; init; }
 
     public StartupReading? Startup { get; init; }
 

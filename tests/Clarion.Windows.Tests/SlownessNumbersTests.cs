@@ -103,12 +103,14 @@ public class SlownessNumbersTests(ITestOutputHelper output)
 
         using var current = Process.GetCurrentProcess();
         var mine = Assert.Single(reading!.Programs, p => p.Name == current.ProcessName);
+        output.WriteLine($"peça: {reading.Disk?.Hardware?.Disk}");
         output.WriteLine($"este programa: Clarion {mine.CpuPercent:0.00}%, Windows {used:0.00}%");
         Assert.InRange(mine.CpuPercent, used - 5, used + 5);
         Assert.InRange(reading.Processor!.UsedPercent, mine.CpuPercent - 1, 100);
         Assert.NotNull(reading.Processor.SpeedPercent);
         Assert.NotNull(reading.Memory?.PagesPerSecond);
         Assert.NotNull(reading.Disk?.ActivePercent);
+        Assert.NotNull(reading.Disk.Hardware);
         Assert.NotNull(reading.Startup);
     }
 

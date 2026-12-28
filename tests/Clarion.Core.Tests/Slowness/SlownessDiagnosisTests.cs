@@ -1,5 +1,7 @@
+using Clarion.Core.Hardware;
 using Clarion.Core.Processes;
 using Clarion.Core.Slowness;
+using Clarion.Core.Tests.Hardware;
 
 namespace Clarion.Core.Tests.Slowness;
 
@@ -12,13 +14,16 @@ public class SlownessDiagnosisTests
     {
         Processor = new ProcessorReading(12, 110),
         Memory = new MemoryReading(55, 8 * Gb, 14 * Gb, 3),
-        Disk = new DiskReading("C:", 90 * Gb, 224 * Gb, 4, 0.6),
+        Disk = new DriveReading("C:", 90 * Gb, 224 * Gb, 4, 0.6),
         Startup = new StartupReading(6, 4, 1 * Gb, TimeSpan.FromSeconds(32)),
         Internet = new InternetReading(false, 21),
         Programs = [App("chrome", 5, 2), App("Code", 2, 1)],
     };
 
     private static ProgramLoad App(string name, double cpu, double memoryGb = 0.2, bool canEnd = true) => new(name, name, cpu, (long)(memoryGb * Gb), canEnd);
+
+    private static DiskStatus Part(DiskKind kind, int? celsius, bool failing = false) =>
+        DiskStatus.From(Samples.Disk(kind), new DiskReading { TemperatureC = celsius, PowerOnHours = 900, PredictsFailure = failing });
 
     private static SlownessReason Only(SlownessReading reading) => Assert.Single(SlownessDiagnosis.From(reading).Reasons);
 
@@ -43,6 +48,43 @@ public class SlownessDiagnosisTests
         Assert.All(report.Checks, c => Assert.Equal(CheckState.NotMeasured, c.State));
         Assert.Equal("Não consegui medir agora", SlownessText.Headline(report));
         Assert.All(Enum.GetValues<SlownessArea>(), a => Assert.Equal("Não medido", SlownessText.Value(a, report.Reading)));
+    }
+
+    [Fact]
+    public void Failing_windows_disk_comes_before_everything()
+    {
+        var reading = Calm with { Processor = new ProcessorReading(99), Programs = [App("render", 95)], Disk = Calm.Disk! with { Hardware = Part(DiskKind.Ssd, 40, failing: true) } };
+        var main = SlownessDiagnosis.From(reading).Main;
+
+        Assert.Equal((SlownessKind.DiskFailing, SlownessFix.SeeHardware), (main?.Kind, main?.Fix));
+    }
+
+    [Theory]
+    [InlineData(DiskKind.Hdd, 90, 30.0, true)]
+    [InlineData(DiskKind.Hdd, 5, 9.0, false)]
+    [InlineData(DiskKind.Hdd, 90, 8.0, false)]
+    [InlineData(DiskKind.Ssd, 90, 30.0, false)]
+    [InlineData(DiskKind.Unknown, 90, 30.0, false)]
+    public void Hard_disk_is_only_blamed_when_it_is_the_one_waiting(DiskKind kind, double active, double response, bool blamed)
+    {
+        var disk = Calm.Disk! with { ActivePercent = active, ResponseMs = response, Hardware = Part(kind, 38) };
+        Assert.Equal(blamed, SlownessDiagnosis.From(Calm with { Disk = disk }).Reasons.Any(r => r.Kind == SlownessKind.DiskIsHard));
+    }
+
+    [Fact]
+    public void Heat_counts_only_when_the_disk_tells_it()
+    {
+        Assert.Equal(SlownessKind.DiskHot, Only(Calm with { Disk = Calm.Disk! with { Hardware = Part(DiskKind.Ssd, 80) } }).Kind);
+        Assert.Empty(SlownessDiagnosis.From(Calm with { Disk = Calm.Disk! with { Hardware = Part(DiskKind.Ssd, null) } }).Reasons);
+    }
+
+    [Fact]
+    public void Disk_that_stops_answering_is_not_solved()
+    {
+        var before = SlownessDiagnosis.From(Calm with { Disk = Calm.Disk! with { Hardware = Part(DiskKind.Ssd, 80, failing: true) } });
+
+        Assert.Equal(2, before.Reasons.Count);
+        Assert.Empty(SlownessDiagnosis.From(Calm).SolvedSince(before));
     }
 
     [Fact]
@@ -160,7 +202,7 @@ public class SlownessDiagnosisTests
     [InlineData(20, 90.0, null)]
     public void Busy_disk_is_only_strong_when_it_also_answers_slowly(double active, double? response, bool? strong)
     {
-        var report = SlownessDiagnosis.From(Calm with { Disk = new DiskReading("C:", 90 * Gb, 224 * Gb, active, response) });
+        var report = SlownessDiagnosis.From(Calm with { Disk = new DriveReading("C:", 90 * Gb, 224 * Gb, active, response) });
 
         Assert.Equal(strong, report.Main?.IsStrong);
     }
@@ -168,7 +210,7 @@ public class SlownessDiagnosisTests
     [Fact]
     public void Disk_culprit_needs_a_large_share()
     {
-        SlownessReason With(double share) => Only(Calm with { Disk = new DiskReading("C:", 90 * Gb, 224 * Gb, 95, 80, new DiskUser(App("sync", 1), share)) });
+        SlownessReason With(double share) => Only(Calm with { Disk = new DriveReading("C:", 90 * Gb, 224 * Gb, 95, 80, new DiskUser(App("sync", 1), share)) });
 
         Assert.Equal("sync", With(0.7).Culprit?.Name);
         Assert.Equal(SlownessFix.EndProgram, With(0.7).Fix);
@@ -183,7 +225,7 @@ public class SlownessDiagnosisTests
     [InlineData(80, 2000, null)]
     public void Free_space_matters_in_proportion_and_in_absolute(long free, long total, bool? strong)
     {
-        var report = SlownessDiagnosis.From(Calm with { Disk = new DiskReading("C:", free * Gb, total * Gb, 4, 0.6) });
+        var report = SlownessDiagnosis.From(Calm with { Disk = new DriveReading("C:", free * Gb, total * Gb, 4, 0.6) });
 
         Assert.Equal(strong, report.Main?.IsStrong);
     }
@@ -224,7 +266,7 @@ public class SlownessDiagnosisTests
         var report = SlownessDiagnosis.From(Calm with
         {
             Memory = new MemoryReading(89, 12 * Gb, 14 * Gb),
-            Disk = new DiskReading("C:", 5 * Gb, 224 * Gb, 4, 0.6),
+            Disk = new DriveReading("C:", 5 * Gb, 224 * Gb, 4, 0.6),
             Internet = null,
         });
 
@@ -252,7 +294,7 @@ public class SlownessDiagnosisTests
         {
             Processor = new ProcessorReading(95, 45),
             Memory = new MemoryReading(94, 13 * Gb, 14 * Gb, 900),
-            Disk = new DiskReading("C:", 5 * Gb, 224 * Gb, 99, 120, new DiskUser(App("sync", 3), 0.8)),
+            Disk = new DriveReading("C:", 5 * Gb, 224 * Gb, 99, 120, new DiskUser(App("sync", 3), 0.8), Part(DiskKind.Hdd, 61, failing: true)),
             Startup = new StartupReading(12, 9, 4 * Gb, TimeSpan.FromSeconds(132)),
             Internet = new InternetReading(false, 180, true),
             Programs = [App("render", 80), App("sync", 3)],

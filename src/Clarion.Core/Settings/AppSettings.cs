@@ -89,6 +89,9 @@ public sealed record AppSettings
     /// <summary>Avisar pela bandeja quando a internet cai.</summary>
     public bool NotifyDrops { get; init; } = true;
 
+    /// <summary>Avisar pela bandeja quando um disco dá sinal de problema.</summary>
+    public bool NotifyHardware { get; init; } = true;
+
     /// <summary>Ligar o Ping estável sozinho quando um jogo abre.</summary>
     public bool StablePingInGames { get; init; } = true;
 

@@ -1,3 +1,5 @@
+using Clarion.Core.Hardware;
+
 namespace Clarion.Core.Slowness;
 
 /// <summary>
@@ -23,6 +25,9 @@ public static class SlownessDiagnosis
 
     /// <summary>Um SSD responde em menos de 1 ms e um HD, em uns 10. Acima disto, há fila.</summary>
     public const double DiskSlowMs = 25;
+
+    /// <summary>Um HD com fila: acima do tempo normal de um pedido só.</summary>
+    public const double HardDiskSlowMs = 15;
 
     public const double DiskSpaceLow = 0.10;
     public const double DiskSpaceCritical = 0.05;
@@ -134,10 +139,40 @@ public static class SlownessDiagnosis
             }
         }
 
+        foreach (var reason in DiskPart(disk))
+        {
+            yield return reason;
+        }
+
         if (disk.TotalBytes > 0 && disk.FreeFraction < DiskSpaceLow && disk.FreeBytes < DiskSpaceEnough)
         {
             var critical = disk.FreeFraction < DiskSpaceCritical;
             yield return new SlownessReason(SlownessKind.DiskFull, SlownessArea.Disk, critical, critical ? 88 : 60, SlownessFix.CleanDisk, SlownessFix.FindLargeFiles);
+        }
+    }
+
+    /// <summary>O que a própria peça explica: defeito, calor ou ser um HD.</summary>
+    private static IEnumerable<SlownessReason> DiskPart(DriveReading disk)
+    {
+        if (disk.Hardware is not { } part)
+        {
+            yield break;
+        }
+
+        if (part.Verdict.State == PartState.Critical)
+        {
+            yield return new SlownessReason(SlownessKind.DiskFailing, SlownessArea.Disk, IsStrong: true, 100, SlownessFix.SeeHardware);
+        }
+
+        if (part.Verdict.Issues.Contains(DiskIssue.Hot))
+        {
+            yield return new SlownessReason(SlownessKind.DiskHot, SlownessArea.Disk, IsStrong: false, 62, SlownessFix.SeeHardware);
+        }
+
+        // Um HD com folga não trava nada: só entra quando ele mesmo está demorando.
+        if (part.Disk.Kind == DiskKind.Hdd && disk is { ActivePercent: >= DiskBusy, ResponseMs: >= HardDiskSlowMs })
+        {
+            yield return new SlownessReason(SlownessKind.DiskIsHard, SlownessArea.Disk, IsStrong: false, 58);
         }
     }
 

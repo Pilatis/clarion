@@ -48,6 +48,7 @@ public sealed record ReasonFix(SlownessReason Reason, SlownessFix Fix, string Te
             SlownessFix.BalancedPower => "Usar o plano Equilibrado",
             SlownessFix.TestConnection => "Testar a conexão",
             SlownessFix.RepairConnection => "Reparar a internet",
+            SlownessFix.SeeHardware => "Ver a saúde do disco",
             _ => null,
         };
         return text is null ? null : new ReasonFix(reason, fix, text);

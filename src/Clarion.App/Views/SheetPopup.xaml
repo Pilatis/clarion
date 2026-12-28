@@ -1,0 +1,165 @@
+<UserControl x:Class="Clarion.App.Views.SheetPopup"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Clarion.App.ViewModels"
+             xmlns:controls="clr-namespace:Clarion.App.Controls"
+             xmlns:local="clr-namespace:Clarion.App.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:HardwareViewModel}">
+  <UserControl.Resources>
+    <ResourceDictionary Source="../Themes/Connection.xaml" />
+  </UserControl.Resources>
+  <Grid x:Name="Shade" Visibility="{Binding IsSheetOpen, Converter={StaticResource BoolToVisibility}}" KeyboardNavigation.TabNavigation="Cycle">
+    <Grid.Style>
+      <Style TargetType="Grid">
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding IsSheetOpen}" Value="True">
+            <DataTrigger.EnterActions>
+              <BeginStoryboard>
+                <Storyboard>
+                  <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22" />
+                </Storyboard>
+              </BeginStoryboard>
+            </DataTrigger.EnterActions>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Grid.Style>
+    <Border Background="#B3000000" />
+    <Border x:Name="Box" Background="{DynamicResource DialogBrush}" Width="940" Padding="30" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,24"
+            RenderTransformOrigin="0.5,0.5">
+      <Border.RenderTransform>
+        <ScaleTransform />
+      </Border.RenderTransform>
+      <Border.Style>
+        <Style TargetType="Border" BasedOn="{StaticResource Card}">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSheetOpen}" Value="True">
+              <DataTrigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" From="0.93" To="1" Duration="0:0:0.35">
+                      <DoubleAnimation.EasingFunction>
+                        <BackEase EasingMode="EaseOut" Amplitude="0.5" />
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" From="0.93" To="1" Duration="0:0:0.35">
+                      <DoubleAnimation.EasingFunction>
+                        <BackEase EasingMode="EaseOut" Amplitude="0.5" />
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </BeginStoryboard>
+              </DataTrigger.EnterActions>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+      <Grid Height="608">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="430" />
+          <ColumnDefinition Width="36" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- A folha como ela sai no PDF: sempre branca, nos dois temas -->
+        <Border Background="White" CornerRadius="8" TextElement.Foreground="#14161D">
+          <Grid>
+            <controls:BusyRing Width="40" Height="40" Thickness="3" Visibility="{Binding Sheet, Converter={StaticResource EmptyToCollapsed}, ConverterParameter=Invert}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding Sheet, Converter={StaticResource EmptyToCollapsed}}">
+              <StackPanel Margin="30,28">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Sheet.DateText}" FontFamily="{StaticResource TextFont}" FontSize="9.5" Foreground="#5B6172" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                  <TextBlock Text="Ficha técnica do PC" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="Bold" />
+                </DockPanel>
+                <Border Height="3" Margin="0,9,0,2">
+                  <Border.Background>
+                    <LinearGradientBrush EndPoint="1,0">
+                      <GradientStop Color="#2DD4BF" />
+                      <GradientStop Color="#8B5CF6" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Sheet.Sections}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Margin="0,14,0,0">
+                        <TextBlock Text="{Binding Title}" FontFamily="{StaticResource TextFont}" FontSize="11" FontWeight="Bold" Foreground="#0F766E" TextWrapping="Wrap" />
+                        <Border Height="1" Background="#D8DBE3" Margin="0,5,0,5" />
+                        <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="0,1.5">
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="116" />
+                                  <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Label}" FontFamily="{StaticResource TextFont}" FontSize="9.5" Foreground="#5B6172" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{StaticResource TextFont}" FontSize="9.5" TextWrapping="Wrap" />
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+
+        <DockPanel Grid.Column="2">
+          <StackPanel DockPanel.Dock="Bottom">
+            <WrapPanel>
+              <Button Style="{StaticResource PrimaryButton}" Margin="0,0,10,10" Command="{Binding SaveSheetCommand}">
+                <StackPanel Orientation="Horizontal">
+                  <controls:LineIcon Kind="Save" Width="17" Height="17" Margin="0,0,9,0" Stroke="{DynamicResource OnAccentBrush}" />
+                  <TextBlock Text="Salvar PDF" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Style="{StaticResource SecondaryButton}" Margin="0,0,0,10" Command="{Binding CopySheetCommand}">
+                <StackPanel Orientation="Horizontal">
+                  <controls:LineIcon Kind="Copy" Width="17" Height="17" Margin="0,0,9,0" Stroke="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="Copiar texto" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+            <Button Content="Voltar" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Command="{Binding CloseSheetCommand}" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Baixar a ficha técnica" Style="{StaticResource HeadlineText}" FontSize="24" TextWrapping="Wrap" />
+            <TextBlock Text="Um PDF com a configuração e a saúde de todas as peças. Serve para suporte, venda ou para guardar." Style="{StaticResource SubtitleText}"
+                       Margin="0,6,0,24" TextWrapping="Wrap" />
+            <CheckBox IsChecked="{Binding SheetHealth}" Margin="0,0,0,20" AutomationProperties.Name="Saúde das peças" AutomationProperties.HelpText="Vida dos discos, temperaturas e erros">
+              <StackPanel Margin="4,0,0,0">
+                <TextBlock Text="Saúde das peças" Style="{StaticResource LineTitle}" />
+                <TextBlock Text="Vida dos discos, temperaturas e erros" Style="{StaticResource LineText}" />
+              </StackPanel>
+            </CheckBox>
+            <CheckBox IsChecked="{Binding SheetSerials}" Margin="0,0,0,20" AutomationProperties.Name="Números de série" AutomationProperties.HelpText="Úteis para garantia. Evite em anúncios">
+              <StackPanel Margin="4,0,0,0">
+                <TextBlock Text="Números de série" Style="{StaticResource LineTitle}" />
+                <TextBlock Text="Úteis para garantia. Evite em anúncios" Style="{StaticResource LineText}" />
+              </StackPanel>
+            </CheckBox>
+            <CheckBox IsChecked="{Binding SheetIdentity}" Margin="0,0,0,20" AutomationProperties.Name="Nome do PC e do usuário" AutomationProperties.HelpText="Identificam você">
+              <StackPanel Margin="4,0,0,0">
+                <TextBlock Text="Nome do PC e do usuário" Style="{StaticResource LineTitle}" />
+                <TextBlock Text="Identificam você" Style="{StaticResource LineText}" />
+              </StackPanel>
+            </CheckBox>
+            <CheckBox IsChecked="{Binding SheetNetwork}" Margin="0,0,0,20" AutomationProperties.Name="Endereços de rede" AutomationProperties.HelpText="Só o suporte costuma precisar">
+              <StackPanel Margin="4,0,0,0">
+                <TextBlock Text="Endereços de rede" Style="{StaticResource LineTitle}" />
+                <TextBlock Text="Só o suporte costuma precisar" Style="{StaticResource LineText}" />
+              </StackPanel>
+            </CheckBox>
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

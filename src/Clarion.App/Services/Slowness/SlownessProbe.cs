@@ -1,4 +1,6 @@
 using Clarion.App.Services.Connection;
+using Clarion.App.Services.Hardware;
+using Clarion.Core.Hardware;
 using Clarion.Core.Memory;
 using Clarion.Core.Network;
 using Clarion.Core.Platform;
@@ -24,13 +26,16 @@ public interface ISlownessProbe
 /// </summary>
 public sealed class SlownessProbe(
     UsageService usage, IMemoryInfo memory, IStartupPrograms startup, IProcessActions actions, ConnectionMonitor connection, ConnectionStore history,
-    IKnownFolders folders, AppIconService names, TimeProvider time) : ISlownessProbe
+    HardwareMonitor hardware, IKnownFolders folders, AppIconService names, TimeProvider time) : ISlownessProbe
 {
     /// <summary>Leituras de 2 em 2 segundos: 10 segundos separam um pico de algo que continua.</summary>
     public const int Samples = 5;
 
     /// <summary>Se o Windows travar a leitura, responde com o que deu para medir.</summary>
     private static readonly TimeSpan s_patience = TimeSpan.FromSeconds(30);
+
+    /// <summary>A leitura da peça corre junto com a medição; depois dela, espera só mais isto.</summary>
+    private static readonly TimeSpan s_partPatience = TimeSpan.FromSeconds(3);
 
     private readonly string _drive = (Path.GetPathRoot(folders.WindowsDirectory) ?? @"C:\").TrimEnd('\\');
 
@@ -41,6 +46,7 @@ public sealed class SlownessProbe(
         progress.Report(known);
 
         var starting = Task.Run(() => (Programs: startup.List(), Boot: BootRecord.Last(time.GetLocalNow().DateTime)), token);
+        var part = hardware.RefreshAsync();
         var (counters, users) = await Task.Run(() => (WindowsCounters.Start(_drive), DiskUsers.Start(_drive)), CancellationToken.None);
         using (counters)
         using (users)
@@ -48,6 +54,7 @@ public sealed class SlownessProbe(
             var average = await FollowAsync(
                 now => progress.Report(known with { Processor = now.Count == 0 ? null : new ProcessorReading(now.CpuPercent), Memory = ReadMemory(null) }), token);
             var (entries, boot) = await starting;
+            var status = await WindowsDiskAsync(part, token);
             return await Task.Run(
                 () =>
                 {
@@ -58,7 +65,7 @@ public sealed class SlownessProbe(
                     {
                         Processor = average.Count == 0 ? null : new ProcessorReading(average.CpuPercent, counters?.Read(WindowsCounter.ProcessorSpeed), PowerPlan.Limit()),
                         Memory = ReadMemory(counters?.Read(WindowsCounter.PagesInput)),
-                        Disk = ReadDisk(counters, users, programs),
+                        Disk = ReadDisk(counters, users, programs, status),
                         Startup = ReadStartup(entries, apps, boot),
                         Programs = programs,
                         Game = connection.Game,
@@ -131,25 +138,34 @@ public sealed class SlownessProbe(
         return total == 0 ? null : new MemoryReading(100.0 * (total - available) / total, (long)(total - available), (long)total, pagesPerSecond);
     }
 
-    private DiskReading? ReadDisk(WindowsCounters? counters, DiskUsers? users, List<ProgramLoad> programs)
+    private DriveReading? ReadDisk(WindowsCounters? counters, DiskUsers? users, List<ProgramLoad> programs, DiskStatus? status)
     {
         try
         {
             var drive = new DriveInfo(_drive);
             var top = users?.Top();
             var program = top is null ? null : programs.Find(p => string.Equals(p.Name, top.Value.Name, StringComparison.OrdinalIgnoreCase));
-            return new DiskReading(
+            return new DriveReading(
                 _drive,
                 drive.AvailableFreeSpace,
                 drive.TotalSize,
                 counters?.Read(WindowsCounter.DiskIdle) is { } idle ? Math.Clamp(100 - idle, 0, 100) : null,
                 counters?.Read(WindowsCounter.DiskResponse) * 1000,
-                program is null ? null : new DiskUser(program, top!.Value.Share));
+                program is null ? null : new DiskUser(program, top!.Value.Share),
+                status);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             return null;
         }
+    }
+
+    /// <summary>A peça onde fica o Windows. Se a leitura nova demorar ou falhar, vale a última do acompanhamento.</summary>
+    private async Task<DiskStatus?> WindowsDiskAsync(Task reading, CancellationToken token)
+    {
+        await Task.WhenAny(reading, Task.Delay(s_partPatience, time, token));
+        token.ThrowIfCancellationRequested();
+        return hardware.Current.Disks.FirstOrDefault(d => d.Disk.Letters.Contains(_drive, StringComparer.OrdinalIgnoreCase));
     }
 
     private static StartupReading ReadStartup(IReadOnlyList<StartupEntry> entries, IReadOnlyList<AppUsage> apps, TimeSpan? boot)

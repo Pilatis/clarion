@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Clarion.App.Services;
 using Clarion.Core.Cleaning;
 using Clarion.Core.Formatting;
+using Clarion.Core.Hardware;
 using Clarion.Core.Health;
 
 namespace Clarion.App.ViewModels;
@@ -26,11 +27,12 @@ public sealed partial class HomeViewModel : ObservableObject
     private DriveSnapshot _drive;
     private bool _live;
 
-    public HomeViewModel(CleanupViewModel cleanup, MemoryViewModel memory, ProtectionViewModel protection, SlownessViewModel slowness, UsageService usage)
+    public HomeViewModel(CleanupViewModel cleanup, MemoryViewModel memory, ProtectionViewModel protection, HardwareViewModel hardware, SlownessViewModel slowness, UsageService usage)
     {
         Cleanup = cleanup;
         Memory = memory;
         Protection = protection;
+        Hardware = hardware;
         Slowness = slowness;
         _usage = usage;
         Tiles = [_cpuTile, _reclaimTile, _diskTile, _systemTile, _browserTile, _recycleTile];
@@ -45,6 +47,7 @@ public sealed partial class HomeViewModel : ObservableObject
                 RefreshHealth();
             }
         };
+        Hardware.StateChanged += (_, _) => RefreshHealth();
         RefreshDrive();
         RefreshTiles();
         RefreshHealth();
@@ -57,6 +60,12 @@ public sealed partial class HomeViewModel : ObservableObject
     public MemoryViewModel Memory { get; }
 
     public ProtectionViewModel Protection { get; }
+
+    public HardwareViewModel Hardware { get; }
+
+    /// <summary>Um disco pode parar: nada no Início é mais urgente do que abrir a página dele.</summary>
+    [ObservableProperty]
+    public partial bool DiskIsFailing { get; set; }
 
     /// <summary>"Por que meu PC está lento?": o cartão daqui abre a página dele.</summary>
     public SlownessViewModel Slowness { get; }
@@ -205,7 +214,8 @@ public sealed partial class HomeViewModel : ObservableObject
     private void RefreshHealth()
     {
         long? reclaimable = Cleanup.HasResults ? Cleanup.FoundBytes : null;
-        var report = HealthScore.Evaluate(new HealthInput(_drive.UsedFraction, Memory.UsedPercent, reclaimable, Protection.State));
+        var report = HealthScore.Evaluate(new HealthInput(_drive.UsedFraction, Memory.UsedPercent, reclaimable, Protection.State, Hardware.DiskState));
+        DiskIsFailing = report.MainIssue == HealthIssue.DiskFailing;
         HealthScoreValue = report.Score;
         HealthLevel = report.Level;
         ClariMood = Cleanup.IsBusy ? Controls.MascotMood.Searching
@@ -223,6 +233,8 @@ public sealed partial class HomeViewModel : ObservableObject
         var canFree = Cleanup.HasResults && Cleanup.FoundBytes > 0;
         HealthMessage = report.MainIssue switch
         {
+            HealthIssue.DiskFailing => $"{WorstDiskPlace} está avisando que pode parar. Copie seus arquivos antes de tudo.",
+            HealthIssue.DiskWorn when Hardware.WorstDisk is { } worst => $"{HardwareText.Place(worst.Disk)}: {HardwareText.Explain(worst)}",
             HealthIssue.ThreatFound => "O Defender encontrou uma ameaça que ainda não foi resolvida. Veja no cartão Proteção, logo abaixo.",
             HealthIssue.AntivirusOff => "O antivírus está desligado, então nada olha o que você abre. Veja no cartão Proteção, logo abaixo.",
             HealthIssue.AntivirusOutdated => "A lista de vírus do Defender está antiga. Atualizar leva pouco tempo.",
@@ -243,6 +255,8 @@ public sealed partial class HomeViewModel : ObservableObject
             ? $"Última análise às {scan.ToLocalTime():HH:mm} · {found} encontrados"
             : Cleanup.IsBusy ? "Analisando..." : "Ainda sem análise";
     }
+
+    private string WorstDiskPlace => Hardware.WorstDisk is { } worst ? HardwareText.Place(worst.Disk) : "Um disco";
 
     private void RefreshTiles()
     {

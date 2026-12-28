@@ -1,5 +1,6 @@
 using System.Globalization;
 using Clarion.Core.Formatting;
+using Clarion.Core.Hardware;
 using Clarion.Core.Network;
 
 namespace Clarion.Core.Slowness;
@@ -46,6 +47,9 @@ public static class SlownessText
             SlownessKind.MemoryFull => reason.IsStrong ? "A memória está quase cheia" : "A memória está alta",
             SlownessKind.DiskBusy => reason.Culprit is { } culprit ? $"{culprit.DisplayName} está ocupando o disco" : "O disco está ocupado demais",
             SlownessKind.DiskFull => $"O disco {reading.Disk?.Name} está quase cheio",
+            SlownessKind.DiskFailing => $"O disco {reading.Disk?.Name} pode estar falhando",
+            SlownessKind.DiskHot => $"O disco {reading.Disk?.Name} está quente demais",
+            SlownessKind.DiskIsHard => "O Windows está num HD",
             SlownessKind.StartupHeavy => "Muita coisa abre junto com o Windows",
             SlownessKind.InternetDown => "O PC está sem internet",
             _ => "A internet está oscilando",
@@ -68,6 +72,10 @@ public static class SlownessText
             SlownessKind.DiskBusy => ExplainDisk(reason, reading.Disk),
             SlownessKind.DiskFull =>
                 $"Restam {Bytes(reading.Disk?.FreeBytes)} de {Bytes(reading.Disk?.TotalBytes)}. O Windows precisa de espaço livre para atualizar e guardar o que não cabe na memória.",
+            SlownessKind.DiskFailing => reading.Disk?.Hardware is { } part ? HardwareText.Explain(part) : string.Empty,
+            SlownessKind.DiskHot => $"{Heat(reading.Disk)}Para se proteger, ele trabalha mais devagar. Veja se a entrada de ar está livre.",
+            SlownessKind.DiskIsHard =>
+                $"Cada pedido levou {ConnectionText.Ms(reading.Disk?.ResponseMs ?? 0)}. Um SSD costuma responder em menos de 1 ms, e a troca é o que mais se sente num PC assim.",
             SlownessKind.StartupHeavy => ExplainStartup(reading.Startup),
             SlownessKind.InternetDown => "Sites, vídeos e jogos on-line param, mas o resto do PC não depende disso.",
             _ => $"{Ping(reading.Internet)} Se o que está lento são sites, vídeos ou jogos on-line, o motivo pode ser este.",
@@ -88,6 +96,9 @@ public static class SlownessText
             SlownessKind.MemoryFull => $"Memória de {Whole(before.Memory?.UsedPercent)} para {Whole(after.Memory?.UsedPercent)}",
             SlownessKind.DiskBusy => $"Disco ocupado de {Whole(before.Disk?.ActivePercent)} para {Whole(after.Disk?.ActivePercent)} do tempo",
             SlownessKind.DiskFull => $"Espaço livre de {Bytes(before.Disk?.FreeBytes)} para {Bytes(after.Disk?.FreeBytes)}",
+            SlownessKind.DiskFailing => "O disco voltou a responder bem",
+            SlownessKind.DiskHot => "O disco esfriou",
+            SlownessKind.DiskIsHard => "O HD está com folga",
             SlownessKind.StartupHeavy => $"Programas que abrem com o Windows: de {before.Startup?.Enabled} para {after.Startup?.Enabled}",
             SlownessKind.InternetDown => "A internet voltou",
             _ => "A internet parou de oscilar",
@@ -184,7 +195,7 @@ public static class SlownessText
                 : $"{start} Ainda há folga, mas abrir mais programas pode travar.";
     }
 
-    private static string ExplainDisk(SlownessReason reason, DiskReading? disk)
+    private static string ExplainDisk(SlownessReason reason, DriveReading? disk)
     {
         var busy = $"Ficou ocupado {Whole(disk?.ActivePercent)} do tempo";
         var response = disk?.ResponseMs is { } ms ? $" e cada pedido levou {ConnectionText.Ms(ms)}" : string.Empty;
@@ -193,6 +204,9 @@ public static class SlownessText
             : reason.IsStrong ? "Tudo que precisa abrir ou salvar entra na fila." : "Ele ainda responde bem, mas está perto do limite.";
         return $"{busy}{response}. {ending}";
     }
+
+    private static string Heat(DriveReading? disk) =>
+        disk?.Hardware?.Reading?.TemperatureC is { } now ? $"Ele está em {HardwareText.Degrees(now)}. " : string.Empty;
 
     private static string ExplainStartup(StartupReading? startup)
     {

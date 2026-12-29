@@ -9,6 +9,7 @@ public sealed partial class HardwareViewModel
 {
     private const int MostChanges = 6;
     private const int UseDays = 30;
+    private const string ProcessorName = "Processador";
 
     private IReadOnlyList<(DateTimeOffset Start, HeatPeriod? Heat)> _periods = [];
 
@@ -86,6 +87,7 @@ public sealed partial class HardwareViewModel
     {
         var history = _monitor.History;
         var parts = _snapshot.Disks.Select(d => new HistoryPart(d.Disk.Key, HardwareText.Name(d.Disk)))
+            .Append(new HistoryPart(HardwareHistory.ProcessorKey, ProcessorName))
             .Concat(_snapshot.Gpus.Where(g => g.TemperatureC is not null).Select(g => new HistoryPart(HardwareHistory.GpuKey(g.Name), "Placa de vídeo")))
             .Where(p => history.Find(p.Key) is { Days.Count: > 0 }).DistinctBy(p => p.Key).ToList();
         if (!parts.SequenceEqual(HistoryParts))
@@ -176,7 +178,7 @@ public sealed partial class HardwareViewModel
                 ChangeKind.Errors => ($"{name}: erros de {c.From:N0} para {c.To:N0}", "Piorou", ProtectionTone.Danger),
                 _ => ($"{name} chegou a {HardwareText.Degrees((int)c.To)}", "Quente", ProtectionTone.Warning),
             };
-            return (c.When, Icon: names.ContainsKey(c.Part) ? LineIconKind.Disk : LineIconKind.Gpu, Title: title, Badge: badge, Tone: tone);
+            return (c.When, Icon: names.ContainsKey(c.Part) ? LineIconKind.Disk : c.Part == ProcessorName ? LineIconKind.Chip : LineIconKind.Gpu, Title: title, Badge: badge, Tone: tone);
         });
         var windows = (_snapshot.Signals.Signals ?? []).Where(s => s.Kind is SignalKind.UnexpectedShutdown or SignalKind.BlueScreen).Select(s =>
             (s.When, Icon: s.Kind == SignalKind.BlueScreen ? LineIconKind.BlueScreen : LineIconKind.Power,

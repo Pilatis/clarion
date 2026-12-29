@@ -4,7 +4,7 @@ namespace Clarion.Core.Hardware;
 public sealed record HardwareAlert(string Title, string Message, PartState State);
 
 /// <summary>
-/// Decide quando avisar sobre um disco. Cada problema é avisado uma vez; volta a avisar se piorar.
+/// Decide quando avisar sobre um disco ou o processador. Cada problema é avisado uma vez; volta a avisar se piorar.
 /// Calor só conta quando dura, porque uma cópia grande esquenta qualquer disco por um instante.
 /// </summary>
 public static class HardwareWatch
@@ -24,6 +24,17 @@ public static class HardwareWatch
             var memory = known.GetValueOrDefault(status.Disk.Key) ?? new ToldDisk(status.Disk.Key);
             memory = CheckHeat(memory, status, snapshot.When, alerts);
             known[status.Disk.Key] = CheckIssues(memory, status, alerts);
+        }
+
+        if (snapshot.Processor is { IsHotForLong: true, TemperatureC: { } celsius })
+        {
+            var memory = known.GetValueOrDefault(HardwareHistory.ProcessorKey) ?? new ToldDisk(HardwareHistory.ProcessorKey);
+            if (memory.HotToldAt is not { } last || snapshot.When - last >= HotCooldown)
+            {
+                alerts.Add(new HardwareAlert("O processador está quente demais",
+                    $"Está em {HardwareText.Degrees(celsius)} há mais de {ProcessorStatus.HotSustain.TotalMinutes:0} minutos. Veja se as ventoinhas giram e se a entrada de ar está livre.", PartState.Attention));
+                known[memory.Key] = memory with { HotToldAt = snapshot.When };
+            }
         }
 
         return (alerts, [.. known.Values]);

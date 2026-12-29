@@ -27,11 +27,12 @@ Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em 
 
 - Lê direto de cada disco a vida que resta no SSD, a temperatura, as horas de uso, os dados gravados e os setores com defeito (NVMe, SATA e a maioria dos adaptadores USB).
 - Avisa pela bandeja quando um disco dá sinais de que pode parar, e faz a cópia dos arquivos dele para outro lugar.
+- Mostra a temperatura do processador, lida direto do sensor pelo driver livre PawnIO, que o instalador inclui e dá para desmarcar ou remover depois.
 - Mostra a temperatura da placa de vídeo, a saúde da bateria do notebook e o que o Windows registrou nos últimos 30 dias: desligamentos inesperados, telas azuis e erros de disco ou de peças.
 - Configuração completa em um desenho da placa-mãe: processador, memória e encaixes livres, vídeo, discos, monitores, rede, som, Windows e segurança.
 - Ficha técnica em PDF ou texto. Números de série, nome do PC e endereços de rede só entram se você marcar.
 - Histórico de temperatura e desgaste de 24 horas, 7 e 30 dias, guardado só no PC.
-- O que uma peça não informa aparece como "Não informado". O app não estima nem inventa números, e não instala driver para medir.
+- O que uma peça não informa aparece como "Não informado". O app não estima nem inventa números,.
 
 **Limpeza de armazenamento**
 
@@ -205,4 +206,4 @@ São quatro logos: nome, nome com ícone (horizontal e empilhada) e ícone. Os a
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](LICENSE). O instalador inclui programas de outros autores, com as licenças em [TERCEIROS.md](TERCEIROS.md).

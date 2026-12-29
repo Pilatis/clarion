@@ -13,6 +13,9 @@ public interface IHardwareProbe
 
     IReadOnlyList<GpuStatus> ReadGpus();
 
+    /// <summary>A temperatura do processador, ou por que ela falta.</summary>
+    ProcessorStatus ReadProcessor();
+
     BatteryStatus? ReadBattery();
 
     SystemSignals ReadSignals();
@@ -21,13 +24,15 @@ public interface IHardwareProbe
 }
 
 /// <summary>As peças deste PC.</summary>
-public sealed class HardwareProbe : IHardwareProbe
+public sealed class HardwareProbe(ProcessorHeat processor) : IHardwareProbe
 {
     public IReadOnlyList<DiskIdentity>? ListDisks() => DiskReader.List();
 
     public DiskStatus ReadDisk(DiskIdentity disk, DiskReading? last) => DiskReader.Read(disk, last);
 
     public IReadOnlyList<GpuStatus> ReadGpus() => GpuReader.Read();
+
+    public ProcessorStatus ReadProcessor() => processor.Read();
 
     public BatteryStatus? ReadBattery() => BatteryReader.Read();
 

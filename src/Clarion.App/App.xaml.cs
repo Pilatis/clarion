@@ -250,6 +250,7 @@ public partial class App : Application
         services.AddSingleton<ConnectionViewModel>();
 
         services.AddSingleton(_ => new HardwareStore(Path.Combine(dataFolder, "saude.json")));
+        services.AddSingleton<ProcessorHeat>();
         services.AddSingleton<IHardwareProbe, HardwareProbe>();
         services.AddSingleton<HardwareMonitor>();
         services.AddSingleton<HardwareViewModel>();

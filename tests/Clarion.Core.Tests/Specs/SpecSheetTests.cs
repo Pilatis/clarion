@@ -155,4 +155,13 @@ public class SpecSheetTests
         Assert.All(lines, l => Assert.True(PdfText.Width(l, 9.5) <= 80));
         Assert.Equal("umtextocompridocomumapalavrasemespaconenhumquenaocabenalinhanofim", string.Concat(lines).Replace(" ", "", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void Processor_temperature_is_in_the_sheet_only_with_health()
+    {
+        var health = Health() with { Processor = new ProcessorStatus(ProcessorHeatState.Reading, 58) };
+        var parts = SpecBuilder.Build(s_specs, health);
+        Assert.Contains("58 °C", SpecSheet.Create(parts, new SheetOptions { Health = true }, Samples.Now).ToText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("58 °C", SpecSheet.Create(parts, new SheetOptions { Health = false }, Samples.Now).ToText(), StringComparison.Ordinal);
+    }
 }

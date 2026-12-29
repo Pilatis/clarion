@@ -148,7 +148,10 @@ public sealed class HardwareMonitor(IHardwareProbe probe, HardwareStore store, S
 
             var disks = await Task.WhenAll(_disks.Select(ReadDiskAsync)).ConfigureAwait(false);
             var battery = full || Current.Battery is not null ? probe.ReadBattery() : null;
-            var snapshot = new HardwareSnapshot(time.GetLocalNow(), disks, probe.ReadGpus(), battery, _signals);
+            var gpus = probe.ReadGpus();
+            var processor = probe.ReadProcessor();
+            var when = time.GetLocalNow();
+            var snapshot = new HardwareSnapshot(when, disks, gpus, battery, _signals) { Processor = processor.After(Current, when) };
             Current = snapshot;
             Remember(snapshot, full);
             Updated?.Invoke(this, snapshot);

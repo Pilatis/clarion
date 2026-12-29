@@ -18,7 +18,7 @@ public static class SpecBuilder
         var parts = new List<SpecPart>();
         if (specs.Processor is { } processor)
         {
-            parts.Add(Processor(processor, health.Signals));
+            parts.Add(Processor(processor, health));
         }
 
         if (specs.Memory is { Modules.Count: > 0 } or { UsableBytes: > 0 })
@@ -66,9 +66,16 @@ public static class SpecBuilder
         return parts;
     }
 
-    private static SpecPart Processor(ProcessorSpec p, SystemSignals signals)
+    private static SpecPart Processor(ProcessorSpec p, HardwareSnapshot health)
     {
-        var (state, title, detail) = FromSignals(signals, SignalKind.ProcessorError);
+        var now = health.Processor;
+        var heat = now?.TemperatureC is { } celsius ? HardwareText.Degrees(celsius) : null;
+        var (state, title, detail) = FromSignals(health.Signals, SignalKind.ProcessorError);
+        if (state != PartState.Attention && now is { State: PartState.Attention })
+        {
+            (state, title, detail) = (PartState.Attention, "Quente demais", $"Está em {HardwareText.Degrees(now.TemperatureC)} e fica mais lento para se proteger");
+        }
+
         return new SpecPart(SpecKind.Processor, "cpu", "Processador", SpecText.Processor(p.Name),
             Join(Count(p.Cores, "núcleo", "núcleos"), Count(p.Threads, "thread", "threads")), state, title, detail,
             [
@@ -79,8 +86,11 @@ public static class SpecBuilder
                 new("Cache L3", SpecText.Cache(p.L3Kilobytes)),
                 new("Soquete", SpecText.Clean(p.Socket)),
                 new("Virtualização", SpecText.OnOff(p.Virtualization)),
-                new("Temperatura", null, IsHealth: true),
-            ]);
+                new("Temperatura", heat, IsHealth: true),
+            ])
+        {
+            Now = heat,
+        };
     }
 
     private static SpecPart Memory(MemorySpec m, SystemSignals signals)

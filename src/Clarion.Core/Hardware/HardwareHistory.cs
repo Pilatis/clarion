@@ -78,6 +78,9 @@ public sealed record HardwareHistory
 
     public PartHistory? Find(string key) => Parts.FirstOrDefault(p => p.Key == key);
 
+    /// <summary>Chave do processador no histórico.</summary>
+    public const string ProcessorKey = "cpu";
+
     /// <summary>Chave de uma placa de vídeo no histórico.</summary>
     public static string GpuKey(string name) => "gpu:" + name;
 
@@ -105,6 +108,12 @@ public sealed record HardwareHistory
                 var part = parts.GetValueOrDefault(key) ?? new PartHistory(key, gpu.Name);
                 parts[key] = AddHeat(part, celsius, celsius >= gpu.Limit, snapshot.When, changes);
             }
+        }
+
+        if (snapshot.Processor is { TemperatureC: { } heat } processor)
+        {
+            var part = parts.GetValueOrDefault(ProcessorKey) ?? new PartHistory(ProcessorKey, "Processador");
+            parts[ProcessorKey] = AddHeat(part, heat, processor.IsHot, snapshot.When, changes);
         }
 
         return this with

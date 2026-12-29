@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
+using Clarion.Core.Platform;
 
 namespace Clarion.Setup;
 
@@ -22,6 +23,11 @@ public partial class MainWindow : Window
         _folder = uninstallFolder ?? (Installer.HasPayload ? Installer.DefaultFolder : Installer.InstalledFolder ?? Installer.DefaultFolder);
         FolderText.Text = _folder;
         VersionText.Text = $"Versão {Installer.Version}";
+
+        // Quem já tem o driver não precisa escolher; quem o removeu pelo Clarion não o recebe de volta sem querer.
+        HeatDriver.Visibility = PawnIoDriver.IsSupported && !PawnIoDriver.IsInstalled ? Visibility.Visible : Visibility.Collapsed;
+        HeatDriver.IsChecked = HeatDriver.Visibility == Visibility.Visible && !PawnIoDriver.WasRemoved;
+        RemoveDriver.Visibility = PawnIoDriver.IsOurs ? Visibility.Visible : Visibility.Collapsed;
 
         if (_uninstall)
         {
@@ -83,6 +89,9 @@ public partial class MainWindow : Window
     private async Task AutoUpdateAsync()
     {
         DesktopShortcut.IsChecked = Installer.HasDesktopShortcut;
+
+        // Aqui ninguém viu a opção: um driver não entra sem aviso. A Saúde do PC oferece o botão.
+        HeatDriver.IsChecked = false;
         await Task.Run(() => Installer.WaitForAppToClose(TimeSpan.FromSeconds(20)));
         var ok = await RunAsync();
         if (ok)
@@ -108,6 +117,8 @@ public partial class MainWindow : Window
 
         var desktop = DesktopShortcut.IsChecked == true;
         var removeData = RemoveData.IsChecked == true;
+        var heatDriver = HeatDriver.IsChecked == true;
+        var removeDriver = RemoveDriver.Visibility == Visibility.Visible && RemoveDriver.IsChecked == true;
         var progress = new Progress<(double Fraction, string Text)>(p =>
         {
             Bar.BeginAnimation(System.Windows.Controls.Primitives.RangeBase.ValueProperty,
@@ -120,14 +131,20 @@ public partial class MainWindow : Window
         {
             if (_uninstall)
             {
-                await Task.Run(() => Installer.Uninstall(_folder, removeData, progress));
+                await Task.Run(() => Installer.Uninstall(_folder, removeData, removeDriver, progress));
                 DoneTitle.Text = "Clarion removido";
                 DoneBody.Text = "Obrigado por usar. Se quiser voltar, é só rodar o instalador de novo.";
                 LaunchNow.Visibility = Visibility.Collapsed;
             }
             else
             {
-                await Task.Run(() => Installer.Install(_folder, desktop, progress));
+                var driver = await Task.Run(() => Installer.Install(_folder, desktop, heatDriver, progress));
+                DoneBody.Text += driver switch
+                {
+                    DriverOutcome.Done => string.Empty,
+                    DriverOutcome.NeedsRestart => " Reinicie o PC para a temperatura do processador aparecer.",
+                    _ => " O driver da temperatura não foi instalado; dá para ativar depois, em Saúde do PC.",
+                };
             }
 
             await Task.Delay(350);

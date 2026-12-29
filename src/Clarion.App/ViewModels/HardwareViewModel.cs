@@ -12,7 +12,7 @@ namespace Clarion.App.ViewModels;
 
 /// <summary>
 /// Página Saúde do PC. Aqui fica a aba Saúde; a configuração e a ficha técnica estão em
-/// HardwareViewModel.Specs.cs, o histórico em .History.cs e a cópia de segurança em .Rescue.cs.
+/// HardwareViewModel.Specs.cs, o histórico em .History.cs, o driver da temperatura em .Heat.cs e a cópia de segurança em .Rescue.cs.
 /// </summary>
 public sealed partial class HardwareViewModel : ObservableObject, IDisposable
 {
@@ -21,16 +21,20 @@ public sealed partial class HardwareViewModel : ObservableObject, IDisposable
 
     private readonly HardwareMonitor _monitor;
     private readonly SettingsService _settings;
+    private readonly ProcessorHeat _heat;
+    private readonly DialogService _dialogs;
     private readonly TimeProvider _time;
     private HardwareSnapshot _snapshot = HardwareSnapshot.Empty;
     private bool _active;
 
-    public HardwareViewModel(HardwareMonitor monitor, SettingsService settings, TimeProvider time)
+    public HardwareViewModel(HardwareMonitor monitor, SettingsService settings, ProcessorHeat heat, DialogService dialogs, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(monitor);
         ArgumentNullException.ThrowIfNull(settings);
         _monitor = monitor;
         _settings = settings;
+        _heat = heat;
+        _dialogs = dialogs;
         _time = time;
         NotifyProblems = settings.Current.NotifyHardware;
         monitor.Updated += OnUpdated;
@@ -262,12 +266,18 @@ public sealed partial class HardwareViewModel : ObservableObject, IDisposable
 
         var life = snapshot.MostWornDisk?.Reading?.LifePercent;
         var gpu = snapshot.Gpus.Where(g => g.TemperatureC is not null).MaxBy(g => g.TemperatureC);
+        var cpu = snapshot.Processor is { TemperatureC: { } degrees } processor
+            ? new HardwareFact("processador", HardwareText.Degrees(degrees), processor.IsHot ? ProtectionTone.Warning : ProtectionTone.Neutral)
+            : null;
+        var graphics = new HardwareFact("placa de vídeo", gpu is null ? None : HardwareText.Degrees(gpu.TemperatureC), gpu?.State == PartState.Attention ? ProtectionTone.Warning : ProtectionTone.Neutral);
+
+        // São quatro lugares: com o processador, os erros de disco só entram quando há algum.
         return
         [
             life is null ? new(snapshot.Disks.Count == 1 ? "disco conferido" : "discos conferidos", $"{snapshot.Disks.Count}") : new("de vida no SSD", $"{life}%", life <= 100 - DiskAssessment.WornAtUsedPercent ? ProtectionTone.Warning : ProtectionTone.Neutral),
             heat,
-            new("placa de vídeo", gpu is null ? None : HardwareText.Degrees(gpu.TemperatureC), gpu?.State == PartState.Attention ? ProtectionTone.Warning : ProtectionTone.Neutral),
-            events,
+            cpu ?? graphics,
+            cpu is null || errors > 0 ? events : graphics,
         ];
     }
 
@@ -298,6 +308,11 @@ public sealed partial class HardwareViewModel : ObservableObject, IDisposable
         if (snapshot.HottestDisk?.Reading?.TemperatureC is { } heat)
         {
             facts.Add(new HardwareFact("no disco", HardwareText.Degrees(heat)));
+        }
+
+        if (snapshot.Processor?.TemperatureC is { } degrees)
+        {
+            facts.Add(new HardwareFact("no processador", HardwareText.Degrees(degrees)));
         }
 
         StripFacts = facts;
@@ -372,6 +387,11 @@ public sealed partial class HardwareViewModel : ObservableObject, IDisposable
     private static List<HeatRow> HeatRows(HardwareSnapshot snapshot)
     {
         var rows = new List<HeatRow>();
+        if (snapshot.Processor is { } processor)
+        {
+            rows.Add(Row(LineIconKind.Chip, "Processador", processor.TemperatureC, processor.Limit, HardwareText.Explain(processor)) with { Action = HeatAction(processor) });
+        }
+
         foreach (var disk in snapshot.Disks)
         {
             rows.Add(disk.Asleep
@@ -384,7 +404,6 @@ public sealed partial class HardwareViewModel : ObservableObject, IDisposable
             rows.Add(Row(LineIconKind.Gpu, gpu.Name, gpu.TemperatureC, gpu.Limit, "Comum em vídeo integrado ao processador"));
         }
 
-        rows.Add(new HeatRow(LineIconKind.Chip, "Processador", "O Windows não entrega esse número sem um driver extra, do tipo que o antivírus bloqueia", HardwareText.Unknown, 0, ProtectionTone.Neutral));
         return rows;
 
         static HeatRow Row(LineIconKind icon, string name, int? now, int limit, string silent) => now is { } celsius

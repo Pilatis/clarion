@@ -48,4 +48,8 @@ public sealed record SpecRow(string Label, string? Value, SpecPrivacy Privacy = 
 /// <para><see cref="Summary"/>: Uma linha curta: "6 núcleos, 12 threads".</para>
 /// </remarks>
 public sealed record SpecPart(
-    SpecKind Kind, string Id, string Category, string Name, string Summary, PartState State, string StateTitle, string StateDetail, IReadOnlyList<SpecRow> Rows);
+    SpecKind Kind, string Id, string Category, string Name, string Summary, PartState State, string StateTitle, string StateDetail, IReadOnlyList<SpecRow> Rows)
+{
+    /// <summary>A temperatura agora, para mostrar ao lado do resumo na tela. Na ficha ela só sai junto com a saúde.</summary>
+    public string? Now { get; init; }
+}

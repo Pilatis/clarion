@@ -45,6 +45,9 @@ public sealed record HardwareSnapshot(
 {
     public static readonly HardwareSnapshot Empty = new(default, [], [], null, SystemSignals.Unavailable);
 
+    /// <summary>Nulo até a primeira leitura.</summary>
+    public ProcessorStatus? Processor { get; init; }
+
     public bool HasData => When != default;
 
     /// <summary>O disco em pior situação. Entre iguais, o do Windows vem primeiro.</summary>
@@ -61,7 +64,7 @@ public sealed record HardwareSnapshot(
     {
         get
         {
-            var worst = Disks.Select(d => d.Verdict.State).Concat(Gpus.Select(g => g.State)).Append(Battery?.State ?? PartState.Unknown).Max();
+            var worst = Disks.Select(d => d.Verdict.State).Concat(Gpus.Select(g => g.State)).Append(Battery?.State ?? PartState.Unknown).Append(Processor?.State ?? PartState.Unknown).Max();
             return worst < PartState.Attention && Signals.Count(SignalKind.DiskError, SignalKind.ProcessorError, SignalKind.MemoryError) > 0
                 ? PartState.Attention
                 : worst;

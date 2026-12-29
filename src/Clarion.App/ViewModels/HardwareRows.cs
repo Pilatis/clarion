@@ -29,6 +29,9 @@ public sealed record PartCard(string RingText, string RingLabel, double RingValu
 public sealed record HeatRow(LineIconKind Icon, string Title, string Detail, string Value, double Percent, ProtectionTone Tone)
 {
     public bool HasValue => Percent > 0;
+
+    /// <summary>O texto do botão da linha. Vazio quando não há nada a fazer.</summary>
+    public string Action { get; init; } = string.Empty;
 }
 
 /// <summary>Uma linha com ícone, texto e selo.</summary>
@@ -66,7 +69,7 @@ public sealed partial class SpecCard(SpecPart part) : ObservableObject
     public string Title { get; } = NameIsTitle(part.Kind) ? part.Name : part.Category;
 
     /// <summary>A linha de baixo: o que o título ainda não disse.</summary>
-    public string Line { get; } = NameIsTitle(part.Kind) || part.Summary.Length > 0 ? part.Summary : part.Name;
+    public string Line { get; } = NameIsTitle(part.Kind) || part.Summary.Length > 0 ? string.Join(", ", new[] { part.Summary, part.Now }.Where(t => !string.IsNullOrEmpty(t))) : part.Name;
 
     private static bool NameIsTitle(SpecKind kind) => kind is SpecKind.Processor or SpecKind.Graphics or SpecKind.Disk or SpecKind.Windows or SpecKind.Monitors;
 

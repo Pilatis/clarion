@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using Clarion.Core.Platform;
 using Microsoft.Win32;
 
 namespace Clarion.Setup;
@@ -76,7 +77,9 @@ public static class Installer
         }
     }
 
-    public static void Install(string folder, bool desktopShortcut, IProgress<(double Fraction, string Text)> progress)
+    /// <param name="heatDriver">Instalar também o PawnIO, que lê a temperatura do processador.</param>
+    /// <returns>Como ficou o driver. Sem ele o Clarion funciona do mesmo jeito, então nunca é erro.</returns>
+    public static DriverOutcome Install(string folder, bool desktopShortcut, bool heatDriver, IProgress<(double Fraction, string Text)> progress)
     {
         var assembly = Assembly.GetExecutingAssembly();
         var previous = InstalledFolder;
@@ -168,13 +171,21 @@ public static class Installer
             run?.DeleteValue(AppName, throwOnMissingValue: false);
         }
 
+        var driver = DriverOutcome.Done;
+        if (heatDriver)
+        {
+            progress.Report((0.99, "Instalando o driver da temperatura..."));
+            driver = PawnIoDriver.Install(folder);
+        }
+
         progress.Report((1, "Pronto"));
+        return driver;
     }
 
     private static bool SameFolder(string a, string b) =>
         string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
-    public static void Uninstall(string folder, bool removeData, IProgress<(double Fraction, string Text)> progress)
+    public static void Uninstall(string folder, bool removeData, bool removeDriver, IProgress<(double Fraction, string Text)> progress)
     {
         progress.Report((0.1, "Removendo atalhos..."));
         TryDelete(StartMenuShortcut);
@@ -198,6 +209,12 @@ public static class Installer
         {
             ClearFolder(folder);
             TryDeleteDirectory(folder);
+        }
+
+        if (removeDriver)
+        {
+            progress.Report((0.7, "Removendo o driver da temperatura..."));
+            PawnIoDriver.Uninstall();
         }
 
         if (removeData)

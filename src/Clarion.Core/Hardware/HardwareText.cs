@@ -136,6 +136,23 @@ public static class HardwareText
         _ => "Este disco não informa os dados de saúde. Não é sinal de defeito.",
     };
 
+    // ---------- Processador ----------
+
+    /// <summary>A linha embaixo do nome: até quanto é normal ou por que não há número.</summary>
+    public static string Explain(ProcessorStatus processor)
+    {
+        ArgumentNullException.ThrowIfNull(processor);
+        return processor.Heat switch
+        {
+            ProcessorHeatState.Reading => $"Normal até {Degrees(processor.Limit - 1)}",
+            ProcessorHeatState.DriverMissing => "Falta o PawnIO, o driver gratuito que lê o sensor",
+            ProcessorHeatState.DriverStopped => "O driver ainda não respondeu. Reinicie o PC para ele começar",
+            ProcessorHeatState.NeedsAdministrator => "Abra o Clarion como administrador para ler o sensor",
+            ProcessorHeatState.Unsupported => "O driver que lê o sensor precisa do Windows 10 1809 ou mais novo, de 64 bits",
+            _ => "Este processador não informa a temperatura",
+        };
+    }
+
     private static string Kind(DiskKind kind) => kind switch
     {
         DiskKind.Hdd => "HD",
@@ -192,6 +209,11 @@ public static class HardwareText
             return ("A placa de vídeo está quente demais", $"Ela está em {Degrees(gpu.TemperatureC)} e reduz a velocidade para se proteger. Veja se as ventoinhas giram e se a entrada de ar está livre.");
         }
 
+        if (snapshot.Processor is { State: PartState.Attention } processor)
+        {
+            return ("O processador está quente demais", $"Ele está em {Degrees(processor.TemperatureC)} há mais de {ProcessorStatus.HotSustain.TotalMinutes:0} minutos e fica mais lento para se proteger. Veja se as ventoinhas giram e se a entrada de ar está livre.");
+        }
+
         if (snapshot.Battery is { State: PartState.Attention } battery)
         {
             return ("A bateria já segura bem menos carga", $"Ela guarda {battery.HealthPercent}% do que guardava quando nova. O notebook funciona normal na tomada.");
@@ -223,6 +245,11 @@ public static class HardwareText
         if (disks > 0)
         {
             parts.Add(disks == 1 ? "o disco" : $"{disks} discos");
+        }
+
+        if (snapshot.Processor?.TemperatureC is not null)
+        {
+            parts.Add("o processador");
         }
 
         if (snapshot.Gpus.Any(g => g.TemperatureC is not null))

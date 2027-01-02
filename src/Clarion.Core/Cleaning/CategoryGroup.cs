@@ -6,4 +6,5 @@ public enum CategoryGroup
     Windows,
     Navegadores,
     Sistema,
+    Programas,
 }

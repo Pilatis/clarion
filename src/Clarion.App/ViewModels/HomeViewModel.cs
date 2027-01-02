@@ -258,6 +258,22 @@ public sealed partial class HomeViewModel : ObservableObject
 
     private string WorstDiskPlace => Hardware.WorstDisk is { } worst ? HardwareText.Place(worst.Disk) : "Um disco";
 
+    private static string BrowserNames(IEnumerable<CategoryItemViewModel> categories)
+    {
+        var names = categories
+            .Where(c => c.Category.Group == CategoryGroup.Navegadores)
+            .Select(c => c.Category.ApplicationName)
+            .OfType<string>()
+            .Distinct()
+            .ToList();
+        return names.Count switch
+        {
+            0 => "dos navegadores instalados",
+            1 => names[0],
+            _ => $"{string.Join(", ", names.SkipLast(1))} e {names[^1]}",
+        };
+    }
+
     private void RefreshTiles()
     {
         var categories = Cleanup.HasResults ? Cleanup.Categories.Where(c => c.IsAvailable).ToList() : [];
@@ -267,8 +283,8 @@ public sealed partial class HomeViewModel : ObservableObject
         var browsers = categories.Where(c => c.Category.Group == CategoryGroup.Navegadores).Sum(c => c.Bytes);
         var recycle = categories.Where(c => c.Id == RecycleBinId).Sum(c => c.Bytes);
 
-        Fill(_systemTile, system, "cache do Windows e relatórios de erro");
-        Fill(_browserTile, browsers, "Chrome, Edge, Brave e Firefox");
+        Fill(_systemTile, system, "caches do Windows e de programas");
+        Fill(_browserTile, browsers, BrowserNames(categories));
         Fill(_recycleTile, recycle, "itens apagados que ainda ocupam espaço");
 
         _diskTile.Value = $"{ByteSize.Format(_drive.FreeBytes)} livres";

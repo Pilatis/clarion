@@ -26,6 +26,7 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Using Include="System.IO" />
     <Compile Include="..\Clarion.Core\Platform\PawnIoDriver.cs" Link="PawnIoDriver.cs" />
+    <Compile Include="..\Clarion.Core\IO\FolderSwap.cs" Link="FolderSwap.cs" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
   </ItemGroup>

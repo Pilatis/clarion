@@ -10,6 +10,8 @@ internal sealed class FakeFileSystem : IFileSystem
     private readonly HashSet<string> _directories = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _locked = new(StringComparer.OrdinalIgnoreCase);
 
+    private readonly HashSet<string> _links = new(StringComparer.OrdinalIgnoreCase);
+
     public List<string> DeletedFiles { get; } = [];
 
     public List<string> DeletedDirectories { get; } = [];
@@ -39,6 +41,11 @@ internal sealed class FakeFileSystem : IFileSystem
         _locked.Add(PathGuard.Normalize(path));
         return this;
     }
+
+    /// <summary>A pasta vira uma junção para outro lugar.</summary>
+    public void ReplaceWithLink(string path) => _links.Add(PathGuard.Normalize(path));
+
+    public bool IsLink(string path) => _links.Contains(PathGuard.Normalize(path));
 
     public void Touch(string path, DateTime lastWriteUtc)
     {

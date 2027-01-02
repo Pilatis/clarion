@@ -145,13 +145,14 @@ public sealed class Mascot : FrameworkElement
 
     private void OnFrame(object? sender, EventArgs e)
     {
+        // Ela fica na tela o tempo todo: uns 30 quadros por segundo bastam e gastam metade do processador.
         var now = ((RenderingEventArgs)e).RenderingTime;
-        if (now == _last)
+        if (now - _last < TimeSpan.FromMilliseconds(30))
         {
             return;
         }
 
-        var dt = _last == TimeSpan.Zero ? 0 : Math.Min(0.05, (now - _last).TotalSeconds);
+        var dt = _last == TimeSpan.Zero ? 0 : Math.Min(0.1, (now - _last).TotalSeconds);
         _last = now;
         _time += dt;
 

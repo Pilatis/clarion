@@ -386,29 +386,7 @@ public sealed partial class DriversViewModel : ObservableObject
     [RelayCommand]
     private void DismissStatus() => StatusText = null;
 
-    private static Task<T> RunOffUi<T>(Func<T> work)
-    {
-        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                done.SetResult(work());
-            }
-            catch (Exception ex)
-            {
-                done.SetException(ex);
-            }
-        })
-        {
-            IsBackground = true,
-            Name = "Clarion: drivers",
-            Priority = ThreadPriority.BelowNormal,
-        };
-        thread.SetApartmentState(ApartmentState.MTA);
-        thread.Start();
-        return done.Task;
-    }
+    private static Task<T> RunOffUi<T>(Func<T> work) => OffScreen.RunAsync("Clarion: drivers", ApartmentState.MTA, work);
 
     private static void Open(string target)
     {

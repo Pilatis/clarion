@@ -76,7 +76,16 @@ public sealed partial class ProcessorHeat(IElevation elevation) : IDisposable
         if (_computer is null)
         {
             var computer = new Computer { IsCpuEnabled = true };
-            computer.Open();
+            try
+            {
+                computer.Open();
+            }
+            catch
+            {
+                computer.Close(); // solta o driver: a próxima leitura tenta do começo
+                throw;
+            }
+
             _computer = computer;
         }
 

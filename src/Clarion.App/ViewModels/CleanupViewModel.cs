@@ -19,6 +19,7 @@ public sealed partial class CleanupViewModel : ObservableObject
     private readonly ElevationService _elevation;
     private readonly SettingsService _settings;
     private CancellationTokenSource? _cancellation;
+    private bool _interrupted;
 
     private readonly CleanupHistory _history;
 
@@ -161,10 +162,16 @@ public sealed partial class CleanupViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            State = Categories.Count > 0 ? CleanupState.Ready : CleanupState.NotAnalyzed;
+            // Cancelado: volta para o que havia antes.
         }
         finally
         {
+            if (State == CleanupState.Scanning)
+            {
+                // Cancelou ou falhou: a tela nunca pode ficar presa em "analisando".
+                State = Categories.Count > 0 ? CleanupState.Ready : CleanupState.NotAnalyzed;
+            }
+
             _cancellation.Dispose();
             _cancellation = null;
         }
@@ -196,7 +203,6 @@ public sealed partial class CleanupViewModel : ObservableObject
         var report = await RunCleanupAsync(plan, selected);
         if (report is null)
         {
-            State = CleanupState.Ready;
             await AnalyzeAsync();
             return;
         }
@@ -209,11 +215,17 @@ public sealed partial class CleanupViewModel : ObservableObject
 
         ResultTitle = null;
         ResultTitle = $"{ByteSize.Format(report.FreedBytes)} liberados";
-        if (report.FreedBytes > 0)
+        if (report.FreedBytes > 0 && !_interrupted)
         {
             CelebrationCount++;
         }
+
         var details = new List<string> { $"{report.DeletedItems:N0} itens apagados" };
+        if (_interrupted)
+        {
+            details.Insert(0, "Você parou no meio");
+        }
+
         if (report.SkippedCount > 0)
         {
             details.Add($"{report.SkippedCount:N0} em uso ou protegidos foram mantidos");
@@ -221,8 +233,6 @@ public sealed partial class CleanupViewModel : ObservableObject
 
         details.AddRange(report.Categories.Select(c => c.SkippedReason).OfType<string>());
         ResultDetail = string.Join("  ·  ", details);
-
-        State = CleanupState.Ready;
         await AnalyzeAsync();
     }
 
@@ -242,6 +252,8 @@ public sealed partial class CleanupViewModel : ObservableObject
         }
 
         _cancellation = new CancellationTokenSource();
+        var token = _cancellation.Token;
+        _interrupted = false;
         RemainingBytes = plan.TotalBytes;
         CleaningTitle = "Limpando seu PC";
         CleaningText = "Preparando a limpeza";
@@ -260,14 +272,14 @@ public sealed partial class CleanupViewModel : ObservableObject
         var removed = 0L;
         try
         {
-            var work = _executor.ExecuteAsync(plan, progress, _cancellation.Token);
+            var work = _executor.ExecuteAsync(plan, progress, token);
 
             // Tempo mínimo da animação: cerca de 5 s no total, entre 0,75 s e 1,7 s por categoria,
             // mesmo quando o disco apaga tudo num piscar de olhos.
             var step = Math.Clamp(5200 / Math.Max(1, order.Count), 750, 1700);
             await Task.Delay(900);
 
-            while (shown < order.Count)
+            while (shown < order.Count && !token.IsCancellationRequested)
             {
                 var item = order[shown];
                 item.Phase = CleanPhase.Cleaning;
@@ -303,12 +315,15 @@ public sealed partial class CleanupViewModel : ObservableObject
             }
 
             var report = await work;
-            RemainingBytes = 0;
+            _interrupted = report.Interrupted;
+            RemainingBytes = _interrupted ? Math.Max(0, plan.TotalBytes - report.FreedBytes) : 0;
             await Task.Delay(400);
             IsSceneActive = false; // cena final: a tampa fecha e o check aparece
-            CleaningTitle = "Tudo limpo!";
-            CleaningText = $"{ByteSize.Format(report.FreedBytes)} liberados";
-            CleaningCountText = $"{order.Count} de {order.Count}";
+            CleaningTitle = _interrupted ? "Limpeza interrompida" : "Tudo limpo!";
+            CleaningText = _interrupted
+                ? $"{ByteSize.Format(report.FreedBytes)} liberados antes de parar"
+                : $"{ByteSize.Format(report.FreedBytes)} liberados";
+            CleaningCountText = $"{shown} de {order.Count}";
             await Task.Delay(2100);
             return report;
         }
@@ -327,6 +342,7 @@ public sealed partial class CleanupViewModel : ObservableObject
             CleaningQueue.Clear();
             _cancellation?.Dispose();
             _cancellation = null;
+            State = CleanupState.Ready; // também quando falhou: a tela nunca fica presa em "limpando"
         }
     }
 

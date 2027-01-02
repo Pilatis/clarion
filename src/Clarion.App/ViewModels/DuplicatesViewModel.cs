@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Clarion.App.Services;
@@ -33,6 +34,8 @@ public sealed partial class DuplicatesViewModel : ObservableObject
     private readonly List<DuplicateGroupItem> _all = [];
     private CancellationTokenSource? _cancellation;
     private DuplicateReport? _report;
+    private readonly HashSet<DuplicateCard> _changed = [];
+    private bool _recounting;
 
     private static readonly (FileKind? Kind, string Name)[] s_kinds =
     [
@@ -400,19 +403,14 @@ public sealed partial class DuplicatesViewModel : ObservableObject
 
     /// <summary>O botão do topo: todas as cópias marcadas, de todos os cartões.</summary>
     [RelayCommand(CanExecute = nameof(CanRecycle))]
-    private void RecycleSelected() => Recycle([.. _all.SelectMany(g => g.Files).Where(f => f.WillGo)]);
+    private Task RecycleSelectedAsync() => RecycleAsync([.. _all.SelectMany(g => g.Files).Where(f => f.WillGo)]);
 
     /// <summary>O botão de cada cartão: só as cópias marcadas dele.</summary>
     [RelayCommand]
-    private void RecycleCard(DuplicateCard? card)
-    {
-        if (card is not null)
-        {
-            Recycle([.. card.AllFiles.Where(f => f.WillGo)]);
-        }
-    }
+    private Task RecycleCardAsync(DuplicateCard? card) =>
+        card is null ? Task.CompletedTask : RecycleAsync([.. card.AllFiles.Where(f => f.WillGo)]);
 
-    private void Recycle(List<DuplicateFileItem> chosen)
+    private async Task RecycleAsync(List<DuplicateFileItem> chosen)
     {
         if (chosen.Count == 0)
         {
@@ -443,17 +441,13 @@ public sealed partial class DuplicatesViewModel : ObservableObject
             return;
         }
 
+        var outcome = await SendAsync(chosen);
         var moved = 0;
         long movedBytes = 0;
         var failed = new List<string>();
-        foreach (var item in chosen)
+        foreach (var (item, went) in chosen.Zip(outcome))
         {
-            // Confere de novo na hora: a cópia que fica tem que continuar existindo, e o arquivo
-            // não pode ter mudado de tamanho desde a análise.
-            var keeper = item.Group.Files.FirstOrDefault(f => f.IsKeeper);
-            var current = new FileInfo(item.File.Path);
-            if (keeper is not null && System.IO.File.Exists(keeper.File.Path) && current.Exists && current.Length == item.File.Size
-                && _guard.CanRemove(item.File.Path) && _recycler.SendToRecycleBin(item.File.Path))
+            if (went)
             {
                 moved++;
                 movedBytes += item.File.Size;
@@ -485,7 +479,67 @@ public sealed partial class DuplicatesViewModel : ObservableObject
         StatusIsError = failed.Count > 0;
         StatusText = failed.Count == 0
             ? $"{moved} {(moved == 1 ? "cópia foi" : "cópias foram")} para a Lixeira ({ByteSize.Format(movedBytes)}). Esvazie a Lixeira na Limpeza para liberar o espaço."
+            : outcome.Count < chosen.Count ? $"Você parou no meio: {moved} foram para a Lixeira ({ByteSize.Format(movedBytes)}) e o resto continua no lugar."
             : $"{moved} foram para a Lixeira. {failed.Count} não puderam sair (em uso, mudaram ou sem permissão): {string.Join(", ", failed.Take(3))}{(failed.Count > 3 ? "..." : string.Empty)}";
+    }
+
+    /// <summary>
+    /// Manda um por um, fora da tela: milhares de cópias levam minutos e a janela não pode congelar.
+    /// Usa o mesmo cartão de andamento da busca, com o botão de cancelar. Devolve se cada uma saiu,
+    /// até onde chegou.
+    /// </summary>
+    private async Task<List<bool>> SendAsync(List<DuplicateFileItem> chosen)
+    {
+        var work = chosen.Select(item => (item.File, Keeper: item.Group.Files.FirstOrDefault(f => f.IsKeeper)?.File)).ToList();
+        _cancellation = new CancellationTokenSource();
+        var token = _cancellation.Token;
+        (Percent, HasPercent) = (0, true);
+        PhaseText = "Mandando para a Lixeira...";
+        DetailText = $"0 de {work.Count:N0}";
+        StatusText = null;
+        IsScanning = true;
+        var progress = new Progress<int>(done =>
+        {
+            Percent = 100.0 * done / work.Count;
+            DetailText = $"{done:N0} de {work.Count:N0}";
+        });
+
+        try
+        {
+            return await OffScreen.RunAsync("Clarion: Lixeira", ApartmentState.STA, () =>
+            {
+                var outcome = new List<bool>(work.Count);
+                foreach (var (file, keeper) in work)
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        break;
+                    }
+
+                    // Confere de novo na hora: a cópia que fica tem que continuar igual à da análise,
+                    // e a que sai também.
+                    outcome.Add(keeper is not null && IsUnchanged(keeper) && IsUnchanged(file) && _guard.CanRemove(file.Path) && _recycler.SendToRecycleBin(file.Path));
+                    if (outcome.Count % 10 == 0)
+                    {
+                        ((IProgress<int>)progress).Report(outcome.Count);
+                    }
+                }
+
+                return outcome;
+            });
+        }
+        finally
+        {
+            IsScanning = false;
+            _cancellation.Dispose();
+            _cancellation = null;
+        }
+    }
+
+    private static bool IsUnchanged(DuplicateFile file)
+    {
+        var now = new FileInfo(file.Path);
+        return now.Exists && now.Length == file.Size && now.LastWriteTimeUtc == file.LastWriteTimeUtc;
     }
 
     [RelayCommand]
@@ -503,13 +557,26 @@ public sealed partial class DuplicatesViewModel : ObservableObject
     {
         if (e.PropertyName is nameof(DuplicateFileItem.IsChecked) or nameof(DuplicateFileItem.IsKeeper) && sender is DuplicateFileItem file)
         {
-            if (Cards.Contains(file.Group.Card))
+            // Marcar uma pasta muda milhares de arquivos de uma vez: conta tudo uma vez só, no fim.
+            _changed.Add(file.Group.Card);
+            if (!_recounting)
             {
-                file.Group.Card.RefreshSelection();
+                _recounting = true;
+                Dispatcher.CurrentDispatcher.BeginInvoke(Recount);
             }
-
-            RecountSelection();
         }
+    }
+
+    private void Recount()
+    {
+        _recounting = false;
+        foreach (var card in _changed)
+        {
+            card.RefreshSelection();
+        }
+
+        _changed.Clear();
+        RecountSelection();
     }
 
     private void RecountSelection()

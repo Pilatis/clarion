@@ -36,8 +36,8 @@
     </Style>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
-    <StackPanel Margin="44,34,44,28" MaxWidth="1480">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="44,34,44,112" MaxWidth="1480">
       <!-- Cabeçalho -->
       <DockPanel Margin="0,0,0,20">
         <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" VerticalAlignment="Bottom"
@@ -57,7 +57,7 @@
 
       <!-- Onde procurar -->
       <ListBox ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" ItemContainerStyle="{StaticResource LocationItem}"
-               Background="Transparent" BorderThickness="0" Margin="0,0,0,20" IsEnabled="{Binding IsScanning, Converter={StaticResource InvertBool}}"
+               Background="Transparent" BorderThickness="0" Margin="0,0,0,10" IsEnabled="{Binding IsScanning, Converter={StaticResource InvertBool}}"
                ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Onde procurar">
         <ListBox.Template>
           <ControlTemplate TargetType="ListBox">

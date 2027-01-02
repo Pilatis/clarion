@@ -6,7 +6,7 @@
 
 Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em disco, mantém a memória sob controle, acha arquivos repetidos, ajuda a proteger contra ameaças e melhora a conexão. Tudo numa interface própria, com a Clari, a mascote do app, explicando cada passo.
 
-> Status: versão 0.1, em desenvolvimento ativo. Feito em C# com .NET 10 e WPF.
+> Status: em desenvolvimento ativo, a caminho da versão 1.0. Feito em C# com .NET 10 e WPF.
 
 ## O que ele faz
 
@@ -34,12 +34,13 @@ Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em 
 - Configuração completa em um desenho da placa-mãe: processador, memória e encaixes livres, vídeo, discos, monitores, rede, som, Windows e segurança.
 - Ficha técnica em PDF ou texto. Números de série, nome do PC e endereços de rede só entram se você marcar.
 - Histórico de temperatura e desgaste de 24 horas, 7 e 30 dias, guardado só no PC.
-- O que uma peça não informa aparece como "Não informado". O app não estima nem inventa números,.
+- O que uma peça não informa aparece como "Não informado". O app não estima nem inventa números.
 
 **Limpeza de armazenamento**
 
-- Analisa temporários do usuário e do Windows, Lixeira, cache de miniaturas, relatórios de erro e cache do Windows Update.
-- Encontra cache, histórico e cookies do Chrome, Edge, Brave e Firefox, perfil por perfil.
+- Analisa temporários do usuário e do Windows, Lixeira, cache de miniaturas, relatórios de erro, cache do Windows Update e cache da placa de vídeo.
+- Encontra cache, histórico e cookies do Chrome, Edge, Brave, Vivaldi, Opera, Opera GX e Firefox, perfil por perfil.
+- Encontra o cache do Discord, do Teams e do Spotify, sem tocar em conversas nem no login.
 - Mostra quanto cada categoria ocupa antes de apagar qualquer coisa.
 - Pede confirmação com o resumo do que vai sair, e mostra no final o que foi liberado e o que foi mantido.
 
@@ -169,7 +170,7 @@ Cada push na `main` também gera o executável pelo GitHub Actions (aba Actions,
 bash tools/gerar_instalador.sh   # gera artifacts/Clarion-Setup-<versão>.exe
 ```
 
-O script publica o app, compacta a publicação, compila o desinstalador e embute os dois no instalador. O desinstalador só apaga uma pasta que contém o `Clarion.exe` e pergunta antes de remover as preferências.
+O script publica o app, compacta a publicação, compila o desinstalador e embute os dois no instalador. A versão nova é preparada ao lado da antiga e só então trocada: se a atualização falhar no meio, a antiga continua funcionando. O desinstalador só apaga uma pasta que contém o `Clarion.exe` e pergunta antes de remover as preferências.
 
 ## Atualizações
 

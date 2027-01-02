@@ -26,6 +26,12 @@ public sealed class PhysicalFileSystem : IFileSystem
 
     public bool FileExists(string path) => File.Exists(path);
 
+    public bool IsLink(string path)
+    {
+        var info = new DirectoryInfo(path);
+        return info.Exists && (info.Attributes & FileAttributes.ReparsePoint) != 0 && info.LinkTarget is not null;
+    }
+
     public FileEntry? GetFile(string path)
     {
         var info = new FileInfo(path);

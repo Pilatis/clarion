@@ -22,8 +22,8 @@
     </Style>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
-    <StackPanel Margin="44,34,44,28" MaxWidth="1000" HorizontalAlignment="Left">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="44,34,44,112" MaxWidth="1000" HorizontalAlignment="Left">
       <TextBlock Text="Preferências" Style="{StaticResource EyebrowText}" FontSize="13.5" />
       <TextBlock Text="Configurações" Style="{StaticResource TitleText}" Margin="0,4,0,26" />
 
@@ -52,7 +52,7 @@
       <Border Style="{StaticResource Card}" controls:Motion.EnterIndex="1" Margin="0,0,0,20">
         <StackPanel>
           <DockPanel Margin="0,0,0,16">
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ScanScheduleEnabled}" VerticalAlignment="Center"
+            <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource Switch}" IsChecked="{Binding ScanScheduleEnabled}" VerticalAlignment="Center"
                       AutomationProperties.Name="Análise automática do lixo" />
             <controls:Mascot DockPanel.Dock="Left" Mood="Searching" Width="64" Height="64" Margin="-8,-10,12,-10" />
             <StackPanel VerticalAlignment="Center">
@@ -122,7 +122,7 @@
         <StackPanel>
           <TextBlock Text="Comportamento" Style="{StaticResource SectionText}" Margin="0,0,0,20" />
           <DockPanel Style="{StaticResource SettingRow}">
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}"
+            <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}"
                       AutomationProperties.Name="Iniciar com o Windows" />
             <StackPanel>
               <TextBlock Text="Iniciar com o Windows" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
@@ -130,7 +130,7 @@
             </StackPanel>
           </DockPanel>
           <DockPanel Style="{StaticResource SettingRow}">
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding OpenWithoutPrompt}"
+            <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource Switch}" IsChecked="{Binding OpenWithoutPrompt}"
                       IsEnabled="{Binding CanChangeAdminPrompt}" AutomationProperties.Name="Abrir sem o Windows perguntar" />
             <StackPanel>
               <TextBlock Text="Abrir como administrador sem perguntar" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
@@ -138,7 +138,7 @@
             </StackPanel>
           </DockPanel>
           <DockPanel Style="{StaticResource SettingRow}">
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding MinimizeToTray}"
+            <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource Switch}" IsChecked="{Binding MinimizeToTray}"
                       AutomationProperties.Name="Continuar na bandeja ao fechar" />
             <StackPanel>
               <TextBlock Text="Continuar na bandeja ao fechar" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
@@ -146,7 +146,7 @@
             </StackPanel>
           </DockPanel>
           <DockPanel Style="{StaticResource SettingRow}">
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding TrayShowsMemory}"
+            <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource Switch}" IsChecked="{Binding TrayShowsMemory}"
                       AutomationProperties.Name="Mostrar a memória no ícone da bandeja" />
             <StackPanel>
               <TextBlock Text="Mostrar a memória no ícone da bandeja" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
@@ -154,7 +154,7 @@
             </StackPanel>
           </DockPanel>
           <DockPanel Style="{StaticResource SettingRow}">
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AlertsEnabled}"
+            <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource Switch}" IsChecked="{Binding AlertsEnabled}"
                       AutomationProperties.Name="Avisar quando a memória ou o disco passarem do limite" />
             <StackPanel>
               <TextBlock Text="Avisar quando passar do limite" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
@@ -163,7 +163,7 @@
             </StackPanel>
           </DockPanel>
           <DockPanel>
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding NotifyOnClean}"
+            <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource Switch}" IsChecked="{Binding NotifyOnClean}"
                       AutomationProperties.Name="Avisar após limpeza automática" />
             <StackPanel>
               <TextBlock Text="Avisar após limpeza automática" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
@@ -230,7 +230,7 @@
             </StackPanel>
           </Border>
           <DockPanel Margin="64,16,0,0">
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding CheckAutomatically}"
+            <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource Switch}" IsChecked="{Binding CheckAutomatically}"
                       AutomationProperties.Name="Procurar versões novas sozinho" />
             <StackPanel>
               <TextBlock Text="Procurar versões novas sozinho" Style="{StaticResource BodyText}" FontWeight="SemiBold" />

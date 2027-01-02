@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Clarion.Core.IO;
 
 namespace Clarion.Core.History;
 
@@ -10,19 +11,24 @@ public enum HistoryKind
     Memoria,
 }
 
-/// <summary>Uma limpeza feita pelo app.</summary>
-public sealed record HistoryEntry(DateTimeOffset When, HistoryKind Kind, long FreedBytes, int Items, string Origin);
+/// <summary>Uma limpeza feita pelo app, ou várias do mesmo dia resumidas numa linha (Times diz quantas).</summary>
+public sealed record HistoryEntry(DateTimeOffset When, HistoryKind Kind, long FreedBytes, int Items, string Origin, int Times = 1);
 
 /// <summary>Total de um dia, para o gráfico.</summary>
 public sealed record DailyTotal(DateOnly Day, long DiskBytes, long MemoryBytes);
 
 /// <summary>
-/// Histórico das limpezas, guardado num arquivo JSON. Fica com as últimas
-/// <see cref="MaxEntries"/> e nunca derruba o app se o arquivo estiver estragado.
+/// Histórico das limpezas, guardado num arquivo JSON. Cada tipo tem o próprio limite
+/// (<see cref="MaxEntries"/>): a limpeza automática de memória roda muitas vezes por dia e não pode
+/// empurrar para fora as limpezas de disco. Nunca derruba o app se o arquivo estiver estragado.
 /// </summary>
 public sealed class CleanupHistory
 {
+    /// <summary>Linhas guardadas de cada tipo.</summary>
     public const int MaxEntries = 500;
+
+    /// <summary>As mais recentes ficam uma a uma; as outras viram um total por dia.</summary>
+    private const int KeptInFull = 100;
 
     private static readonly JsonSerializerOptions s_options = new()
     {
@@ -61,11 +67,7 @@ public sealed class CleanupHistory
         lock (_gate)
         {
             _entries.Add(entry);
-            if (_entries.Count > MaxEntries)
-            {
-                _entries.RemoveRange(0, _entries.Count - MaxEntries);
-            }
-
+            MakeRoom(entry.Kind);
             Save();
         }
 
@@ -84,7 +86,7 @@ public sealed class CleanupHistory
     {
         lock (_gate)
         {
-            return _entries.Count(e => e.Kind == kind);
+            return _entries.Where(e => e.Kind == kind).Sum(e => e.Times);
         }
     }
 
@@ -122,19 +124,43 @@ public sealed class CleanupHistory
         })];
     }
 
+    /// <summary>Passou do limite: resume os dias antigos e, só se ainda não couber, esquece os mais velhos.</summary>
+    private void MakeRoom(HistoryKind kind)
+    {
+        var same = _entries.Where(e => e.Kind == kind).OrderBy(e => e.When).ToList();
+        if (same.Count <= MaxEntries)
+        {
+            return;
+        }
+
+        var recent = same.TakeLast(KeptInFull);
+        var days = same.SkipLast(KeptInFull)
+            .GroupBy(e => (e.When.Date, e.When.Offset, e.Origin))
+            .Select(g => g.Last() with
+            {
+                FreedBytes = g.Sum(e => e.FreedBytes),
+                Items = (int)Math.Min(int.MaxValue, g.Sum(e => (long)e.Items)),
+                Times = g.Sum(e => e.Times),
+            });
+        var kept = days.Concat(recent).TakeLast(MaxEntries).ToList();
+        _entries.RemoveAll(e => e.Kind == kind);
+        _entries.AddRange(kept);
+    }
+
     private static List<HistoryEntry> Load(string? filePath)
     {
         try
         {
-            if (filePath is null || !File.Exists(filePath))
-            {
-                return [];
-            }
-
-            var text = File.ReadAllText(filePath);
-            return JsonSerializer.Deserialize<List<HistoryEntry>>(text, s_options) ?? [];
+            return filePath is not null && SafeFile.Read(filePath) is { } text
+                ? JsonSerializer.Deserialize<List<HistoryEntry>>(text, s_options) ?? []
+                : [];
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (JsonException)
+        {
+            SafeFile.KeepBroken(filePath!);
+            return [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return [];
         }
@@ -149,15 +175,7 @@ public sealed class CleanupHistory
 
         try
         {
-            var directory = Path.GetDirectoryName(_filePath);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            var temp = _filePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(_entries, s_options));
-            File.Move(temp, _filePath, overwrite: true);
+            SafeFile.Write(_filePath, JsonSerializer.Serialize(_entries, s_options));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

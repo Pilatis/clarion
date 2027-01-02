@@ -72,6 +72,47 @@ public class CleanupExecutorTests
     }
 
     [Fact]
+    public async Task Pasta_trocada_por_um_atalho_depois_da_analise_nao_e_seguida()
+    {
+        // Como administrador, seguir o atalho apagaria arquivos de outra pasta.
+        var (ctx, scan) = await ScannedAsync(c => c.Files
+            .AddFile(Temp + @"\app\cache\a.tmp", 100, CleanupTestContext.DaysAgo(3))
+            .AddFile(Temp + @"\b.tmp", 50, CleanupTestContext.DaysAgo(3)));
+        ctx.Files.ReplaceWithLink(Temp + @"\app");
+
+        var report = await ctx.Executor.ExecuteAsync(CleanupPlan.From(scan, ["test.temp"]));
+
+        Assert.Equal(50, report.FreedBytes);
+        Assert.True(ctx.Files.Contains(Temp + @"\app\cache\a.tmp"));
+        Assert.Equal(DeleteOutcome.AccessDenied, Assert.Single(report.Categories[0].Skipped).Reason);
+    }
+
+    [Fact]
+    public async Task Cancelar_no_meio_para_e_diz_que_parou()
+    {
+        using var cancel = new CancellationTokenSource();
+        var (ctx, scan) = await ScannedAsync(c =>
+        {
+            for (var i = 0; i < 200; i++)
+            {
+                c.Files.AddFile(Temp + $@"\{i}.tmp", 1, CleanupTestContext.DaysAgo(3));
+            }
+        });
+
+        var stopped = await ctx.Executor.ExecuteAsync(CleanupPlan.From(scan, ["test.temp"]), new StopAtFirst(cancel), cancel.Token);
+        var finished = await ctx.Executor.ExecuteAsync(CleanupPlan.From(scan, ["test.temp"]));
+
+        Assert.True(stopped.Interrupted);
+        Assert.InRange(stopped.DeletedItems, 1, 199);
+        Assert.False(finished.Interrupted);
+    }
+
+    private sealed class StopAtFirst(CancellationTokenSource cancel) : IProgress<CleanupProgress>
+    {
+        public void Report(CleanupProgress value) => cancel.Cancel();
+    }
+
+    [Fact]
     public async Task Navegador_aberto_na_hora_de_limpar_cancela_a_categoria()
     {
         var category = s_temp with { BlockingProcesses = ["chrome"] };

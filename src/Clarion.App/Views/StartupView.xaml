@@ -16,11 +16,11 @@
     </EventTrigger>
   </UserControl.Triggers>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
-    <StackPanel Margin="44,34,44,28" MaxWidth="1180">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="44,34,44,112" MaxWidth="1180">
       <!-- Cabeçalho -->
       <DockPanel Margin="0,0,0,22">
-        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" VerticalAlignment="Bottom" Command="{Binding RefreshCommand}">
+        <Button DockPanel.Dock="Right" Margin="16,0,0,0" Style="{StaticResource SecondaryButton}" VerticalAlignment="Bottom" Command="{Binding RefreshCommand}">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="&#xE72C;" Style="{StaticResource IconText}" FontSize="13" Margin="0,0,8,0" />
             <TextBlock Text="Atualizar" VerticalAlignment="Center" />

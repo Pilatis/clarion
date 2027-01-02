@@ -170,15 +170,15 @@
                 </StackPanel>
               </StackPanel>
 
-              <WrapPanel Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                <Button Content="Ver o que fazer" Style="{StaticResource PrimaryButton}" Margin="0,0,12,0" Command="{Binding Hardware.OpenCommand}"
+              <WrapPanel Margin="0,0,-12,0" Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <Button Content="Ver o que fazer" Style="{StaticResource PrimaryButton}" Margin="0,0,12,8" Command="{Binding Hardware.OpenCommand}"
                         Visibility="{Binding DiskIsFailing, Converter={StaticResource BoolToVisibility}}" />
-                <Button Content="Revisar e limpar" Margin="0,0,12,0"
+                <Button Content="Revisar e limpar" Margin="0,0,12,8"
                         Style="{StaticResource ReviewButton}" Command="{Binding NavigateCommand}" CommandParameter="limpeza" />
-                <Button Content="Analisar agora" Style="{StaticResource PrimaryButton}" Margin="0,0,12,0"
+                <Button Content="Analisar agora" Style="{StaticResource PrimaryButton}" Margin="0,0,12,8"
                         Command="{Binding AnalyzeCommand}"
                         Visibility="{Binding Cleanup.IsNotAnalyzed, Converter={StaticResource BoolToVisibility}}" />
-                <Button Content="Nova análise" Style="{StaticResource SecondaryButton}"
+                <Button Content="Nova análise" Margin="0,0,0,8" Style="{StaticResource SecondaryButton}"
                         Command="{Binding AnalyzeCommand}"
                         Visibility="{Binding Cleanup.HasResults, Converter={StaticResource BoolToVisibility}}" />
               </WrapPanel>

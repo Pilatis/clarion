@@ -29,8 +29,8 @@
     </Style>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
-    <StackPanel Margin="44,34,44,28" MaxWidth="1480">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="44,34,44,112" MaxWidth="1480">
       <DockPanel Margin="0,0,0,26">
         <Border DockPanel.Dock="Right" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="4" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal">
@@ -137,7 +137,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
               </Grid.ColumnDefinitions>
-              <Grid Width="170" Height="170" VerticalAlignment="Center" Margin="0,0,24,0">
+              <Grid Width="150" Height="150" VerticalAlignment="Center" Margin="0,0,16,0">
                 <controls:DonutChart Segments="{Binding MemorySlices}" Thickness="20" TrackBrush="{DynamicResource SurfaceAltBrush}"
                                      AutomationProperties.Name="Divisão da memória por programa" />
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">

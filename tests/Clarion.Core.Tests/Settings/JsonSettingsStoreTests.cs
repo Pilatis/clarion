@@ -1,3 +1,4 @@
+using Clarion.Core.IO;
 using Clarion.Core.Memory;
 using Clarion.Core.Settings;
 
@@ -62,6 +63,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var settings = new JsonSettingsStore(FilePath).Load();
 
         Assert.Equal(new AppSettings().ThresholdPercent, settings.ThresholdPercent);
+        Assert.True(File.Exists(FilePath + SafeFile.BrokenExtension)); // dá para recuperar à mão
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Clarion.App.Controls;
 using Clarion.App.ViewModels;
 
 namespace Clarion.App.Views;
@@ -7,31 +8,14 @@ namespace Clarion.App.Views;
 public partial class ConnectionView : UserControl
 {
     private const double NarrowWidth = 900;
-    private ConnectionViewModel? _active;
 
     public ConnectionView()
     {
         InitializeComponent();
 
         // Contar o uso por app só com a página à vista; na bandeja, para.
-        IsVisibleChanged += (_, _) => Follow(IsVisible);
-        Loaded += (_, _) => Follow(IsVisible);
-        Unloaded += (_, _) => Follow(false);
+        WhileVisible.Run<ConnectionViewModel>(this, async vm => await vm.ActivateAsync(), vm => vm.Deactivate());
         SizeChanged += (_, e) => Arrange(e.NewSize.Width);
-    }
-
-    private async void Follow(bool visible)
-    {
-        if (visible && _active is null && DataContext is ConnectionViewModel connection)
-        {
-            _active = connection;
-            await connection.ActivateAsync();
-        }
-        else if (!visible && _active is { } active)
-        {
-            _active = null;
-            active.Deactivate();
-        }
     }
 
     /// <summary>Em janela estreita, os cartões lado a lado passam a ficar um embaixo do outro.</summary>

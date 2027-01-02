@@ -1,0 +1,52 @@
+name: Publicar página
+
+# Publica a pasta site/ no GitHub Pages (Settings > Pages > Source: GitHub Actions).
+# Roda quando a página muda na main e logo depois de cada versão publicada, para o botão de
+# baixar sempre apontar para o instalador mais novo. Em pull requests, só confere se ela monta.
+on:
+  push:
+    branches: [main]
+    paths: [site/**, tools/gerar_site.py, .github/workflows/site.yml]
+  pull_request:
+    paths: [site/**, tools/gerar_site.py, .github/workflows/site.yml]
+  workflow_run:
+    workflows: [Publicar versão]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.event_name == 'pull_request' && github.ref || 'producao' }}
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Montar a página
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/gerar_site.py
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: artifacts/site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

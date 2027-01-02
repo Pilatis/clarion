@@ -2,6 +2,8 @@
 
 ![Clarion](assets/brand/banner.png)
 
+**[Conheça e baixe na página do Clarion](https://pilatis.github.io/clarion/)**
+
 Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em disco, mantém a memória sob controle, acha arquivos repetidos, ajuda a proteger contra ameaças e melhora a conexão. Tudo numa interface própria, com a Clari, a mascote do app, explicando cada passo.
 
 > Status: versão 0.1, em desenvolvimento ativo. Feito em C# com .NET 10 e WPF.
@@ -175,6 +177,10 @@ O Clarion procura versões novas nas [Releases](https://github.com/Pilatis/clari
 
 Para publicar uma versão, mude `<Version>` em `Directory.Build.props` e envie para a `main` (ou envie uma tag `v1.2.3`). Se essa versão ainda não tiver Release, o workflow `Publicar versão` testa, gera o instalador e cria a Release, usando como texto o arquivo `notas/v<versão>.md`, se existir.
 
+## Página
+
+A página do Clarion fica em `site/`, em HTML, CSS e JavaScript puros. `python3 tools/gerar_site.py` monta ela em `artifacts/site` com o link, o tamanho e a impressão digital da última versão publicada. O workflow `Publicar página` faz isso e envia para o GitHub Pages quando `site/` muda na `main` e depois de cada versão nova.
+
 ## Arquitetura
 
 | Projeto | Responsabilidade |
@@ -201,7 +207,6 @@ São quatro logos: nome, nome com ícone (horizontal e empilhada) e ícone. Os a
 
 ## Próximos passos
 
-- Página web do Clarion.
 - Assinatura de código do instalador.
 
 ## Licença

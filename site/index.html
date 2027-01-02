@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clarion para Windows</title>
+<meta name="description" content="Clarion limpa o disco, cuida da memória, acha arquivos repetidos e melhora a conexão do seu PC com Windows. Nada é apagado sem você revisar. Grátis e de código aberto.">
+<link rel="canonical" href="{{SITE_URL}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="{{SITE_URL}}">
+<meta property="og:title" content="Clarion para Windows">
+<meta property="og:description" content="Limpa o disco, cuida da memória e melhora a conexão. Nada é apagado sem você revisar.">
+<meta property="og:image" content="{{SITE_URL}}compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080C">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-256.png">
+<link rel="preload" href="fonts/SpaceGrotesk-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<svg class="simbolos" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".45"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="g-ring" x1="90" y1="110" x2="410" y2="430" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+    <linearGradient id="g-spark" x1="300" y1="70" x2="440" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#B9F6EC"/></linearGradient>
+  </defs>
+  <symbol id="simbolo" viewBox="50 50 410 410"><path d="M396.500 247.100A150 150 0 1 1 268.900 119.500" fill="none" stroke="url(#g-ring)" stroke-width="56" stroke-linecap="round"/><path d="M372 68C377.700 125.700 388.300 136.300 446 142C388.300 147.700 377.700 158.300 372 216C366.300 158.300 355.700 147.700 298 142C355.700 136.300 366.300 125.700 372 68Z" fill="url(#g-spark)"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-memoria" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.500 6v5.500c0 4.600 3.100 8 7.500 9.500 4.400-1.500 7.500-4.900 7.500-9.500V6z"/></symbol>
+  <symbol id="i-rede" viewBox="0 0 24 24"><path d="M2.500 9a14 14 0 0 1 19 0M6 12.800a9 9 0 0 1 12 0M9.300 16.300a4 4 0 0 1 5.400 0M12 20h.01"/></symbol>
+  <symbol id="i-grade" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-visto" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7"/></symbol>
+</svg>
+
+<header class="topo">
+  <div class="faixa">
+    <a class="marca" href="#conteudo" aria-label="Clarion, início"><svg aria-hidden="true"><use href="#simbolo"/></svg>Clarion</a>
+    <nav aria-label="Seções">
+      <a href="#ferramentas">Ferramentas</a>
+      <a href="#seguranca">Segurança</a>
+      <a href="#instalar">Instalar</a>
+      <a href="https://github.com/Pilatis/clarion">GitHub</a>
+    </nav>
+    <a class="botao pequeno" href="{{DOWNLOAD_URL}}">Baixar</a>
+  </div>
+</header>
+
+<main id="conteudo">
+
+<section class="abertura">
+  <div class="faixa">
+    <div class="fala">
+      <h1>Limpe o PC sem medo de apagar o que importa</h1>
+      <p class="guia">O Clarion libera espaço, cuida da memória, acha arquivos repetidos e melhora a internet do seu Windows. Ele mostra tudo antes, e quem decide é você.</p>
+      <div class="acoes">
+        <a class="botao" href="{{DOWNLOAD_URL}}"><svg class="i" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar para Windows</a>
+        <a class="botao vazado" href="https://github.com/Pilatis/clarion">Ver o código</a>
+      </div>
+      <p class="miudo">Grátis, versão {{VERSION}}, {{SIZE_MB}} MB. Para Windows 10 e 11 de 64 bits.</p>
+      <p class="miudo no-celular">Está no celular? Abra esta página no PC para instalar.</p>
+    </div>
+    <canvas class="clari" id="clari-abertura" data-humor="feliz" role="img" aria-label="Clari, a robozinha mascote do Clarion, acenando"></canvas>
+  </div>
+
+  <div class="faixa">
+    <div class="janela" id="demo" role="group" aria-label="Demonstração do Clarion">
+      <div class="trilho" aria-hidden="true">
+        <svg class="logo"><use href="#simbolo"/></svg>
+        <svg class="i" data-pagina="inicio"><use href="#i-casa"/></svg>
+        <svg class="i" data-pagina="limpeza"><use href="#i-lixo"/></svg>
+        <svg class="i"><use href="#i-memoria"/></svg>
+        <svg class="i"><use href="#i-rede"/></svg>
+        <svg class="i"><use href="#i-grade"/></svg>
+      </div>
+      <div class="palco">
+
+        <div class="tela" data-tela="inicio">
+          <p class="tela-titulo">Bom dia</p>
+          <div class="inicio">
+            <div class="cartao saude">
+              <div class="anel">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="g-bom" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+                    <linearGradient id="g-alerta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+                    <linearGradient id="g-ruim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#F43F5E"/></linearGradient>
+                  </defs>
+                  <circle cx="100" cy="100" r="88"/>
+                  <circle id="arco" cx="100" cy="100" r="88" pathLength="100" stroke-dasharray="47 100" stroke="url(#g-ruim)"/>
+                </svg>
+                <p><strong id="nota">47</strong>índice de saúde</p>
+              </div>
+              <div>
+                <h2 id="saude-titulo" tabindex="-1">Seu PC precisa de atenção</h2>
+                <p id="saude-texto">O disco C: está com só 19,4 GB livres. Dá para liberar 6,4 GB, e você revisa a lista antes.</p>
+                <button class="botao" id="revisar" type="button">Revisar e limpar</button>
+              </div>
+            </div>
+            <div class="cartao ram">
+              <p>Memória RAM</p>
+              <p class="numero">71% <small>9,9 GB de 13,9 GB</small></p>
+              <svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
+                <path fill="url(#g-area)" d="M0 34C30 30 44 38 74 32S120 22 150 29S206 40 230 31S276 24 300 27V90H0Z"/>
+                <path class="linha" d="M0 34C30 30 44 38 74 32S120 22 150 29S206 40 230 31S276 24 300 27"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="tela" data-tela="limpeza" hidden>
+          <div class="tela-topo">
+            <h2 class="tela-titulo" id="limpeza-titulo" tabindex="-1">O que pode sair</h2>
+            <p>Toque para marcar ou desmarcar</p>
+          </div>
+          <ul class="lista" id="lista"></ul>
+          <div class="rodape-tela">
+            <p>Selecionado <strong id="total"></strong></p>
+            <button class="botao vazado" id="voltar" type="button">Voltar</button>
+            <button class="botao" id="limpar" type="button">Limpar selecionados</button>
+          </div>
+          <div class="confirma" id="confirma" role="dialog" aria-modal="true" aria-labelledby="confirma-titulo" aria-describedby="confirma-texto" hidden>
+            <div>
+              <h3 id="confirma-titulo"></h3>
+              <p id="confirma-texto"></p>
+              <div class="acoes">
+                <button class="botao vazado" id="cancelar" type="button">Cancelar</button>
+                <button class="botao" id="confirmar" type="button">Apagar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tela varrendo" data-tela="varrendo" hidden>
+          <canvas class="clari" data-humor="varrendo" aria-hidden="true"></canvas>
+          <h2 id="varrendo-titulo" tabindex="-1">Limpando</h2>
+          <p id="varrendo-texto"></p>
+          <div class="barra"><span id="progresso"></span></div>
+        </div>
+
+      </div>
+      <p class="sr" id="aviso" aria-live="polite"></p>
+    </div>
+    <p class="legenda">Demonstração com números de exemplo. Ela não lê nem apaga nada no seu computador.</p>
+  </div>
+</section>
+
+<section class="ferramentas" id="ferramentas">
+  <div class="faixa">
+    <h2>Disco, memória, proteção e internet num app só</h2>
+
+    <div class="mosaico">
+      <article class="cartao bloco largo" data-surge>
+        <div class="texto">
+          <h3>Memória que volta sozinha</h3>
+          <p>Escolha um limite. Quando o uso passa dele, o Clarion devolve a memória parada ao Windows, sem fechar nenhum programa, e mostra quanto voltou de verdade.</p>
+        </div>
+        <svg class="grafico" viewBox="0 0 640 230" role="img" aria-label="Gráfico de exemplo: a memória sobe até o limite de 80% e desce para 58% depois da limpeza automática">
+          <path fill="url(#g-area)" d="M0 150C50 146 80 138 120 132S200 112 240 96S310 66 352 58L384 122C420 126 450 118 490 121S580 112 640 110V230H0Z"/>
+          <path class="limite" d="M0 58H640"/>
+          <path class="linha tracar" pathLength="1" d="M0 150C50 146 80 138 120 132S200 112 240 96S310 66 352 58L384 122C420 126 450 118 490 121S580 112 640 110"/>
+          <circle cx="352" cy="58" r="6"/>
+          <text x="0" y="44">Limite: 80%</text>
+          <text x="404" y="100" class="forte">58% depois da limpeza</text>
+        </svg>
+      </article>
+
+      <article class="cartao bloco" data-surge>
+        <div class="texto">
+          <h3>Repetidos, pelo conteúdo</h3>
+          <p>Compara o arquivo inteiro, não o nome. Uma cópia sempre fica, e o resto vai para a Lixeira.</p>
+        </div>
+        <ul class="pares">
+          <li><svg class="i" aria-hidden="true"><use href="#i-pasta"/></svg><span><strong>Fotos da viagem</strong>Imagens</span><em class="fica">Fica</em></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-pasta"/></svg><span><strong>Fotos da viagem (1)</strong>Downloads</span><em class="sai">Vai para a Lixeira</em></li>
+        </ul>
+      </article>
+
+      <article class="cartao bloco" data-surge>
+        <div class="texto">
+          <h3>Proteção sem letra miúda</h3>
+          <p>Quem encontra vírus é o Microsoft Defender. O Clarion comanda as verificações, mostra a quarentena e pergunta sobre programas suspeitos.</p>
+        </div>
+        <div class="guarda">
+          <canvas class="clari" data-humor="guarda" role="img" aria-label="Clari segurando um escudo"></canvas>
+          <p><strong>fatura.pdf.exe</strong>Finge ser um documento. Você conhece este programa?</p>
+        </div>
+      </article>
+
+      <article class="cartao bloco largo" data-surge>
+        <div class="texto">
+          <h3>Onde a internet trava</h3>
+          <p>Testa cada trecho do caminho e diz onde está o atraso. Depois troca o DNS, prefere o Wi-Fi de 5 GHz e mede de novo. O que não ajudou é desfeito.</p>
+        </div>
+        <div class="caminho" role="img" aria-label="Exemplo: do PC ao roteador, 38 milissegundos, é o trecho lento. Do roteador à operadora, 6. Da operadora à internet, 9.">
+          <span>Seu PC</span><i class="lento"><b>38 ms</b></i><span>Roteador</span><i><b>6 ms</b></i><span>Operadora</span><i><b>9 ms</b></i><span>Internet</span>
+        </div>
+      </article>
+    </div>
+
+    <h3 class="tambem">Também vem junto</h3>
+    <dl class="mais">
+      <div><dt>Arquivos pesados</dt><dd>Um mapa das pastas que mais ocupam o disco, com a origem de cada arquivo.</dd></div>
+      <div><dt>Programas</dt><dd>Desinstala e depois procura as pastas que ficaram para trás.</dd></div>
+      <div><dt>Inicialização</dt><dd>O que abre junto com o Windows, e quanto cada item pesa.</dd></div>
+      <div><dt>Drivers</dt><dd>Aponta os antigos e mostra onde atualizar. Não instala nada sozinho.</dd></div>
+      <div><dt>Processos</dt><dd>Quem está usando memória e processador, agrupado por programa.</dd></div>
+      <div><dt>Clari</dt><dd>A mascote tira dúvidas sobre o app e já oferece o botão certo.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="seguranca" id="seguranca">
+  <div class="faixa">
+    <div class="lado">
+      <h2>Seis coisas que ele não faz</h2>
+      <p>Um app de limpeza só serve se você confia nele. O código é aberto, e dá para conferir cada uma.</p>
+      <a class="seta" href="https://github.com/Pilatis/clarion#segurança">Ler as regras completas no GitHub</a>
+    </div>
+    <ul class="nao">
+      <li><strong>Não apaga sem perguntar.</strong> Você vê a lista e confirma. O botão que já vem selecionado é o Cancelar.</li>
+      <li><strong>Não usa seus documentos como alvo de limpeza.</strong> Documentos, Área de Trabalho e Downloads ficam fora da Limpeza.</li>
+      <li><strong>Não marca histórico nem cookies.</strong> Eles aparecem na lista, mas só saem se você marcar.</li>
+      <li><strong>Não some com arquivo grande ou repetido.</strong> Eles vão para a Lixeira, e dá para desfazer.</li>
+      <li><strong>Não fecha programas para liberar memória.</strong> Os processos do Windows ficam protegidos.</li>
+      <li><strong>Não pede conta nem envia seus dados.</strong> Ele usa a internet para procurar versões novas e testar sua conexão.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="novo" id="novidades">
+  <div class="faixa">
+    <!--se-nova--><h2>Novidades desta versão</h2><!--senao--><h2>O que chega na próxima versão</h2>
+    <p class="guia">Já está pronto no código e ainda não faz parte do instalador {{VERSION}}. Quem instalar agora recebe o aviso quando sair.</p><!--fim-->
+    <div class="dupla">
+      <article data-surge>
+        <canvas class="clari" data-humor="procurando" role="img" aria-label="Clari procurando com uma lupa"></canvas>
+        <div>
+          <h3>Por que meu PC está lento?</h3>
+          <p>Um botão mede processador, memória, disco, inicialização e internet em uns 10 segundos. A resposta vem em português, com o que mais pesa primeiro e o botão que resolve.</p>
+        </div>
+      </article>
+      <article data-surge>
+        <canvas class="clari" data-humor="preocupada" role="img" aria-label="Clari preocupada"></canvas>
+        <div>
+          <h3>Saúde do PC</h3>
+          <p>Lê a vida que resta no SSD, as temperaturas e os erros que o Windows registrou. Avisa quando um disco dá sinais de que pode parar e gera a ficha técnica do PC em PDF.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="instalar" id="instalar">
+  <div class="faixa">
+    <div class="lado">
+      <h2>Como instalar</h2>
+      <a class="botao" href="{{DOWNLOAD_URL}}"><svg class="i" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar o Clarion {{VERSION}}</a>
+      <p class="miudo">{{FILE_NAME}}, {{SIZE_MB}} MB, publicado em {{DATE}}. <a href="{{RELEASE_URL}}">O que mudou</a></p>
+    </div>
+    <ol class="passos">
+      <li><h3>Abra o arquivo baixado</h3><p>O instalador ainda não tem assinatura digital, então o Windows pode avisar que não o reconhece. Se você baixou por esta página, clique em <strong>Mais informações</strong> e em <strong>Executar assim mesmo</strong>.</p></li>
+      <li><h3>Permita uma vez</h3><p>O Windows pede a permissão de administrador. O Clarion precisa dela para limpar as pastas do sistema e ajustar a rede.</p></li>
+      <li><h3>Deixe a Clari mostrar o caminho</h3><p>A primeira análise roda sozinha e só lê os arquivos. As próximas versões chegam pelo próprio app.</p></li>
+    </ol>
+    <details>
+      <summary>Conferir se o arquivo é o original</summary>
+      <p>No PowerShell, dentro da pasta do arquivo, rode o comando abaixo. O resultado precisa ser igual à impressão digital SHA-256 desta versão.</p>
+      <pre><code>Get-FileHash .\{{FILE_NAME}}</code></pre>
+      <pre><code>{{SHA256}}</code></pre>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="faixa">
+    <p class="marca"><svg aria-hidden="true"><use href="#simbolo"/></svg>Clarion</p>
+    <p>Feito por <a href="https://github.com/Pilatis">Pilatis</a>. Código aberto sob a <a href="https://github.com/Pilatis/clarion/blob/main/LICENSE">licença MIT</a>.</p>
+    <p><a href="https://github.com/Pilatis/clarion/issues">Relatar um problema</a></p>
+    <p class="miudo">Windows e Microsoft Defender são marcas da Microsoft. O Clarion é um projeto independente.</p>
+  </div>
+</footer>
+
+<script src="clari.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

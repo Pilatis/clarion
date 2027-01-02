@@ -134,10 +134,10 @@ public sealed class Celebration : FrameworkElement
         }
     }
 
-    // Mesma estrela de quatro pontas da logo, em miniatura.
-    internal static StreamGeometry SparkleAt(Point c, double r)
+    // Mesma estrela de quatro pontas da logo, em miniatura. Quanto menor a cintura, mais finas as pontas.
+    internal static StreamGeometry SparkleAt(Point c, double r, double waist = 0.22)
     {
-        var k = r * 0.22;
+        var k = r * waist;
         var geometry = new StreamGeometry();
         using (var ctx = geometry.Open())
         {

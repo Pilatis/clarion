@@ -30,6 +30,7 @@
     <Resource Include="Fonts\*.ttf" />
     <Resource Include="Assets\Clarion.ico" />
     <Resource Include="Assets\clarion-horizontal.png" />
+    <Resource Include="Assets\Clari\*.png" />
     <None Include="Fonts\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

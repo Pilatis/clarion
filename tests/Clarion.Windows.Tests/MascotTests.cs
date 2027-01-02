@@ -31,13 +31,13 @@ public sealed class MascotTests
     [InlineData(180)]
     public void Pointing_reaches_the_side_she_points_to(double angle) => OnInterfaceThread(() =>
     {
-        // Acima da altura do cotovelo, só o braço esticado chega perto da beirada
+        // Nos 12 px da beirada, acima da mão abaixada, só o braço esticado chega (uns 140 pontos; o resto, no máximo 11)
         var pixels = Draw(new Mascot { Mood = MascotMood.Pointing, PointAngle = angle }, 216);
-        var left = Painted(pixels, 216, new Int32Rect(0, 0, 28, 134));
-        var right = Painted(pixels, 216, new Int32Rect(188, 0, 28, 134));
+        var left = Painted(pixels, 216, new Int32Rect(0, 0, 12, 134));
+        var right = Painted(pixels, 216, new Int32Rect(204, 0, 12, 134));
 
-        Assert.Equal(angle == 180, left > 100);
-        Assert.Equal(angle == 0, right > 100);
+        Assert.Equal(angle == 180, left > 60);
+        Assert.Equal(angle == 0, right > 60);
     });
 
     private static double Coverage(Mascot mascot, int size) =>

@@ -93,7 +93,7 @@
             <controls:Mascot Mood="Happy" Width="160" Height="160" HorizontalAlignment="Center" AutomationProperties.Name="Clari" />
             <TextBlock Text="Encontre o que está ocupando espaço" Style="{StaticResource HeadlineText}" TextAlignment="Center"
                        Margin="0,28,0,10" />
-            <TextBlock Text="Arquivos temporários, caches de navegadores, a Lixeira e relatórios de erro. A análise só lê os arquivos: você escolhe o que apagar depois."
+            <TextBlock Text="Arquivos temporários, a Lixeira, relatórios de erro e caches de navegadores e de ferramentas de programação. A análise só lê os arquivos: você escolhe o que apagar depois."
                        Style="{StaticResource SubtitleText}" TextAlignment="Center" Margin="0,0,0,28" />
             <Button Content="Analisar agora" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" MinWidth="200"
                     Command="{Binding AnalyzeCommand}" />

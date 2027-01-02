@@ -1,0 +1,238 @@
+# O vocabulário da Clari. Como mexer: LEIAME.md
+
+[trocas]
+# gíria e abreviação = palavra comum (pode ter mais de uma do lado esquerdo)
+vc, ce, tu, voces, vcs = voce
+pq, pk, porque, por q = por que
+q, oq = que
+oq e, o q e, oque e, oque = o que e
+n, nn, naum, ñ, num = nao
+ta, tah, estao, estou, to, tou, tao, tava, estava, esta = esta
+mto, mt, muita, muitos, muitas, mta = muito
+tb, tbm, tambem = tambem
+pra, pro, pras, pros, p = para
+hj = hoje
+agr = agora
+cmg = comigo
+qdo, qnd = quando
+qto, qnt = quanto
+msm = mesmo
+blz, belezinha = beleza
+fds = fim de semana
+dps = depois
+td, tds, tudo = tudo
+obg, obgd, brigado, brigada, obrigada = obrigado
+vlw, valew = valeu
+flw = falou
+wi fi, wify, uifi = wifi
+net = internet
+note, laptop, leptop, notebok, notbook = notebook
+cel, smartphone = celular
+msg = mensagem
+comp, compu = computador
+win = windows
+win10, w10, windows10 = windows 10
+win11, w11, windows11 = windows 11
+win7 = windows 7
+hds = hd
+ssds = ssd
+insta = instagram
+face, fb = facebook
+yt = youtube
+zap, zapzap, whats, wpp, zapp, uatizapi = whatsapp
+tv = televisao
+audio = som
+pen drive, pendraive, pendrives = pendrive
+blutooth, bluetoth, blutuf, bluetuf = bluetooth
+mic = microfone
+cam = camera
+app, apps, aplicativo, aplicativos, aplicacao = programa
+anti virus, antivirus = antivirus
+excell = excel
+print screen, printscreen, prtsc, screenshot = print
+google chrome = chrome
+microsoft word = word
+e mail, emails, mail = email
+site, pagina da internet, website = site
+on line = online
+off line = offline
+gigas, giga, gbs = gb
+megas, mega, mbs = mb
+teras, tera = terabyte
+fica, ficou, ficando, ficam = fica
+deleta, deletar, deletei, apaguei, apagou, excluir, exclui, excluiu = apagar
+me explica, explique, explica = explica
+aki = aqui
+kd, cade = onde esta
+auto falante, altofalante = alto falante
+ctrl = ctrl
+pc gamer, computador gamer, pc gammer = pcgamer
+task manager = gerenciador de tarefas
+desk top = desktop
+mega sena = loteria sena
+maquina de lavar, maquina de costura, maquina de cafe = lavadora geladeira
+somar, soma, somo, somando = calculo
+escaneia, escaneie, escanea = escanear
+lesma = lento
+limpada = limpeza
+barulhao = barulho
+some, sumir, sumindo = sumiu
+acelerar, turbo = rapido
+queimou, queimando = queimado
+ligacao, call, videochamada = chamada
+setup = especificacoes
+tb = terabyte
+ghz = ghz
+me indica, recomenda um = recomenda
+ponteiro, cursor, setinha = setinha
+camara = camera
+voando, voar, turbinar, turbinado = rapido
+config, configs, specs, especificacao, setup = especificacoes
+caixinha = caixa de som
+mic = microfone
+hp, epson, canon, brother = impressora
+sms = mensagem
+teams = meet
+
+[vazias]
+o a os as um uma uns umas de do da dos das em no na nos nas ao aos para por com e ou mas que se
+eu voce ele ela eles elas nos meu minha meus minhas seu sua seus suas me te lhe isso isto esse essa esses essas este esta estes estas aquele aquela aquilo
+ser sou e era foi sao esta estar tem ter tenho tinha temos ha ir vai vou va vao indo quero queria quer querendo posso pode poder podia consigo consegue conseguir consegui da dar deu dando faz fazer faco fazendo fiz feito
+como qual quais quando quanto quantos quanta quantas onde quem
+nao nem sem sim ja so mais menos muito pouco bem mal tao tanto tambem ainda agora hoje sempre nunca depois antes aqui ali la ai entao assim mesmo cada outro outra outros outras algum alguma alguns algumas todo toda todos todas tudo nada ninguem alguem
+favor porfavor ajuda ajudar clari preciso precisa precisando gostaria saber sabe sei sabia dizer diz fala falar fale conta explica explicar entender mostra mostrar ver
+coisa coisas qualquer tipo jeito forma maneira vez vezes dia dias tal ne pois porque cara mano moca amiga gente galera
+fica acontece acontecendo acontecer aconteceu aparece apareceu aparecendo aparecer comeca comecou comecar parou parar tenta tentar tentei tentando usar uso usa usando deixar deixa deixo deixando colocar coloco coloca colocando botar boto bota ponho poe monte sai sair saindo
+ate desde sobre entre durante perto sera acho achei parece pareceu
+pc computador maquina
+do nada ontem novo nova velho velha bom boa certo certa direito
+ok entao bom dai depois disso nisso nesse nessa neste nesta deste desta desse dessa dele dela deles delas num numa
+
+[computador]
+# palavras que mostram que a conversa é mesmo sobre computador
+pc computador maquina devagar demora demorando aplicativo backup lotado peca pecas notebook windows clarion clari wifi internet rede roteador modem conexao ping lag dns ip vpn site navegador chrome edge firefox google youtube download upload link email gmail outlook
+memoria ram processador cpu gpu ssd hd disco pendrive usb hdmi monitor tela teclado tecla teclas mouse touchpad webcam camera microfone fone headset som impressora scanner bateria carregador cooler ventoinha fonte placa gabinete driver bios uefi
+programa arquivo pasta atalho icone lixeira janela aba barra menu senha pin usuario conta virus malware antivirus defender avast golpe phishing hackeado hackearam hackeada invadiram clonaram firewall backup nuvem onedrive drive
+excel word pdf powerpoint office planilha photoshop formatar reiniciar travado travando travou trava travar congelou lento lerdo bug bugado bugou erro atualizacao atualizar instalar desinstalar configurar configuracao copiar colar deletar apagar print zip rar dll exe svchost
+golpista estelionatario pirata pirataria chamada fps hz steam gamer discord whatsapp instagram facebook spotify pix celular android iphone bluetooth linux python programar chatgpt cache cookies temporarios processo processos desempenho hz resolucao brilho amd intel nvidia televisao video foto fotos audio pdfs app gb mb
+
+[estranhas]
+# palavras de outros assuntos: não são erro de digitação e avisam que não é sobre computador
+amor amigo amizade animal ano anos aprender aquele arroz arte aula aumento azul bairro banana banho barato bebida bicicleta bola bolo bonito branco brasil brasileiro brincar cabeca cabelo cachorro
+cama caminhao caminho campo cantar cantor capital carnaval carne carro carteira casa casamento castelo cavalo cebola cenoura cerebro ceu chefe cheiro chocolate chover chuva cidade cinema clima cobra
+comer comida comprimido coracao corpo corrida cozinha crescer curriculo curso danca deus dieta dinheiro doce doenca dolar dor dormir egito emagrecer emprego empresa energia ensino escola esporte
+estado estrela familia fazenda feijao feliz ferias festa filme flor floresta fome forno franca frances frango frio fruta futebol futuro galinha gasolina gato geografia governo gripe guerra homem
+hospital igreja ilha ingles inverno jantar jardim jornal lavar leao leite lingua livro lua maio manga manhas mapa mar matematica medico menina menino mercado mes mesa metro mile motorista mulher mundo
+musica namorada namorado nascer natal natureza navio neve noiva noticia oceano oleo onibus ouro outono ovo padre pai pais panela pao parede passagem passaro passeio pastel paz pe peixe pele pergunta
+perna piscina planeta planta plantar pneu poema policia politica ponte portugues praca praia prato prefeito presente presidente primavera professor prova quadrada queijo quimica raiz rainha rapaz
+receita recife redacao rei religiao remedio restaurante rio rir roupa rua sabao sal salada salario santo sapato sangue saudade saude sentido signo sol sonho sopa sorte sul tenis terra terror teatro
+tia tio time tomate traduzir trem triste vaca vender verao verdade verde vestido viagem viajar vida vinho violao viver voar zebra alemao espanhol italiano flamengo corinthians campeonato copa gol
+popular ganha ganhou musico nordeste sudeste mae musculo treino academia novela tesla shampoo hino nacional sena loteria geladeira fogao sofa aviao inventou descobriu correr beber litros altura everest
+imposto renda gravata torre barriga feriado horoscopo casar namorar beijo bebe gravida parto escova dentista cabeleireiro unha maquiagem perfume camisa calca bolsa oculos anel moto estrada pedagio
+carona taxi hotel airbnb passaporte aeroporto montanha trilha acampar barraca pesca churrasco cha acucar farinha presunto pizza hamburguer batata alface porco boi ovelha passarinho papagaio formiga
+mosquito aranha arvore grama rosa horta adubo vizinho vereador senador deputado eleicao voto lei advogado juiz bombeiro enfermeira febre tosse diabetes colesterol vacina cirurgia ossos braco joelho
+costas pescoco barba bigode filosofia biologia poesia tabuada equacao triangulo marte saturno dinossauro piramide princesa papa biblia oracao missa pascoa aniversario convite buque samba funk
+sertanejo rock piano
+
+[ordens]
+abre abrir abra ir libera liberar libere limpa limpar limpe faz faca fazer roda rodar rode testa testar teste mede medir meca verifica verificar verifique analisa analisar analise procura procurar procure escaneia escanear varre tira tirar tire troca trocar troque muda mudar mude repara reparar repare conserta consertar conserte confere conferir baixa baixar baixe gera gerar otimiza otimizar acelera acelerar inicia iniciar
+
+[antes do pedido]
+# o que pode vir antes de um pedido: "clari, você pode limpar o pc". "O que abre com o Windows" não é pedido.
+clari voce pode podia consegue quero queria preciso por favor me vai bora vamos entao ok agora ja gostaria de
+
+[cumprimentos]
+oi ola opa oie eai hey hello salve bom boa dia tarde noite clari tudo bem
+
+[continuar]
+# frases que só fazem sentido com o assunto anterior
+sim: sim, quero, pode, pode ser, isso, isso mesmo, claro, bora, vamos, manda, faz isso, quero sim, pode fazer, pode sim, com certeza, por favor, ss, aham, uhum, vai, faz ai
+nao: nao, nao quero, agora nao, deixa, deixa para la, nao precisa, nao obrigado, nn, nenhum, nenhuma, nenhum desses, depois eu vejo
+passos: como faco, como faz, como fazer, como eu faco, como faco isso, passo a passo, me ensina, ensina, me mostra como, como resolvo, como resolver, como arrumo, como arrumar, como conserto, como eu resolvo, onde fica, onde fica isso, e como, como, o que eu faco, o que faco, e agora, o que fazer, quais os passos
+porque: por que, por que isso, por que acontece, por que isso acontece, qual o motivo, qual a causa, qual o porque, o que causa, o que causa isso, motivo, por que sera, e por que
+cuidado: e seguro, e perigoso, tem perigo, tem risco, e arriscado, vou perder algo, vou perder alguma coisa, perco alguma coisa, perde alguma coisa, pode dar problema, da problema, estraga, pode estragar, isso e seguro
+persiste: nao funcionou, nao resolveu, nao deu certo, nao adiantou, nao deu, continua, continua igual, continua assim, continua a mesma coisa, ja fiz isso, ja tentei, ja tentei isso, nao funciona, ainda nao, nao mudou nada, mesma coisa, nada ainda, o problema continua, nao ajudou
+mais: explica melhor, mais detalhes, nao entendi, nao entendi nada, como assim, fala mais, me fala mais, continua explicando, mais informacoes, detalha, explica, quero saber mais, saber mais, mais, e dai, da um exemplo, explica isso
+resolveu: deu certo, funcionou, resolveu, resolvido, consegui, agora foi, voltou, voltou ao normal, ja resolvi, arrumou, funcionou obrigado, deu certo obrigado, consertou
+
+[conceitos]
+# conceito: palavras e expressões que querem dizer quase a mesma coisa
+placamae: placa mae
+lento: lento, devagar, lerdo, lerda, travando, trava, travado, lag, lagado, lagando, demora, demorando, demorado, arrastando, carroca, tartaruga, engasga, engasgando, pesado, lentidao, vagaroso, lerdeza, moroso, eternidade, uma vida, agarrando, travadinha, travadinhas, delay, comendo mosca, osso
+congelado: congelou, congelado, congela, congelando, travou, travou tudo, nao responde, paralisou, nao mexe nada, tela parada, travado, tudo travado, nao responde a nada, trancou, trancado
+ligar: ligar, liga, ligando, ligou, ligado, iniciar, inicia, inicializa, boot, dar boot, sinal de vida, apertei para ligar, acende, acender, dar sinal
+desligar: desligar, desliga, desligou, desligando, desligamento, apaga sozinho, apagou sozinho
+reiniciar: reiniciar, reinicia, reiniciou, reiniciando, resetando sozinho, desliga sozinho, desligou sozinho, apaga sozinho, apaga do nada, desliga do nada, desligou do nada, se desliga
+quebrado: nao funciona, nao funcionam, parou de funcionar, pararam de funcionar, parou do nada, parou, pararam, estragou, estragado, quebrou, quebrado, com defeito, defeito, pifou, morreu, nao responde, nao vai, falhando, nao pega, mortinho, morto, nao quer, queimou, queimado, nao escuto, nao escuta, e nada, bugado, bugou, trancado
+tela: tela, monitor, display, visor, monitores, telinha
+telaazul: tela azul, bsod, blue screen, critical process died, carinha triste, codigo de parada, tela da morte
+preto: preta, preto, escura, escuro, apagada, apagado, tudo escuro, tudo preto
+memoriaram: memoria, memoria ram, ram, pente, pentes, pente de memoria
+processador: processador, cpu, i3, i5, i7, i9, ryzen, intel
+video: placa de video, gpu, placa grafica, nvidia, geforce, radeon, rtx, gtx
+disco: disco, hd, ssd, armazenamento, hard disk, nvme
+hd: hd, disco rigido, hdd
+externo: hd externo, pendrive, dispositivo usb, usb, cartao de memoria
+espaco: espaco, cheio, lotado, sem espaco, ocupando, ocupa, ocupam, lotou, encheu, entupido, abarrotado, enchendo, sobrou, sobra
+notebook: notebook
+quente: quente, esquenta, esquentando, aquecendo, superaquecendo, superaquecimento, pegando fogo, fervendo, calor, temperatura, fervura, graus, esquentou, queimando
+barulho: barulho, ruido, zumbido, barulhento, aviao, tec tec, estalo, estalando, clique, chiado, alto, barulheira, fazendo barulho, decolando
+ventoinha: ventoinha, cooler, fan, ventilador, ventoinhas
+internet: internet, rede, conexao, wifi, online
+wifi: wifi, rede sem fio, sinal
+roteador: roteador, modem, moden
+semsinal: sem internet, caiu, caindo, sem conexao, cai, offline, desconectando, fora do ar, desconecta, sem net, oscilando, nao navega, nao volta
+ping: ping, latencia, lag no jogo, lagado no jogo, muito lag, dando lag, delay, com delay
+som: som, caixa de som, caixinha, caixinhas, alto falante, volume, mudo, sem som
+fone: fone, fones, headset, headphone, airpods, fone de ouvido
+microfone: microfone, me escuta, me ouvem, me escutam, me ouve, ninguem me escuta, ninguem me ouve
+camera: camera, webcam
+impressora: impressora, imprimir, imprime, imprimindo, impressao
+carregar: carrega, carregando, carregar, carregador, na tomada
+bateria: bateria, carga
+virus: virus, malware, infectado, infectou, trojan, cavalo de troia, spyware, praga, worm, verme, hackeado, invadido
+golpe: golpe, golpista, enganado, enganaram, fraude, estelionato, roubaram, estelionatario, estelionatarios, golpistas, vigarista, enganou, me enganaram, caloteiro
+suspeito: suspeito, estranho, esquisito, duvidoso, falso, phishing, estranha, esquisita, verdadeiro, confiavel, suspeita
+senha: senha, pin, password, codigo de acesso
+esquecer: esqueci, esqueceu, nao lembro, perdi a senha, nao sei a senha, esqueceu a senha, esqueci a senha, nao lembra
+invadida: invadiram, hackearam, hackeada, roubaram minha conta, invadida, clonaram, clonado, clonada, perdi acesso, perdi o acesso, hacker, hackeou, se passando por mim, entraram na minha
+apagar: apagar, apago, remover, removo, tirar, tiro, eliminar, deletar, deleto, sumir com
+desinstalar: desinstalar, desinstalo, desinstala, desinstalou
+recuperar: recuperar, recupero, recupera, restaurar arquivo, trazer de volta, volta, tem volta, de volta, recuperacao, queria de volta, voltar, volto
+semquerer: sem querer, por engano, acidente, sem salvar, por acidente, engano, perdi, acabou a luz
+atualizar: atualizar, atualizacao, atualizacoes, atualiza, update, atualizando, windows update
+pausar: pausar, parar de atualizar, desativar atualizacao, adiar, impedir, desligar as atualizacoes, para de atualizar
+formatar: formatar, formatacao, resetar, do zero, reinstalar, limpar tudo, restaurar o windows, reset, zerado, zerar, como novo, estado de fabrica, de fabrica, padrao de fabrica
+foto: foto, fotos, imagem, imagens, figura
+capturar: print, capturar, captura, tirar foto da tela, recorte
+gravar: gravar, filmar, gravacao, gravo, filma, gameplay
+arquivo: arquivo, arquivos, documento, documentos, pasta, pastas
+repetido: duplicado, duplicados, repetido, repetidos, repetida, repetidas, igual, iguais, copias, duplicadas, duplicada, iguaizinhas, mesma foto
+copia: backup, copia de seguranca, guardar uma copia, guardar copia, guardar uma copia, salvar tudo, salvo tudo
+celular: celular, iphone, android, telefone
+passar: passar, passo, transferir, transfiro, mandar, mando, copiar, mover, enviar, puxar, puxo, jogar para
+jogo: jogo, jogos, jogar, jogando, jogatina, cyberpunk, game, games, cs, valorant, fortnite, minecraft, lol, roblox, gta
+frames: fps, frames, quadros
+gratis: gratis, gratuito, gratuita, de graca, free, sem pagar, nao quero pagar, de graca
+pago: pago, pagar, paga, custa, preco, valor, assinatura
+pirata: pirata, crack, crackeado, ativador, kms, pirateado, torrent
+comprar: comprar, compro, recomenda, recomendacao, indica, escolher, escolho, qual notebook, qual computador, indicar, compra, comprei
+letra: letra, letras, fonte do windows, tamanho da fonte, tamanho do texto, texto, letrinha, letrinhas
+trocado: trocada, trocado, trocadas, trocados, desconfigurado, desconfigurou, errada, erradas, errado, maluco, sai outra, sai outro, em vez de, no lugar de, no lugar
+molhado: derrubei, derramei, caiu agua, molhou, molhei, molhado, cafe, agua, suco, cerveja, refrigerante, liquido, entornei, entornou, virou, virei, molhada, encharcou, encharcado
+sumiu: sumiu, sumiram, desapareceu, desapareceram, cade, vazia, nao aparece, onde esta, onde foi parar, nao aparece nenhuma, sem icones, foi parar
+propaganda: propaganda, propagandas, anuncio, anuncios, popup, popups, pop up, janelas abrindo, propagandinha, comercial, comerciais
+navegador: navegador, chrome, edge, firefox, brave, opera
+planilha: excel, planilha, planilhas
+escritorio: office, word, pacote office, powerpoint
+juntar: juntar, junto, unir, mesclar, combinar, em um so, num so, juntos, unificar
+editar: editar, edito, alterar, modificar, escrever dentro
+abrir: abrir, abre, abrindo, abriu
+multas: dois, duas, segunda, segundo, outra tela, 2, segundo monitor, dois monitores, outro monitor
+aumentar: aumentar, aumento, maior, melhorar, subir, ampliar
+pequeno: pequena, pequenas, pequeno, pequenos, miudo, minuscula, letrinha, letrinhas, nao enxerga, nao enxergo, nao consigo ler
+fraco: fraco, fraca, ruim, longe, nao chega
+crianca: crianca, criancas, filho, filha, filhos, menor de idade, neto, neta, sobrinho
+dados: dados, informacoes, privacidade, espiona, espionando
+poeira: poeira, po, sujeira, sujo, aspirador
+sofrimento: quero morrer, me matar, me mato, suicidio, tirar minha vida, acabar com minha vida, nao quero mais viver, nao aguento mais viver, depressao, me machucar, me cortar, vontade de morrer, vontade de viver

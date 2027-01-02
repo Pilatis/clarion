@@ -112,7 +112,9 @@ Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em 
 
 **Clari e busca**
 
-- Chat com a Clari, que responde dúvidas sobre o app e oferece as ações certas em botões.
+- Chat com a Clari, que entende perguntas do jeito que a pessoa escreve, com gíria e erro de digitação, sobre qualquer coisa de computador: peças, Windows, internet, segurança, programas e jogos.
+- Ela responde com os dados do próprio PC ("qual placa de vídeo eu tenho?", "o que está comendo minha memória?"), lembra do assunto da conversa ("e como faço isso?") e executa pedidos diretos ("libera a memória").
+- Tudo roda no PC, sem internet e sem IA generativa: são textos escritos à mão, escolhidos por um motor próprio que treina com as frases da base. O que ela não sabe, ela diz que não sabe. Como ensinar um assunto novo: [LEIAME da base](src/Clarion.Core/Assistant/Knowledge/LEIAME.md).
 - Tour de boas-vindas e busca de páginas e ações no topo da janela (Ctrl+K).
 - Análise agendada: analisa o lixo no dia e hora escolhidos e avisa pela bandeja, sem limpar sozinho.
 

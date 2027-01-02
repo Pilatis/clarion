@@ -1,12 +1,16 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Clarion.Core.Assistant;
 using Clarion.Core.QuickActions;
 
 namespace Clarion.App.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
+    /// <summary>Comandos que abrem uma tela das Configurações do Windows, como <c>config:display</c>.</summary>
+    private const string WindowsSettings = "config:";
+
     public MainViewModel(
         HomeViewModel home,
         CleanupViewModel cleanup,
@@ -21,7 +25,8 @@ public sealed partial class MainViewModel : ObservableObject
         ProcessesViewModel processes,
         StartupViewModel startup,
         SettingsViewModel settings,
-        Services.SettingsService settingsService)
+        Services.SettingsService settingsService,
+        Services.PcReader pc)
     {
         Home = home;
         Cleanup = cleanup;
@@ -74,16 +79,23 @@ public sealed partial class MainViewModel : ObservableObject
         _commands = BuildCommands();
         Tour = new TourViewModel(settingsService, Navigate, () => RunAsync("analisar-lixo"));
         settings.TourRequested += (_, _) => Tour.Start();
-        Chat = new ChatViewModel(
-            () => new Clarion.Core.Assistant.ChatContext(
-                HealthScore: home.HealthScoreValue > 0 ? home.HealthScoreValue : null,
-                MemoryPercent: memory.UsedPercent,
-                DiskFreeBytes: home.DiskTotalBytes > 0 ? home.DiskFreeBytes : null,
-                DiskTotalBytes: home.DiskTotalBytes > 0 ? home.DiskTotalBytes : null,
-                ReclaimableBytes: cleanup.HasResults ? cleanup.SelectedBytes : null,
-                Hour: DateTime.Now.Hour),
-            RunAsync);
+        Chat = new ChatViewModel(async () => DescribePc(await pc.ReadAsync(FindPages())), RunAsync, pc.Watch);
     }
+
+    private PageFindings FindPages() => new(
+        string.IsNullOrWhiteSpace(Home.Protection.Title) ? null : $"{Home.Protection.Title}. {Home.Protection.Detail}".TrimEnd(),
+        Connection.HasResult ? $"{Connection.Headline.TrimEnd('.')}." : null);
+
+    private ChatContext DescribePc(PcReading reading) => new(
+        HealthScore: Home.HealthScoreValue > 0 ? Home.HealthScoreValue : null,
+        MemoryPercent: Memory.UsedPercent,
+        DiskFreeBytes: Home.DiskTotalBytes > 0 ? Home.DiskFreeBytes : null,
+        DiskTotalBytes: Home.DiskTotalBytes > 0 ? Home.DiskTotalBytes : null,
+        ReclaimableBytes: Cleanup.HasResults ? Cleanup.SelectedBytes : null,
+        Hour: DateTime.Now.Hour)
+    {
+        Pc = reading,
+    };
 
     /// <summary>O chat com a Clari.</summary>
     public ChatViewModel Chat { get; }
@@ -244,6 +256,12 @@ public sealed partial class MainViewModel : ObservableObject
         if (id.StartsWith("ir:", StringComparison.Ordinal))
         {
             Navigate(id[3..]);
+            return;
+        }
+
+        if (id.StartsWith(WindowsSettings, StringComparison.Ordinal))
+        {
+            Services.ShellLauncher.Open("ms-settings:" + id[WindowsSettings.Length..]);
             return;
         }
 

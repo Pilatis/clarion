@@ -1,0 +1,720 @@
+# Problemas e tarefas do Windows.
+
+== tela-azul | Tela azul
+tom: preocupada
+frases: tela azul | deu tela azul no pc | o pc deu tela azul e reiniciou | bsod | erro critical process died | tela azul com carinha triste | código de parada | erro memory management | tela azul toda hora | aparece uma tela azul
+frases: o pc crashou com tela azul | tela azul cheia de código | tela azul de novo
+frases: a tela ficou azul | o pc dá tela azul quando jogo | windows encontrou um problema e precisa reiniciar | o que causa tela azul | erro de tela azul | irql not less or equal | kernel security check failure | deu bsod
+frases: apareceu uma tela azul com carinha triste e o pc reiniciou | deu bsod de novo aqui, o que eu faço? | o windows mostrou erro critical process died | meu pc crashou com uma tela azul cheia de coisa escrita | tela azul de novo, o que faço | deu a tal da bsod ontem | a tela fica azul e fala que vai coletar informações
+frases: vira e mexe aparece tela azul enquanto jogo
+tags: whea irql kernel dump
+botoes: Conferir as peças > conferir-pecas | Abrir drivers > ir:drivers
+veja: sinais, teste-memoria, arquivos-corrompidos
+resposta: A tela azul é o Windows parando de propósito para não estragar nada. Uma vez só, pode ignorar. Se repete, tem um motivo.
+
+{sinais}
+porque: Os motivos mais comuns são driver com problema, memória RAM com defeito, disco falhando e calor. O texto em maiúsculas na tela, como MEMORY_MANAGEMENT, diz por onde começar.
+passos: 1. Anote o código que aparece na tela.
+2. Desfaça a última mudança: peça nova, driver ou programa.
+3. Atualize os drivers, começando pelo de vídeo, e o Windows.
+4. Confira a saúde do disco comigo.
+5. Teste a memória: procure "Diagnóstico de Memória do Windows" no menu Iniciar.
+persiste: Se continua, rode "sfc /scannow" no Terminal como administrador. Ainda assim? Teste com um pente de memória de cada vez. Se só acontece em jogo, olhe a temperatura e a fonte.
+
+== nao-liga | O PC não liga
+tom: preocupada
+frases: meu pc não liga | computador não liga de jeito nenhum | o notebook não liga | aperto o botão e nada acontece | pc não dá sinal de vida | o pc morreu | não quer ligar | pc não inicia | notebook morto
+frases: aperto para ligar e nada | o pc está mortinho | não dá sinal nenhum quando aperto o botão | queimou e não liga mais
+frases: o pc não dá partida | o computador não acende | aperto o botão de ligar e não faz nada | não liga nem acende luz | não liga depois que faltou luz | o notebook apagou e não liga mais | pc apita e não liga | meu pc morreu
+frases: meu computador n liga de jeito nenhum | aperto o botao e nao acontece nada | o notebook morreu, não da sinal de vida | apertei pra ligar e ele ta mortinho | meu note simplesmente nao da sinal | comprei um pc usado e ele nao da partida | faltou energia e agora o computador nao acorda
+frases: o botao de ligar nao faz nada no meu desktop
+tags: botao fonte energia
+veja: tela-preta, fonte, bateria-nao-carrega
+resposta: Vamos por partes. Primeiro veja se acende alguma luz ou gira alguma ventoinha quando você aperta o botão.
+
+Sem nenhum sinal, é energia. Com sinal mas sem imagem, é tela ou memória.
+passos: 1. Teste a tomada com outro aparelho e troque o cabo.
+2. No PC de mesa, veja se a chave atrás da fonte está no "I".
+3. No notebook, tire o carregador, segure o botão de ligar por 30 segundos, ligue o carregador e tente de novo.
+4. Desconecte tudo que é USB.
+5. No PC de mesa desligado da tomada, tire e encaixe de novo a memória RAM.
+persiste: Sem nenhuma luz depois disso, o suspeito é a fonte (PC de mesa) ou o carregador e a placa (notebook). Aí vale levar a uma assistência. Seus arquivos ficam no disco e quase sempre dá para salvar.
+
+== tela-preta | Liga, mas a tela fica preta
+tom: preocupada
+frases: o pc liga mas a tela fica preta | tela preta | tela preta depois de ligar | a tela ficou preta | liga mas não dá imagem | as luzes acendem mas não aparece nada na tela | tela apagada | tela preta só com o mouse
+frases: liguei e está tudo escuro | escuto as ventoinhas mas a tela não acende | liga, faz barulho e fica tudo preto | o monitor está ligado mas fica tudo preto
+frases: quando ligo só vejo um fundo preto | fica tudo preto depois do logo do windows | entra a senha e fica preto | só aparece a setinha na tela preta | a tela não mostra nada mas o pc está ligado | tela do notebook não acende
+frases: o pc liga mas a tela fica toda preta | a tela ficou preta mas as luzes do gabinete acendem | liguei e ta tudo escuro mas ouço as ventoinha | monitor ligado porem fica sem nada, tudo preto | quando ligo so vejo um fundo preto com a setinha | o pc acende as luzinhas mas nada no monitor
+frases: reiniciei e agora so tem tela preta
+veja: monitor-sem-imagem, nao-liga, modo-seguro
+resposta: Se o PC faz barulho e acende luz, ele está ligando. Falta só a imagem chegar.
+passos: 1. Aperte Win + Ctrl + Shift + B: reinicia o vídeo, e a tela pisca.
+2. Confira o cabo do monitor nos dois lados. Se tem placa de vídeo, o cabo vai nela, não na placa-mãe.
+3. Aumente o brilho e teste outra tela ou uma TV.
+4. Se aparece só o mouse, aperte Ctrl + Shift + Esc, "Executar nova tarefa", escreva explorer e dê Enter.
+5. Desligue segurando o botão por 10 segundos e ligue de novo.
+persiste: Tire e encaixe a memória RAM com o PC fora da tomada. Se a imagem aparece na BIOS mas some no Windows, é o driver de vídeo: entre em modo seguro e reinstale.
+
+== reinicia-sozinho | O PC reinicia ou desliga sozinho
+tom: preocupada
+frases: o pc reinicia sozinho | desliga sozinho | o computador desliga do nada | reiniciando toda hora | desliga sozinho no meio do jogo | o notebook apaga sozinho | pc desligando sozinho | fica reiniciando sem parar
+frases: o pc apaga do nada | apaga sozinho quando estou jogando | se desliga sozinho quando esquenta | desligou sozinho de novo
+frases: o pc reinicia na minha cara | reinicia do nada quando estou trabalhando | o pc cai e volta | fica ligando e desligando | desliga quando abro um jogo pesado | o pc apaga quando forço ele
+frases: do nada ele desliga sozinho no meio do jogo | o computador fica reiniciando toda hora | ele apaga do nada quando to jogando | o pc se desliga sozinho quando ta quente | to trabalhando e o pc reinicia na minha cara | no meio da aula o notebook desligou do nada
+frases: meu pc fica reiniciando sem eu mandar
+botoes: Conferir as peças > conferir-pecas
+veja: temperatura, fonte, tela-azul
+resposta: {sinais}
+
+{temperatura_avaliacao}
+
+Se desliga de uma vez só, sem aviso, os suspeitos são calor e fonte de energia. Se reinicia com tela azul, é driver ou peça.
+passos: 1. Veja a temperatura com o PC em uso.
+2. Limpe a poeira das entradas de ar.
+3. Troque de tomada e tire a extensão ou o filtro de linha.
+4. Atualize drivers e Windows.
+5. Teste a memória com o "Diagnóstico de Memória do Windows".
+persiste: Desligar só em jogo, com temperatura boa, aponta para a fonte fraca ou velha. Teste com outra fonte antes de comprar placa nova.
+
+== desligamento-lento | Demora para desligar
+tom: apontando
+frases: demora para desligar | o pc não desliga | fica em desligando | demora muito no desligamento | trava na hora de desligar
+frases: clico em desligar e não desliga | o pc fica ligado depois de desligar | leva muito tempo para desligar | desligando há meia hora
+frases: demora pra desligar | mando desligar e fica la rodando pra sempre
+frases: meu windows nao termina de desligar
+botoes: Ver processos > ir:processos
+veja: atualizar-windows, processos
+resposta: Algum programa não quer fechar, ou o Windows está instalando atualização. Feche os programas antes de desligar e veja se melhora.
+passos: 1. Feche tudo e desligue. Foi rápido? Abra os programas aos poucos até achar o culpado.
+2. Procure atualizações pendentes e deixe instalar.
+3. Desligue a inicialização rápida: Painel de Controle, Opções de Energia, "Escolher a função dos botões de energia".
+
+== travado | O PC congelou
+tom: preocupada
+frases: o pc congelou | congelou tudo | travou tudo e não mexe nada | tela congelada | o mouse não mexe e nada responde | ctrl alt del não funciona | pc travado | windows travado | computador não responde
+frases: está tudo travado nem o mouse vai | travou e não responde a nada | nem o mouse mexe
+frases: parou tudo nem o teclado responde | o pc paralisou | o windows congelou | não consigo mexer em nada | o computador trava do nada e tenho que desligar no botão | tive que desligar no botão | a tela parou | o pc trava completamente
+frases: o pc congelou e nao mexe nada | ta tudo congelado e o ctrl alt del nao funciona | ta tudo travado, nem o mouse vai | meu pc travou e nao responde a nada | socorro, parou tudo aqui, nem o teclado responde | tive que arrancar da tomada pq congelou
+frases: congelou no meio do trabalho, o que eu aperto
+botoes: Descobrir o motivo > por-que-lento
+veja: processos, disco-saude, tela-azul
+resposta: Espere um minuto: às vezes ele volta. Não voltou? Siga nesta ordem.
+passos: 1. Ctrl + Shift + Esc para abrir o Gerenciador de Tarefas e fechar o programa travado.
+2. Win + Ctrl + Shift + B para reiniciar o vídeo.
+3. Ctrl + Alt + Del e escolha reiniciar.
+4. Em último caso, segure o botão de ligar por 10 segundos. O que não foi salvo se perde.
+porque: Congelar de vez em quando é programa. Congelar todo dia costuma ser memória cheia, disco falhando ou calor.
+
+== programa-nao-abre | Um programa não abre
+tom: apontando
+frases: um programa não abre | o programa não quer abrir | clico e não abre | aplicativo não inicia | o programa fecha sozinho | abre e fecha na hora | programa parou de funcionar | programa não responde
+frases: o photoshop não abre | clico no programa e nada acontece
+frases: dou dois cliques e não abre | o programa fecha assim que abre | o excel não abre | o word não abre | um aplicativo não abre mais | o programa dá erro quando abro | o aplicativo fechou e não abre | nada abre no meu pc
+frases: um programa nao quer abrir | o photoshop nao abre | clico no programa e nada acontece | o aplicativo abre e fecha na hora
+frases: um programa nem abre nem da erro
+botoes: Ver processos > ir:processos | Abrir programas > ir:programas
+veja: dll, permissao, jogo-nao-abre
+resposta: Muitas vezes ele já está aberto escondido. Veja em Processos, finalize e abra de novo.
+passos: 1. Finalize o programa em Processos.
+2. Clique com o botão direito no atalho e escolha "Executar como administrador".
+3. Reinicie o PC.
+4. Atualize ou instale o programa de novo.
+persiste: Anote a mensagem de erro e me conte. Se fala em "dll", é falta de um pacote do Windows. Se não aparece nada, veja se o antivírus bloqueou.
+
+== dll | Falta uma DLL
+tom: apontando
+frases: falta uma dll | erro de dll | vcruntime140 dll não encontrada | msvcp140 | arquivo dll está faltando | d3dx9 dll | o programa não pode ser iniciado porque falta dll | xinput
+frases: está faltando msvcp140.dll
+frases: está faltando um arquivo dll | erro de visual c++ | instalar visual c++ | vcredist | baixar dll é seguro
+frases: falta uma dll vcruntime140 | ta faltando msvcp140.dll
+veja: programa-nao-abre, arquivos-corrompidos
+resposta: Não baixe a DLL solta em site: é a porta de entrada mais comum de vírus. Instale o pacote oficial que traz ela.
+passos: 1. Nomes com "vcruntime" ou "msvcp": instale o "Visual C++ Redistributable" do site da Microsoft, as versões x86 e x64.
+2. Nomes com "d3dx" ou "xinput": instale o "DirectX End-User Runtime" da Microsoft.
+3. Outro nome: instale de novo o programa que dá o erro.
+persiste: Rode "sfc /scannow" no Terminal como administrador. Ele conserta os arquivos do próprio Windows.
+
+== permissao | Acesso negado
+tom: apontando
+frases: acesso negado | você não tem permissão | preciso de permissão de administrador | permissão negada na pasta | como executar como administrador | virar administrador do pc
+frases: o windows diz que não tenho permissão | precisa de administrador | pede senha de administrador | não deixa eu mexer na pasta | não tenho acesso à pasta
+veja: excluir-em-uso, programa-nao-abre
+resposta: Para programas: botão direito no atalho, "Executar como administrador".
+
+Para pastas que vieram de outro PC: botão direito, Propriedades, Segurança, Avançadas, e troque o proprietário para o seu usuário.
+cuidado: Não mude as permissões das pastas Windows e Arquivos de Programas. Isso quebra o sistema.
+
+== excluir-em-uso | Não consigo apagar um arquivo
+tom: apontando
+frases: não consigo apagar um arquivo | o arquivo está em uso | o arquivo está aberto em outro programa | não consigo excluir uma pasta | a pasta não apaga | arquivo não pode ser excluído
+frases: a pasta não deixa eu excluir | dá erro quando tento deletar uma pasta
+frases: o arquivo não apaga de jeito nenhum | o windows não deixa apagar o arquivo | pasta que não some | fala que o arquivo está aberto em outro programa | forçar exclusão de arquivo
+frases: nao consigo apagar um arquivo diz que esta em uso | o arquivo está aberto em outro programa | da erro quando tento deletar uma pasta | a pasta nao deixa eu excluir | fala que o arquivo esta aberto em outro programa | tem uma pasta que nao consigo apagar
+frases: nao deixa apagar, fala que ta em uso
+botoes: Ver processos > ir:processos
+veja: permissao, processos
+resposta: Algum programa está com o arquivo aberto. Feche ele, olhando também os ícones perto do relógio, e tente de novo.
+passos: 1. Feche o programa que usa o arquivo.
+2. Desligue o painel de visualização do Explorador (Alt + P).
+3. Reinicie e apague antes de abrir qualquer coisa.
+4. Ainda preso? Apague em modo seguro.
+
+== recuperar-arquivo | Recuperar arquivo apagado
+tom: preocupada
+frases: apaguei um arquivo sem querer | recuperar arquivo apagado | esvaziei a lixeira | recuperar fotos apagadas | perdi um arquivo | sumiu meu arquivo | como recupero um documento excluído | esvaziei a lixeira e tinha uma foto importante | formatei sem querer
+frases: deletei uma pasta importante tem volta | excluí fotos por engano e quero de volta
+frases: esvaziei a lixeira dá para recuperar | apaguei sem pensar | perdi minhas fotos | sumiu um documento meu | sumiram meus arquivos | dá para recuperar arquivos apagados | salvei um arquivo e não acho | programa para recuperar arquivos | perdi tudo do pc
+frases: apaguei um arquivo sem querer | esvaziei a lixeira e tinha uma foto importante | deletei uma pasta importante, tem volta? | exclui fotos por engano e queria elas de volta | esvaziei a lixeira sem pensar, da pra recuperar | sumiu um trabalho que eu salvei ontem
+frases: tinha um documento aqui e sumiu
+veja: lixeira, backup, word-recuperar
+resposta: Olhe primeiro a Lixeira: botão direito no arquivo, Restaurar.
+
+Se já esvaziou, pare de usar o PC agora. Cada coisa gravada pode cobrir o arquivo, e no SSD a chance cai rápido.
+passos: 1. Veja na Lixeira e na lixeira do OneDrive ou do Google Drive, que guarda por 30 dias.
+2. Botão direito na pasta, Propriedades, "Versões Anteriores".
+3. Use o Recuperação de Arquivos do Windows, grátis na Microsoft Store, ou o Recuva. Salve o resultado em outro disco.
+4. Se é muito importante, desligue e procure uma empresa de recuperação.
+
+== backup | Fazer backup
+tom: apontando
+frases: como faço backup | fazer backup do pc | guardar uma cópia dos meus arquivos | cópia de segurança | salvar meus arquivos antes de formatar | melhor forma de fazer backup | não quero perder minhas fotos
+frases: como não perder meus arquivos | proteger meus arquivos | copiar tudo para um hd externo | salvar minhas coisas em outro lugar | onde guardar minhas fotos | passar tudo para o pc novo | com que frequência fazer backup
+frases: como faço backup das minhas coisas | qual a melhor forma de guardar uma copia dos meus arquivos | como eu salvo tudo antes de formatar | qual o melhor jeito de guardar uma copia das minhas coisas | tenho medo de perder minhas fotos do pc
+frases: onde é melhor guardar copia dos meus documentos
+frases: levar meus arquivos para o computador novo
+veja: nuvem, recuperar-arquivo, formatar
+resposta: A regra que funciona: o que é importante fica em dois lugares, e um deles fora do PC.
+
+O mais simples é um HD externo mais uma nuvem (OneDrive, Google Drive) para as fotos e documentos.
+passos: 1. Ligue o HD externo.
+2. Copie Documentos, Imagens, Área de Trabalho e Downloads.
+3. Abra dois ou três arquivos da cópia para conferir.
+4. Guarde o HD desligado: assim nem vírus nem raio alcança.
+5. Marque no calendário para repetir todo mês.
+mais: No Windows dá para automatizar: Painel de Controle, "Histórico de Arquivos", escolha o HD externo e ligue.
+
+== formatar | Formatar o PC
+tom: apontando
+frases: quero formatar meu pc | como formatar o computador | resetar o windows do zero | reinstalar o windows | restaurar o pc de fábrica | formatar o notebook | vale a pena formatar | limpar tudo e começar do zero | restaurar o windows
+frases: voltar o notebook para o estado de fábrica | deixar o pc zerado | deixar o notebook como novo | apagar tudo do pc
+frases: vou formatar o que preciso saber antes | formatar apaga minhas fotos | formatar apaga tudo | passo a passo para formatar | formatar resolve | restaurar o pc | instalar o windows de novo | quanto tempo leva para formatar | formatar sem perder arquivos
+frases: quero formatar meu pc, como faz | vale a pena resetar o windows do zero? | como volto o notebook pro estado de fabrica | quero deixar o notebook zerado como novo | vou formatar, o que preciso saber antes | como começo do zero no meu computador
+frases: compensa formatar pra ele ficar rapido?
+botoes: Abrir a Recuperação do Windows > config:recovery
+veja: backup, boot-usb, lento
+resposta: O Windows tem isso pronto: Configurações, Sistema, Recuperação, "Restaurar este PC". Não precisa de pendrive nem de técnico.
+
+Antes, vale medir o que está pesando: muitas vezes nem precisa formatar.
+passos: 1. Faça backup do que importa em outro disco.
+2. Anote os programas que você usa e veja se sabe suas senhas.
+3. Abra Configurações, Sistema, Recuperação e toque em "Restaurar o PC".
+4. Escolha "Manter meus arquivos" ou "Remover tudo". Para vender o PC, use "Remover tudo" com a limpeza da unidade.
+5. Deixe na tomada. Leva de 30 minutos a algumas horas.
+cuidado: "Remover tudo" apaga seus arquivos de verdade. "Manter meus arquivos" guarda os documentos, mas os programas saem do mesmo jeito. Com o BitLocker ligado, anote a chave antes.
+persiste: Se o Windows nem abre, crie um pendrive de instalação em outro PC com a ferramenta da Microsoft.
+
+== restaurar-sistema | Voltar o Windows a um dia anterior
+tom: apontando
+frases: restauração do sistema | ponto de restauração | voltar o windows para ontem | desfazer uma mudança no windows | restaurar para uma data anterior
+frases: voltar o pc como estava antes | o pc piorou depois de uma instalação | desfazer o que eu instalei | voltar para uma data em que funcionava
+botoes: Abrir a Recuperação do Windows > config:recovery
+veja: formatar, modo-seguro
+resposta: A Restauração do Sistema desfaz programas, drivers e ajustes recentes, sem mexer nos seus arquivos. Só funciona se ela já estava ligada.
+passos: 1. Aperte Win + R, escreva rstrui e dê Enter.
+2. Escolha uma data de antes do problema.
+3. Confirme e espere reiniciar.
+
+== modo-seguro | Modo de segurança
+tom: apontando
+frases: modo seguro | modo de segurança | como entrar em modo seguro | iniciar em modo de segurança
+frases: o windows só abre em modo de segurança | sair do modo de segurança | ligar em modo seguro
+botoes: Abrir a Recuperação do Windows > config:recovery
+veja: tela-preta, desinstalar-erro
+resposta: O modo seguro abre o Windows só com o básico. Serve para tirar driver ou programa que trava tudo.
+passos: 1. Segure Shift e clique em Reiniciar.
+2. Solução de Problemas, Opções avançadas, Configurações de Inicialização, Reiniciar.
+3. Aperte 4, ou 5 para ter internet.
+4. Para sair, é só reiniciar.
+persiste: Se o Windows não chega nem na senha, ligue e desligue no botão três vezes durante a abertura. Na próxima ele abre o reparo sozinho.
+
+== arquivos-corrompidos | Consertar arquivos do Windows
+tom: apontando
+frases: arquivos corrompidos do windows | sfc scannow | reparar o windows | dism | windows corrompido | consertar o windows sem formatar
+frases: o windows está com erro | arquivos do sistema corrompidos | reparar arquivos do sistema | windows bugado
+veja: atualizacao-erro, formatar
+resposta: O Windows sabe se consertar com dois comandos. Não apaga nada seu.
+passos: 1. Botão direito no Iniciar, "Terminal (Administrador)".
+2. Escreva: DISM /Online /Cleanup-Image /RestoreHealth e espere terminar.
+3. Depois: sfc /scannow
+4. Reinicie.
+
+== atualizar-windows | Atualizar o Windows
+tom: apontando
+frases: como atualizo o windows | atualizar o windows | procurar atualizações | o windows está atualizado | instalar atualizações do windows
+frases: tem atualização do windows | como deixo o windows em dia | atualização do sistema | verificar atualizações
+botoes: Abrir o Windows Update > config:windowsupdate
+veja: atualizacao-erro, atualizacao-parar, windows-11
+resposta: Você usa o {windows}.
+
+No Windows Update, toque em "Verificar se há atualizações" e reinicie quando ele pedir. As de segurança valem muito a pena.
+
+== atualizacao-erro | Atualização do Windows com erro
+tom: apontando
+frases: erro na atualização do windows | a atualização do windows não instala | windows update travado | atualização travada em 0 | windows update com erro | atualização não conclui | erro 0x800 no windows update | desfazendo alterações
+frases: erro 0x80070002 ao atualizar o windows | não consigo atualizar o windows | o windows update não termina | atualização falhou
+frases: a atualização falhou | o windows não consegue atualizar | atualização parada | fica baixando a atualização para sempre | atualização não sai do lugar | pc ruim depois da atualização
+frases: a atualização do windows fica dando erro | update do windows travado em 0% | nao consigo atualizar o windows da erro 0x80070002 | windows update nao termina nunca | atualizei o windows e deu falha
+frases: a atualização ta parada em 30% faz horas
+botoes: Abrir o Windows Update > config:windowsupdate | Limpar sobras do Update > analisar-lixo
+veja: arquivos-corrompidos, disco
+resposta: Falta de espaço é o motivo campeão: deixe uns 20 GB livres. Você tem {livre}. ?? Falta de espaço é o motivo campeão: deixe uns 20 GB livres.
+passos: 1. Reinicie o PC e tente de novo.
+2. Libere espaço se estiver apertado.
+3. Configurações, Sistema, Solução de problemas, Outras soluções, Windows Update, Executar.
+4. Tire HD externo e pendrive durante a atualização.
+5. Rode o reparo dos arquivos do Windows.
+cuidado: Se está em "Trabalhando nas atualizações", não desligue. Pode levar mais de uma hora em HD.
+
+== atualizacao-parar | Pausar as atualizações
+tom: apontando
+frases: parar as atualizações do windows | pausar atualizações | desativar o windows update | o windows atualiza toda hora | não quero que atualize agora | adiar atualização | impedir o windows de atualizar
+frases: o windows reinicia para atualizar | odeio as atualizações do windows | desligar as atualizações automáticas | o windows reiniciou sozinho para atualizar
+frases: esse windows só quer saber de atualizar | bloquear atualização do windows | não quero mais atualizações | o windows atualiza na hora errada | chega de atualização | o windows reinicia sozinho para atualizar | desativar atualização automática
+frases: como faço pro windows parar de atualizar toda hora | quero pausar as atualizações | odeio quando o windows reinicia pra atualizar | tem como desligar as atualizações automaticas | esse windows só quer saber de atualizar, que saco | quero congelar as atualizações por um tempo
+frases: nao quero que o windows atualize sozinho
+botoes: Abrir o Windows Update > config:windowsupdate
+veja: atualizar-windows
+resposta: Dá para pausar por algumas semanas no Windows Update, em "Pausar atualizações". Lá também tem o "Horário ativo", para ele nunca reiniciar enquanto você usa.
+
+Desligar para sempre eu não recomendo: são elas que fecham as portas usadas por vírus.
+
+== windows-11 | Meu PC aguenta o Windows 11?
+tom: apontando
+frases: meu pc aguenta o windows 11 | dá para instalar o windows 11 | meu pc roda windows 11 | requisitos do windows 11 | instalar o windows 11 nesse pc | vale a pena o windows 11 | atualizar para o windows 11 | tpm para windows 11
+frases: posso instalar o 11 no meu pc | colocar windows 11 | migrar para o windows 11 | passar do 10 para o 11 | instalar windows 11 em pc não compatível | windows 11 é bom | windows 11 ou 10
+frases: meu pc aguenta o windows 11? | da pra instalar o win 11 nessa maquina? | meu computador é compativel com windows 11 | posso instalar o 11 no meu pc | oq precisa ter pra rodar windows 11
+frases: meu processador antigo aceita windows 11?
+botoes: Abrir o Windows Update > config:windowsupdate | Ver a configuração > configuracao-pc
+veja: tpm, windows-10-fim, backup
+resposta: {windows11}
+
+Se o PC atende, a oferta aparece de graça no Windows Update.
+mais: O Windows 11 pede TPM 2.0, inicialização UEFI com suporte a Inicialização Segura, 4 GB de memória, 64 GB de disco e um processador da lista da Microsoft (em geral, de 2018 para cá).
+
+== windows-10-fim | Fim do Windows 10
+tom: apontando
+frases: o windows 10 ainda recebe atualização | fim do suporte do windows 10 | quando acaba o windows 10 | windows 10 vai parar de funcionar | windows 10 ainda é seguro | posso continuar no windows 10
+frases: ainda dá para usar o windows 10 sem medo | até quando vai o windows 10 | o windows 10 morreu | preciso sair do windows 10 | o windows 10 acabou
+frases: o windows 10 ainda recebe atualização? | quando acaba o suporte do win10 | ainda da pra usar windows 10 sem medo?
+frases: vao parar de dar suporte pro windows 10?
+botoes: Abrir o Windows Update > config:windowsupdate
+veja: windows-11, linux
+resposta: O suporte normal acabou em outubro de 2025. O Windows 10 continua funcionando, mas só recebe correção de segurança quem entra no programa estendido da Microsoft (ESU).
+
+Para uso pessoal, a Microsoft estendeu esse programa até 12 de outubro de 2027. A inscrição fica no Windows Update. As regras podem mudar, então confira lá.
+
+{windows11}
+
+== senha-esquecida | Esqueci a senha do Windows
+tom: apontando
+frases: esqueci a senha do meu computador | não lembro a senha do windows | esqueci o pin | não consigo entrar no windows | senha do pc esquecida | não lembro o pin para entrar
+frases: não sei a senha do pc | estou trancado para fora do pc | esqueceram a senha do computador
+frases: como entro no pc sem a senha | a senha do windows não funciona | o pc não aceita minha senha | perdi a senha do notebook | pin incorreto | recuperar a senha do windows
+frases: esqueci a senha do meu computador | não lembro o pin pra entrar no windows | meu avô esqueceu a senha do pc dele | nao lembro mais o pin do pc | meu filho trocou a senha e agora nao entro no pc
+frases: errei o pin varias vezes e bloqueou
+veja: trocar-senha-windows, formatar
+resposta: Na tela da senha, toque em "Esqueci meu PIN" ou "Esqueci minha senha".
+
+Se você entra com e-mail da Microsoft, dá para criar outra senha pelo celular em account.live.com/password/reset.
+passos: 1. Conecte o PC na internet pela tela de entrada.
+2. Toque em "Esqueci meu PIN" e confirme pelo e-mail ou celular.
+3. Conta local? Erre a senha uma vez e responda às perguntas de segurança.
+persiste: Conta local sem perguntas de segurança não tem volta oficial: o caminho é restaurar o PC. Os arquivos podem ser copiados antes em outro computador, se o disco não tiver BitLocker.
+
+== trocar-senha-windows | Trocar a senha do Windows
+tom: apontando
+frases: mudar a senha do windows | trocar a senha do pc | colocar senha no computador | tirar a senha do windows | criar um pin | entrar com digital
+frases: ligar o pc sem pedir senha | tirar a senha do pc | proteger o pc com senha | colocar senha no notebook | mudar o pin
+frases: quero por senha pra ninguem mexer no meu pc
+frases: como mudo a senha de entrar no pc
+botoes: Abrir opções de entrada > config:signinoptions
+resposta: Fica em Opções de entrada: dá para trocar a senha, criar um PIN ou usar digital e rosto, se o PC tiver.
+
+== criar-usuario | Criar outro usuário
+tom: apontando
+frases: criar outro usuário no pc | nova conta no windows | adicionar usuário | conta separada para meu filho | usuário convidado
+frases: fazer outra conta no pc | separar o pc por pessoa | meu irmão usa o mesmo pc
+frases: quero um usuario so pra minha esposa
+botoes: Abrir Outros usuários > config:otherusers
+veja: crianca
+resposta: Cada pessoa com a sua conta é o melhor jeito: arquivos, senhas e navegador ficam separados. Deixe como "Usuário padrão" quem não deve instalar programas.
+
+== ativar-windows | Ativar o Windows
+tom: apontando
+frases: ativar o windows | marca d'água ativar o windows | meu windows não está ativado | chave do windows | windows pirata | aparece ativar o windows no canto da tela
+frases: o windows pede para ativar | comprar licença do windows | como ativo o windows | windows não genuíno | chave de ativação
+frases: aparece ativar o windows no canto da tela
+botoes: Abrir a Ativação > config:activation
+veja: cracks
+resposta: A tela de Ativação diz se o seu está ativado e o que falta. Se você trocou peças, use a solução de problemas de lá com a sua conta Microsoft.
+
+Evite ativador pirata: é um dos jeitos mais comuns de pegar vírus.
+
+== print | Tirar print da tela
+tom: apontando
+frases: como tira print da tela | tirar print | capturar a tela | capturar só um pedaço da tela | print da tela inteira | onde fica salvo o print | ferramenta de captura | tirar foto da tela
+frases: tecla para tirar foto da tela | copiar a imagem da tela | salvar o que está na tela
+frases: printar só uma parte da tela | como printa | recortar a tela | tirar uma captura | print no notebook | salvar uma imagem da tela | para onde vai o print
+frases: como tira print da tela | como capturar só um pedaço da tela | tecla pra tirar foto da tela | como copio a imagem que ta aparecendo na tela | como printa so uma parte da tela | quero mandar pra alguem o que ta na minha tela
+frases: como faço captura de so uma janela
+veja: gravar-tela, area-transferencia
+resposta: Win + Shift + S: você escolhe o pedaço da tela e ele já fica copiado. É só colar com Ctrl + V.
+
+Win + Print Screen salva a tela inteira em Imagens, na pasta Capturas de Tela.
+
+== gravar-tela | Gravar a tela
+tom: apontando
+frases: gravar a tela do pc | filmar a tela | gravar um vídeo da minha tela | gravar o jogo | gravar tela com som
+frases: gravar minha gameplay | programa para gravar o que eu faço no pc
+frases: gravar uma aula no pc | gravador de tela | como gravo meu jogo | programa para gravar a tela | obs studio
+frases: tem como filmar a tela do pc? | preciso gravar um video da minha tela | quero filmar minha gameplay | programa pra gravar o que eu faço no pc | preciso gravar uma apresentação na tela
+frases: da pra gravar a tela com o som junto?
+veja: print, editar-video
+resposta: Win + Shift + R abre a gravação da Ferramenta de Captura no Windows 11. Win + Alt + R grava o jogo ou programa aberto.
+
+Os vídeos ficam em Vídeos, na pasta Capturas ou Gravações de Tela. Para gravar câmera e tela juntas, use o OBS Studio, que é grátis.
+
+== area-transferencia | Copiar e colar
+tom: apontando
+frases: histórico do copiar e colar | área de transferência | copiei uma coisa e perdi | copiar e colar não funciona | ver o que eu copiei antes
+frases: ctrl v não cola nada | não consigo colar | o copiar não funciona | copiei duas coisas e perdi a primeira | win v | colar algo que copiei ontem
+frases: ctrl v nao cola nada
+frases: tem como ver tudo que eu ja copiei?
+botoes: Abrir a Área de Transferência > config:clipboard
+resposta: Win + V mostra tudo o que você copiou antes. Na primeira vez ele pede para ligar o histórico.
+
+== atalhos-teclado | Atalhos de teclado úteis
+tom: apontando
+frases: atalhos de teclado | atalhos do windows | me fala uns atalhos úteis | quais atalhos existem | comandos do teclado
+frases: qual o atalho para minimizar tudo | atalho para trocar de janela | atalho para bloquear o pc | atalho para copiar | tecla de atalho | dividir a tela em duas janelas | atalho para fechar janela
+frases: me fala uns atalhos de teclado uteis | qual o atalho pra minimizar tudo
+veja: print, area-transferencia
+resposta: Os que mais ajudam:
+• Win + V: tudo o que você copiou
+• Win + Shift + S: print de um pedaço
+• Win + setas: janela na metade da tela
+• Win + E: pastas
+• Win + L: bloquear o PC
+• Win + ponto: emojis
+• Ctrl + Shift + T: reabre a aba fechada
+• Ctrl + Shift + Esc: Gerenciador de Tarefas
+• Alt + Tab: trocar de janela
+
+== dois-monitores | Usar dois monitores
+tom: apontando
+frases: usar dois monitores | segunda tela | usar a tv como segunda tela | estender a tela | ligar dois monitores no mesmo pc | conectar o notebook na tv | espelhar a tela | o segundo monitor não aparece
+frases: o segundo monitor não é detectado | ligar mais um monitor no notebook | ligar 2 monitores
+frases: colocar mais uma tela no pc | usar duas telas | o pc não acha o segundo monitor | duplicar a tela | trocar a ordem dos monitores | como arrumo as duas telas
+frases: quero usar uma tv como segunda tela | como ligo dois monitores no mesmo pc | o segundo monitor nao é detectado | da pra ligar 2 monitor no note? | comprei outro monitor como uso os dois
+frases: quero passar a janela pro outro monitor
+botoes: Abrir configurações de tela > config:display
+veja: monitor-sem-imagem, hertz, tv-hdmi
+resposta: Ligue o cabo e aperte Win + P: escolha "Estender" para ter mais espaço ou "Duplicar" para mostrar a mesma coisa nas duas.
+passos: 1. Ligue o segundo monitor em uma saída livre (HDMI, DisplayPort ou USB-C).
+2. Win + P, "Estender".
+3. Em Configurações de Tela, arraste os desenhos dos monitores para a posição real.
+persiste: Toque em "Detectar" nas configurações de tela, troque o cabo e confira a entrada escolhida no menu do monitor.
+
+== brilho | Brilho da tela
+tom: apontando
+frases: a tela está muito escura | aumentar o brilho | diminuir o brilho | o brilho não muda | tela muito clara | a tela escurece sozinha | luz noturna | tela amarelada
+frases: a tela ficou com pouco brilho | não consigo aumentar o brilho | tela apagadinha
+frases: a tela está muito clara à noite | cansa minha vista | regular o brilho | modo noturno | a tela está meio amarela | baixar a luz da tela
+frases: a tela ta muito escura | nao consigo aumentar o brilho do note | minha tela ficou com pouco brilho | meus olhos ardem com a luz da tela de noite
+frases: a tela ta escura demais mesmo no maximo
+botoes: Abrir configurações de tela > config:display
+veja: tela-piscando
+resposta: No notebook, use as teclas com desenho de sol ou Win + A. No PC de mesa, o brilho é nos botões do próprio monitor.
+
+Tela amarelada é a Luz noturna: desligue em Win + A.
+persiste: Se o controle de brilho sumiu no notebook, é o driver de vídeo. Se a tela escurece sozinha, desligue o brilho automático nas configurações de tela.
+
+== resolucao | Resolução da tela
+tom: apontando
+frases: mudar a resolução da tela | tela esticada | tudo ficou grande na tela | imagem embaçada no monitor | resolução errada | a tela não preenche o monitor
+frases: a tela está esticada para os lados | tela fora de proporção | tela com bordas pretas | tudo gigante na tela | a tela ficou torta | a tela virou de lado | tela de cabeça para baixo | imagem borrada no monitor
+frases: tela do pc ta esticada pros lados | mexi em algo e a tela ficou enorme
+frases: imagem do monitor ta borrada
+botoes: Abrir configurações de tela > config:display
+veja: tamanho-letra, placa-video-driver
+resposta: Escolha a resolução que tem "(Recomendado)" do lado. Se ela não aparece ou tudo ficou gigante, falta o driver de vídeo.
+
+== tamanho-letra | Letras muito pequenas
+tom: apontando
+frases: as letras estão muito pequenas | aumentar a letra do windows | aumentar a fonte do windows | não consigo ler a tela | deixar tudo maior | texto pequeno demais | dar zoom na tela
+frases: não enxergo as letras do pc | letrinhas muito pequenas | deixar o texto maior | minha mãe não enxerga as letras do computador
+frases: ícones e textos minúsculos no monitor 4k | tudo muito pequeno na tela | letra miúda | não enxergo direito o que está escrito | aumentar os ícones e textos | escala da tela | letra maior
+frases: as letras estao muito pequenas não consigo ler | como aumentar a fonte do windows | minha mae nao enxerga as letrinhas do pc | como deixo o texto do windows maior | icones e textos minusculos no meu monitor 4k | nao enxergo bem, da pra crescer as letras?
+frases: meu pai reclama que a letra do pc é miuda
+botoes: Abrir Tamanho do texto > config:easeofaccess-display | Abrir configurações de tela > config:display
+resposta: Em "Tamanho do texto" você aumenta só as letras. Em Tela, "Escala" aumenta tudo: 125% ou 150% costuma ficar bom.
+
+Nos sites, Ctrl e a roda do mouse. Para olhar um pedaço, Win e + abre a lupa.
+
+== teclado-trocado | Teclado com letras trocadas
+tom: apontando
+frases: teclado desconfigurado | as letras do teclado saem trocadas | não consigo fazer o ç | o ponto de interrogação não sai | acento não funciona | teclado em inglês | teclado trocando as teclas | números no lugar das letras | arrumar o teclado abnt2
+frases: aperto uma tecla e sai outra | sai aspas em vez de arroba | a tecla faz outra letra
+frases: meu teclado não acentua | o acento não sai | como faço arroba | teclado não faz til | teclado mudou de idioma | o teclado está digitando errado | a cedilha não sai | como coloco acento | digito uma letra e aparece um número
+frases: meu teclado ta saindo as letras tudo trocada | nao consigo fazer o ç | o ponto de interrogação nao sai no meu teclado | aperto uma tecla e sai outra | aperto shift 2 e sai aspas em vez de arroba | meu teclado nao acentua | meu teclado ta digitando numero no lugar de letra
+frases: aperto o acento e sai outra coisa
+tags: cedilha acento abnt2 layout interrogacao
+botoes: Abrir Idioma e região > config:regionlanguage
+veja: teclado-nao-funciona
+resposta: O Windows está com o teclado de outro país. Aperte Win + Espaço para trocar.
+
+Teclado com a tecla Ç é "Português (Brasil ABNT2)". Sem a tecla Ç é "Estados Unidos (Internacional)": nele o ç sai com o acento agudo e a letra c.
+passos: 1. Abra Idioma e região.
+2. Português (Brasil), três pontinhos, Opções de idioma.
+3. Em Teclados, adicione o certo e remova o outro.
+persiste: Se no notebook saem números no lugar de letras, aperte Num Lock (às vezes com Fn).
+
+== data-hora | Data e hora erradas
+tom: apontando
+frases: a hora do pc está errada | o relógio do windows está errado | data errada no computador | a hora volta sempre | acertar a hora do windows | horário errado
+frases: relógio do pc atrasado | relógio adiantado
+frases: o relógio está adiantado | o pc volta para o ano errado | horário do computador não bate | fuso horário errado
+frases: a hora do pc ta sempre errada | relógio do windows errado | relogio do pc atrasado
+botoes: Abrir Data e hora > config:dateandtime
+resposta: Ligue "Definir horário automaticamente", confira o fuso (Brasília, UTC-03:00) e toque em "Sincronizar agora".
+persiste: Se a hora volta toda vez que o PC sai da tomada, a bateria da placa-mãe acabou. É a CR2032, parecida com uma moeda, barata e fácil de trocar.
+
+== barra-tarefas | A barra de tarefas sumiu
+tom: apontando
+frases: minha barra de tarefas sumiu | a barra de tarefas travou | a barra de baixo desapareceu | barra de tarefas não funciona | a barra de tarefas não aparece | explorer travado | mudar a barra de tarefas de lugar
+frases: a barra de baixo sumiu | a barra do windows não aparece | a barra de tarefas não some | a barra foi parar no lado | o relógio sumiu da barra
+frases: minha barra de tarefas sumiu | a barra la de baixo sumiu | cade a barra de tarefas | sumiu a barra com o menu iniciar
+frases: minha barra de tarefas ficou invisivel
+botoes: Abrir a Barra de Tarefas > config:taskbar
+veja: menu-iniciar, icones-sumiram
+resposta: Leve o mouse até a borda de baixo. Se ela aparece, está só escondida: desligue "Ocultar automaticamente a barra de tarefas".
+passos: 1. Ctrl + Shift + Esc.
+2. Ache "Windows Explorer" na lista.
+3. Botão direito, Reiniciar. A tela pisca e a barra volta.
+
+== menu-iniciar | O menu Iniciar não abre
+tom: apontando
+frases: o menu iniciar não abre | botão iniciar não funciona | a pesquisa do windows não funciona | menu iniciar travado
+frases: o botão do windows não abre | a tecla windows não funciona | a busca do windows não acha nada | o menu do windows não abre
+veja: barra-tarefas, arquivos-corrompidos
+resposta: Reinicie o Windows Explorer pelo Gerenciador de Tarefas (Ctrl + Shift + Esc). Não voltou? Reinicie o PC.
+persiste: Instale as atualizações pendentes e rode o reparo dos arquivos do Windows. Criar outro usuário mostra se o problema é só na sua conta.
+
+== icones-sumiram | Ícones da área de trabalho sumiram
+tom: apontando
+frases: sumiram os ícones da área de trabalho | minha área de trabalho está vazia | os ícones desapareceram | cadê meus ícones | arquivos da área de trabalho sumiram
+frases: a área de trabalho ficou sem ícones
+frases: meus ícones sumiram | os atalhos desapareceram | a área de trabalho ficou vazia | os ícones ficaram brancos
+frases: sumiram os icones da area de trabalho | minha area de trabalho ta vazia | minha area de trabalho ficou sem icones | cade as coisas da minha area de trabalho
+frases: nao tem mais nenhum icone no desktop
+veja: barra-tarefas, recuperar-arquivo
+resposta: Botão direito em um lugar vazio da área de trabalho, Exibir, "Mostrar ícones da área de trabalho".
+persiste: Os arquivos continuam na pasta Área de Trabalho. Olhe também dentro do OneDrive: quando ele faz backup, a pasta muda de lugar. Se o Windows avisou "perfil temporário", reinicie antes de salvar qualquer coisa.
+
+== papel-de-parede | Papel de parede
+tom: apontando
+frases: trocar o papel de parede | mudar o fundo da tela | mudar a imagem de fundo | personalizar o windows | colocar o windows no modo escuro
+frases: colocar uma foto minha de fundo no pc | trocar a imagem da área de trabalho | papel de parede | wallpaper | deixar o windows bonito | mudar a cor do windows | modo escuro do windows
+frases: quero botar a foto do meu cachorro de fundo no pc
+frases: cansei desse fundo azul do windows, como troco
+botoes: Abrir o Plano de fundo > config:personalization-background | Abrir Cores > config:colors
+resposta: O jeito rápido: botão direito na imagem, "Definir como plano de fundo". O modo escuro do Windows fica em Cores.
+
+== programa-padrao | Programa padrão
+tom: apontando
+frases: mudar o navegador padrão | abrir pdf em outro programa | programa padrão | o link abre no navegador errado | mudar o programa que abre fotos
+frases: os links abrem no edge e quero no chrome | mudar com que programa abre | o pdf abre no navegador | definir o chrome como padrão
+botoes: Abrir Aplicativos padrão > config:defaultapps
+resposta: Botão direito no arquivo, "Abrir com", "Escolher outro aplicativo" e marque "Sempre". Para o navegador, use os Aplicativos padrão.
+
+== ocultos | Ver arquivos e pastas ocultos
+tom: apontando
+frases: ver pastas escondidas | mostrar arquivos ocultos | arquivos ocultos | ver pasta oculta | esconder uma pasta
+frases: minha pasta está invisível | como escondo um arquivo | proteger uma pasta | colocar senha em uma pasta
+frases: como ver pastas escondidas | onde ativo pra ver arquivo oculto
+veja: extensao, appdata
+resposta: No Explorador: Exibir, Mostrar, "Itens ocultos". Para esconder uma pasta: botão direito, Propriedades, marque Oculto.
+
+Esconder não protege: qualquer pessoa vê com essa mesma opção.
+
+== extensao | Extensão dos arquivos
+tom: apontando
+frases: o que é extensão de arquivo | ver a extensão do arquivo | mostrar extensões | mudar a extensão de um arquivo | não sei que programa abre esse arquivo
+frases: não sei abrir esse arquivo | arquivo sem extensão | com que programa abro isso
+veja: programa-padrao, converter-arquivo
+resposta: É o final do nome, como .pdf ou .jpg, e diz ao Windows qual programa abre. Para ver: Explorador, Exibir, Mostrar, "Extensões de nomes de arquivos".
+
+Deixe ligado: "foto.jpg.exe" é vírus fingindo ser foto. Mudar a extensão à mão não converte o arquivo.
+
+== compactar | Abrir e criar ZIP ou RAR
+tom: apontando
+frases: como abro um arquivo rar | descompactar arquivo | extrair zip | compactar uma pasta | criar arquivo zip | o que é winrar | abrir 7z
+frases: baixei um zip e agora | abrir arquivo zip | juntar arquivos em um zip | o arquivo está zipado | zipar uma pasta | programa para abrir rar
+frases: como abro um arquivo rar | como descompacta um rar | arquivo .rar como abre | baixei um zip e agora | como diminuo uma pasta pra mandar por email
+frases: como abro um arquivo zipado
+resposta: ZIP o Windows abre sozinho: botão direito, "Extrair tudo". Para criar, botão direito na pasta, "Compactar para".
+
+Para RAR e 7z, o Windows 11 atualizado também abre. Se não abrir, use o 7-Zip, que é grátis.
+
+== hibernar | Suspender, hibernar ou desligar
+tom: apontando
+frases: diferença entre suspender e hibernar | o que é hibernar | suspender gasta bateria | é melhor desligar ou suspender | pode deixar o pc ligado direto | faz mal deixar o pc ligado | o pc não sai da suspensão
+frases: tem problema deixar o pc ligado a noite toda | posso deixar o pc ligado de madrugada | deixar o notebook sempre na tomada | fechar a tampa do notebook sem desligar | desligar todo dia faz mal | o pc não acorda | colocar o pc para dormir
+frases: diferença entre suspender e hibernar | tem problema deixar o pc ligado a noite toda | melhor desligar ou deixar em suspensao
+frases: posso so fechar a tampa do notebook?
+botoes: Abrir Energia > config:powersleep
+resposta: • Suspender: volta em segundos, mas gasta um pouco de energia.
+• Hibernar: guarda tudo no disco e não gasta nada. Volta mais devagar.
+• Desligar: fecha tudo.
+
+No dia a dia, suspender está ótimo. Reinicie uma vez por semana para limpar a casa. Deixar ligado não estraga, só gasta luz.
+
+== energia | Plano de energia
+tom: apontando
+frases: plano de energia | modo de alto desempenho | modo economia de energia | a tela apaga sozinha | não quero que a tela desligue | mudar o tempo da tela
+frases: a tela fica apagando sozinha depois de um tempo | o pc dorme sozinho | o monitor desliga sozinho | aumentar o desempenho na energia | quanto o pc gasta de luz | o notebook entra em repouso
+frases: a tela fica apagando sozinha depois de um tempo
+botoes: Abrir Energia > config:powersleep
+veja: bateria-dura-pouco
+resposta: Em Energia você escolhe em quanto tempo a tela apaga e o modo: "Melhor desempenho" para jogar na tomada, "Melhor eficiência" para a bateria durar.
+
+== disco-100 | Disco em 100%
+tom: preocupada
+frases: disco em 100% | uso de disco sempre em 100 | o disco fica no máximo no gerenciador de tarefas | disco no talo | hd em 100% o tempo todo | uso do disco muito alto
+frases: disco 100% sem eu abrir nada | disco a 100 o tempo todo | o gerenciador mostra disco em 100
+frases: o disco fica em 100% no gerenciador de tarefas | uso de disco sempre no talo | disco 100% sem eu abrir nada
+botoes: Descobrir o motivo > por-que-lento | Conferir as peças > conferir-pecas
+veja: ssd-upgrade, top-memoria, disco-saude
+resposta: {disco_tipo}
+
+{disco_saude}
+
+Em HD isso é comum logo depois de ligar: ele não dá conta de tudo ao mesmo tempo. Espere uns 10 minutos.
+passos: 1. Meça o motivo comigo: eu aponto quem está usando o disco.
+2. Tire programas da inicialização.
+3. Libere memória: com a RAM cheia, o Windows usa o disco no lugar.
+4. Deixe o Windows Update e o antivírus terminarem.
+persiste: Se continua em 100% parado e o disco é um HD, a solução de verdade é um SSD.
+
+== particionar | Dividir o disco
+tom: apontando
+frases: dividir o hd em dois | particionar o disco | criar uma partição | criar disco d | juntar partições | aumentar o disco c | o hd novo não aparece
+frases: separar o hd | criar outra unidade | meu disco d sumiu | dividir o ssd | o hd aparece sem letra
+frases: como divido o hd em dois
+veja: backup, disco
+resposta: Botão direito no Iniciar, "Gerenciamento de Disco". Lá dá para diminuir um volume e criar outro no espaço que sobra.
+passos: 1. Faça backup.
+2. Botão direito no disco C:, "Diminuir Volume", escreva o tamanho em MB (100 GB = 102400).
+3. Botão direito no espaço não alocado, "Novo Volume Simples" e avance até o fim.
+4. Disco novo que não aparece: aceite "Inicializar disco" com GPT e crie o volume.
+cuidado: "Excluir Volume" e "Formatar" apagam tudo o que está naquela parte. Confira a letra duas vezes.
+
+== bitlocker | BitLocker e chave de recuperação
+tom: apontando
+frases: está pedindo a chave do bitlocker | o que é bitlocker | chave de recuperação do bitlocker | criptografar o disco | tela azul pedindo chave de recuperação
+frases: o pc pede uma chave de 48 números | desativar o bitlocker | onde está minha chave do bitlocker
+veja: tpm
+resposta: O BitLocker tranca o disco, para ninguém ler seus arquivos se o PC for roubado. Às vezes ele pede uma chave de 48 números depois de mudar a BIOS ou uma peça.
+
+A chave costuma estar na sua conta: entre pelo celular em account.microsoft.com/devices/recoverykey.
+cuidado: Sem a chave não há como abrir o disco, nem a Microsoft consegue. Guarde uma cópia impressa.
+
+== bios-entrar | Entrar na BIOS
+tom: apontando
+frases: como entrar na bios | abrir a bios | tecla da bios | entrar na uefi | acessar o setup do pc
+frases: qual tecla aperto para abrir a bios | não consigo entrar na bios | tela da bios
+frases: como entra na bios | qual tecla aperto pra abrir a bios
+frases: como chego na bios do meu notebook
+botoes: Abrir a Recuperação do Windows > config:recovery
+veja: bios, boot-usb
+resposta: O jeito que sempre funciona: segure Shift e clique em Reiniciar. Depois, Solução de Problemas, Opções avançadas, "Configurações de Firmware UEFI".
+
+Ou aperte a tecla várias vezes ao ligar: Delete ou F2 na maioria, F10 na HP, F1 na Lenovo ThinkPad.
+cuidado: Mexa só no que você veio mudar. Errou? Procure "Load Defaults", que volta ao padrão.
+
+== boot-usb | Pendrive de instalação
+tom: apontando
+frases: como faço um pendrive bootável | pendrive de instalação do windows | criar mídia de instalação | iniciar pelo pendrive | dar boot pelo pendrive | instalar o windows pelo pendrive | rufus
+frases: gravar o windows no pendrive | fazer um pendrive do windows | pendrive para formatar o pc | como dou boot no pendrive
+frases: como faço um pendrive bootavel
+veja: formatar, bios-entrar
+resposta: Use a "Ferramenta de Criação de Mídia" do site da Microsoft e um pendrive de 8 GB ou mais. Ela apaga o que estiver nele.
+passos: 1. Baixe a ferramenta em microsoft.com/software-download e escolha o pendrive.
+2. Espere terminar e reinicie o PC.
+3. Aperte a tecla do menu de boot ao ligar: F12, F11, F8 ou Esc, depende da marca.
+4. Escolha o pendrive.
+
+== terminal | Terminal e prompt de comando
+tom: apontando
+frases: abrir o prompt de comando | o que é cmd | abrir o terminal como administrador | powershell | comandos do cmd
+frases: abrir o cmd | tela preta de comandos | usar o powershell | para que serve o cmd
+veja: arquivos-corrompidos, ip
+resposta: Botão direito no Iniciar e escolha Terminal, ou Terminal (Administrador).
+
+Comandos úteis: ipconfig mostra a rede, ping google.com testa a internet, sfc /scannow conserta o Windows.
+cuidado: Não cole comando de site ou vídeo que você não entende. É um golpe comum: uma linha basta para instalar vírus.
+
+== registro | Registro do Windows
+tom: preocupada
+frases: limpar o registro | limpador de registro | o que é regedit | registro do windows | vale a pena limpar o registro
+frases: mexer no registro é perigoso | abrir o regedit
+veja: lento, limpar
+resposta: O registro é o caderno de ajustes do Windows. Limpar ele não deixa o PC mais rápido e pode quebrar programas. Por isso o Clarion não mexe nisso.
+
+== notificacoes | Notificações do Windows
+tom: apontando
+frases: desativar notificações | muitas notificações | tirar os avisos do windows | modo não perturbe | notificação de site aparecendo
+frases: parar de receber notificação no pc
+frases: não quero mais avisos no canto | desligar os avisos | silenciar o windows | site mandando notificação
+frases: como paro de receber notificação no pc
+botoes: Abrir Notificações > config:notifications
+veja: popups
+resposta: Em Notificações você desliga tudo ou só de um programa. Se o aviso é de site, vem do navegador: desligue o Chrome ou o Edge nessa lista, ou tire a permissão do site nas configurações dele.
+
+== instalar-programa | Instalar um programa com segurança
+tom: apontando
+frases: como instalo um programa | baixar programa seguro | onde baixar programas | site seguro para baixar programas | instalar aplicativo no pc | não consigo instalar um programa
+frases: de onde baixo programa com segurança | o programa não instala | instalador não abre | instalar um aplicativo | loja da microsoft não baixa
+frases: de onde baixo programa com segurança | como coloco um programa novo no pc
+frases: onde acho programas confiaveis pra baixar
+veja: cracks, smartscreen
+resposta: Baixe do site oficial ou da Microsoft Store. Na busca do Google, pule os resultados "Patrocinado": é onde aparecem os sites falsos.
+
+Na instalação, leia antes de clicar em Avançar e desmarque os extras.
+
+== smartscreen | O Windows protegeu o computador
+tom: apontando
+frases: o windows protegeu o computador | smartscreen | fornecedor desconhecido | o windows não deixa instalar | aplicativo não reconhecido
+frases: o windows bloqueou o instalador | aviso azul quando vou instalar | windows protegeu o seu pc
+veja: instalar-programa, quarentena
+resposta: É o SmartScreen: ele avisa quando um programa é pouco conhecido, não só quando é vírus.
+
+Se você baixou do site oficial e confia, toque em "Mais informações" e "Executar assim mesmo". Se veio por link, e-mail ou WhatsApp, não abra.
+
+== teste-memoria | Testar a memória RAM
+tom: procurando
+frases: testar a memória ram | memória com defeito | diagnóstico de memória | como saber se a memória está ruim | memória ram queimada
+frases: minha memória ram está com defeito | como testo a ram | ram dando problema
+veja: tela-azul, minha-ram
+resposta: Procure "Diagnóstico de Memória do Windows" no menu Iniciar e escolha reiniciar agora. O teste roda sozinho e leva uns 15 minutos ou mais.
+persiste: Deu erro? Desligue da tomada e teste com um pente de cada vez, para achar o ruim. Limpar os contatos com uma borracha branca macia às vezes resolve.
+
+== mover-pasta | Mudar pastas para outro disco
+tom: apontando
+frases: mudar downloads para o disco d | mover documentos para outro hd | salvar tudo no disco d | mudar o local da pasta downloads | instalar programas no disco d
+frases: instalar jogos no outro disco | os programas vão todos para o c | passar coisas do c para o d | mudar onde salva os downloads
+frases: quero que os downloads vao pro disco d
+botoes: Abrir Armazenamento > config:storagesense
+veja: disco, particionar
+resposta: Botão direito em Downloads (ou Documentos, Imagens), Propriedades, aba Local, Mover. Escolha uma pasta no outro disco e aceite mover os arquivos.

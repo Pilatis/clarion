@@ -1,0 +1,130 @@
+# Perguntas sobre este PC. Os dados entre chaves vêm da leitura das peças.
+
+== meu-processador | Meu processador
+tom: apontando
+frases: qual o meu processador | qual processador eu tenho | meu processador é bom | quantos núcleos tem meu processador | que cpu eu tenho | qual a cpu do meu pc
+frases: que i5 é o meu | meu processador é qual | minha cpu é qual
+frases: me diz meu processador | qual é o meu chip | meu processador é novo | meu processador é fraco | qual intel é o meu
+frases: qual o meu processador | que i5 é o meu | meu cpu é qual | me diz meu processador ai | que processador ta nesse pc
+frases: qual é o processador daqui
+botoes: Ver a configuração > configuracao-pc
+veja: processador, gargalo, temperatura
+resposta: Seu processador é o {processador} ({processador_detalhe}). ?? Seu processador é o {processador}.
+
+== minha-ram | Minha memória RAM
+tom: apontando
+frases: quanta memória ram eu tenho | quantos gb de ram tem no meu pc | quanta memória eu tenho instalada | qual é a minha memória ram | minha ram é ddr4 ou ddr5 | qual o tipo da minha memória | quantos pentes de memória eu tenho | tem encaixe livre para memória
+frases: quanto de memória meu pc tem | tenho quantos gb de ram
+frases: quantos pentes de ram estou usando | quantos giga de memória tem aqui | quanto tem de memória nesse pc | minha memória é rápida | posso colocar mais um pente
+frases: quantos gigas de ram tem no meu pc | quanta memória eu tenho instalada | meu pc tem quanto de memoria | tenho quantos gb de ram | quantos pentes de ram to usando | tem quanto de ram aqui
+frases: quanto de ram meu notebook tem
+tags: instalada
+botoes: Ver a configuração > configuracao-pc
+veja: mais-ram, top-memoria, ddr
+resposta: Você tem {ram} ({ram_detalhe}). ?? Você tem {ram}.
+
+{ram_encaixes}
+
+Em uso agora: {memoria}.
+
+== minha-placa-video | Minha placa de vídeo
+tom: apontando
+frases: qual placa de vídeo eu tenho | qual é a minha gpu | qual a minha placa de vídeo | minha placa de vídeo é boa | que placa de vídeo tem no meu pc | tenho placa de vídeo dedicada | quanto de memória de vídeo eu tenho
+frases: tenho gpu dedicada | qual a minha gpu
+frases: qual a vram da minha placa | meu pc tem placa de vídeo | minha placa é dedicada ou integrada | que nvidia eu tenho | minha placa de vídeo é fraca
+frases: qual placa de video eu tenho | qual é a minha gpu | tenho gpu dedicada? | qual a minha gpu? | qual a vram da minha placa | meu note tem placa de video boa?
+frases: que placa de video é a minha
+botoes: Ver a configuração > configuracao-pc
+veja: placa-video-driver, placa-video, fps
+resposta: Sua placa de vídeo: {video}.
+
+O driver dela é de {video_driver}.
+
+== minha-placa-mae | Minha placa-mãe
+tom: apontando
+frases: qual a minha placa mãe | modelo da placa mãe | que placa mãe eu tenho | versão da minha bios
+frases: que placa mãe é a minha | qual o chipset da minha placa | fabricante da placa mãe
+frases: modelo da minha placa mae
+frases: como descubro minha placa mae
+botoes: Ver a configuração > configuracao-pc
+veja: bios-entrar, compatibilidade
+resposta: Sua placa-mãe é a {placa_mae}.
+
+BIOS: {bios}.
+
+== meu-windows | Meu Windows
+tom: apontando
+frases: qual a versão do meu windows | qual windows eu tenho | meu windows é 32 ou 64 bits | qual é o meu windows | versão do windows | meu windows é original
+frases: que windows é esse | meu windows é o 10 ou o 11
+frases: o windows é home ou pro | meu sistema é 64 bits | qual sistema operacional eu uso | que windows eu uso
+frases: qual a versao do meu windows | que windows é esse aqui | meu windows é o 10 ou o 11? | em que versão do windows eu to
+frases: meu windows é 64 bits?
+botoes: Ver a configuração > configuracao-pc
+veja: atualizar-windows, windows-11, ativar-windows
+resposta: Você usa o {windows}.
+
+== meu-modelo | Modelo do meu PC
+tom: apontando
+frases: qual o modelo do meu notebook | qual a marca do meu pc | modelo do meu computador | que notebook é esse
+frases: que computador é esse | qual a marca desse notebook | número de série do notebook | modelo exato do meu notebook
+frases: qual o modelo desse note
+botoes: Ver a configuração > configuracao-pc | Baixar a ficha técnica > ficha-tecnica
+resposta: Seu computador é o {computador}. ?? Este PC não informa marca e modelo, o que é comum em PC montado. A placa-mãe é a {placa_mae}.
+
+== meu-monitor | Meu monitor
+tom: apontando
+frases: qual o meu monitor | quantos hz tem meu monitor | resolução do meu monitor | qual a taxa do meu monitor
+frases: qual a resolução da minha tela | qual o tamanho do meu monitor | meu monitor é full hd | meu monitor é quantos hz
+botoes: Abrir configurações de tela > config:display
+veja: hertz, resolucao
+resposta: {monitor}.
+
+== minha-temperatura | Temperatura das peças
+tom: procurando
+frases: qual a temperatura do meu pc | quantos graus está o processador | meu pc está quente | temperatura da minha placa de vídeo | ver a temperatura | temperatura do cpu agora
+frases: quantos graus está meu pc agora | como está a temperatura
+frases: meu processador está com que temperatura | quantos graus está minha placa de vídeo | meu pc está esquentando agora | está quente aqui dentro
+frases: quantos graus ta meu pc agora | meu processador ta com que temperatura | a temperatura do pc ta boa?
+frases: ta quente meu processador?
+botoes: Conferir as peças > conferir-pecas
+veja: temperatura, notebook-esquenta, limpeza-fisica
+resposta: Agora está assim:
+{temperaturas}
+
+{temperatura_avaliacao}
+
+== disco-saude | Saúde do meu SSD ou HD
+tom: procurando
+frases: qual a vida do ssd | meu ssd está bom | saúde do hd | meu hd está morrendo | vida útil do ssd | meu disco está com defeito | o hd vai parar | quanto tempo dura meu ssd | smart do disco | setores com defeito | qual ssd eu tenho | qual hd eu tenho
+frases: meu ssd está morrendo | como está a saúde do meu ssd
+frases: meu hd ainda presta | quanto resta do meu ssd | meu hd vai morrer | meu disco é ssd ou hd | o disco está saudável | posso confiar no meu hd | desgaste do ssd
+frases: meu ssd ta morrendo? | como ta a saude do meu ssd | meu hd ainda presta? | meu ssd vai durar quanto ainda
+frases: como sei se meu hd ta perto de morrer
+tags: smart defeito vida
+faz: conferir-pecas
+botoes: Conferir as peças > conferir-pecas
+veja: backup, ssd-upgrade, hd-barulho
+resposta: {discos}
+
+{disco_saude}
+
+Na página Saúde do PC eu pergunto direto a cada disco a vida que resta, a temperatura e os erros, e aviso antes de um deles parar.
+
+== minha-bateria | Bateria do meu notebook
+tom: apontando
+frases: como está minha bateria | saúde da bateria | minha bateria está gasta | bateria viciada | preciso trocar a bateria
+frases: quanto minha bateria já desgastou | desgaste da bateria
+frases: minha bateria ainda presta | quantos ciclos tem minha bateria | porcentagem da bateria | quanto tem de bateria | bateria original
+frases: quanto minha bateria ja desgastou | minha bateria ta viciada?
+frases: a bateria do meu note ainda ta boa?
+botoes: Conferir as peças > conferir-pecas
+veja: bateria-dura-pouco, bateria-nao-carrega
+resposta: {bateria} ?? Não achei bateria neste PC, ou ela não informa a saúde.
+
+== sinais | O que o Windows registrou
+tom: procurando
+frases: o windows registrou algum erro | teve erro no meu pc | quantas telas azuis eu tive | histórico de erros do pc | desligamentos inesperados
+frases: meu pc deu algum problema essa semana | o que deu errado no meu pc | log de erros | travamentos recentes
+botoes: Conferir as peças > conferir-pecas
+veja: tela-azul, reinicia-sozinho
+resposta: {sinais}

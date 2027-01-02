@@ -1,0 +1,302 @@
+# Internet, Wi-Fi e navegador.
+
+== sem-internet | Estou sem internet
+tom: preocupada
+frases: estou sem internet | a internet caiu | sem conexão com a internet | conectado mas sem internet | a internet não funciona | não tem internet no pc | o wifi conecta mas não navega | internet parou de funcionar
+frases: fiquei sem internet do nada | a internet caiu e não volta
+frases: a internet morreu | nada carrega na internet | tem wifi mas não abre nada | sem acesso à internet | conectado sem acesso | o cabo está ligado mas não tem internet
+frases: to sem internet | a internet caiu | fiquei sem net do nada | internet caiu e nao volta | ta conectado mas nao abre nada
+frases: acabou a internet aqui no pc
+frases: acabou a internet
+faz: reparar-internet
+botoes: Reparar a internet > reparar-internet | Testar a conexão > testar-conexao
+veja: wifi-nao-conecta, reiniciar-roteador, site-nao-abre
+resposta: {conexao}
+
+Veja se o celular navega no mesmo Wi-Fi. Se também não navega, é o roteador ou a operadora. Se só o PC está sem, eu conserto em etapas, do mais leve ao mais forte.
+passos: 1. Tire o roteador da tomada por 30 segundos e espere 2 minutos.
+2. Desligue o modo avião e a VPN.
+3. Toque em "Reparar a internet".
+4. Teste com cabo, se der.
+persiste: Olhe as luzes do roteador: uma luz vermelha ou "LOS" piscando é problema na linha da operadora. Ligue para ela.
+
+== wifi-lento | Wi-Fi fraco
+tom: apontando
+frases: o wifi está lento | o wifi fica fraco no meu quarto | sinal do wifi fraco | internet lenta só no wifi | o wifi não chega no quarto | melhorar o sinal do wifi | wifi ruim | o wifi fica caindo no notebook
+frases: o sinal do wifi é horrível | wifi muito fraco em casa
+frases: o wifi não pega direito na cozinha | wifi só funciona perto do roteador | no celular é rápido e no pc é lento | wifi devagar | wifi com pouco sinal | o wifi não alcança | pouca barrinha de wifi
+frases: o wifi fica fraco no meu quarto | internet lenta so no wifi | no quarto o sinal do wi-fi é horrivel | wifi muito fraco aqui em casa | wifi nao pega direito na cozinha | la no quarto do fundo o wifi some
+frases: o sinal nao chega no segundo andar
+botoes: Testar a conexão > testar-conexao
+veja: roteador-lugar, wifi-5ghz, repetidor
+resposta: Chegue perto do roteador e teste. Se perto fica bom, o problema é distância ou parede, não a sua internet.
+passos: 1. Ponha o roteador no alto, no meio da casa e fora de armário.
+2. Perto dele, use a rede de 5 GHz. Longe, a de 2,4 GHz.
+3. Reinicie o roteador.
+4. Toque em "Testar a conexão": eu também ajusto o Wi-Fi do PC.
+persiste: Casa grande ou com parede grossa pede uma rede mesh ou um ponto com cabo. Repetidor barato ajuda, mas corta a velocidade.
+
+== wifi-nao-conecta | O PC não conecta no Wi-Fi
+tom: apontando
+frases: o notebook não conecta no wifi | a rede wifi não aparece na lista | o wifi sumiu do windows | não consigo conectar no wifi | o botão do wifi sumiu | senha do wifi não aceita | não acha a minha rede
+frases: o notebook não enxerga a rede wifi | não aparece nenhuma rede wifi
+frases: o pc não acha o wifi | não aparece o wifi | o pc não pega wifi | não conecta na internet sem fio | o wifi não liga | wifi desativado
+frases: o note nao conecta no wifi | a rede wifi nao aparece na lista | meu notebook nao enxerga a rede wifi | nao aparece nenhuma rede wifi pra conectar | o pc nao ta pegando o wifi
+frases: o wifi do notebook sumiu
+botoes: Reparar a internet > reparar-internet | Abrir o Wi-Fi > config:network-wifi | Abrir drivers > ir:drivers
+veja: sem-internet, wifi-senha
+resposta: Aperte Win + A e veja se o Wi-Fi está ligado e o modo avião desligado. Alguns notebooks têm uma tecla F só para isso.
+passos: 1. Ligue e desligue o modo avião.
+2. Na rede, escolha "Esquecer" e entre de novo com a senha.
+3. Reinicie o PC e o roteador.
+4. Se só a rede de 5 GHz não aparece, a placa do PC pode não aceitar: use a de 2,4 GHz.
+5. Veja o driver de rede.
+persiste: PC de mesa pode não ter Wi-Fi: um adaptador USB resolve. Se o Wi-Fi sumiu do notebook, baixe o driver em outro aparelho e traga no pendrive.
+
+== wifi-senha | Ver a senha do Wi-Fi
+tom: apontando
+frases: como vejo a senha do wifi | esqueci a senha do wifi | ver a senha da minha rede wifi no pc | qual a senha do meu wifi | descobrir a senha do wifi que estou conectado
+frases: onde fica a senha do wifi salva no windows | passar a senha do wifi para a visita
+frases: perdi a senha do wifi | onde acho a senha do wifi | qual é a senha da internet
+frases: como vejo a senha do wifi no pc | esqueci a senha da minha rede wifi | como acho a senha do wifi salva no windows | preciso passar a senha do wifi pra visita e nao lembro | esqueci a senha da internet
+frases: da pra ver a senha do wifi que to usando?
+botoes: Abrir o Wi-Fi > config:network-wifi
+veja: wifi-trocar-senha
+resposta: Se este PC já entrou na rede, a senha está guardada nele.
+passos: 1. Abra o Wi-Fi nas configurações.
+2. "Gerenciar redes conhecidas" e toque na sua rede.
+3. "Exibir chave de segurança do Wi-Fi", Exibir.
+4. Não achou? Aperte Win + R, escreva ncpa.cpl, botão direito no Wi-Fi, Status, Propriedades da Conexão Sem Fio, Segurança, "Mostrar caracteres".
+mais: A senha de fábrica fica na etiqueta embaixo do roteador. Ela só vale se ninguém trocou.
+
+== wifi-trocar-senha | Trocar a senha do Wi-Fi
+tom: apontando
+frases: mudar a senha do wifi | trocar a senha do wifi | alterar o nome do wifi | tem gente usando meu wifi | entrar na configuração do roteador | configurar o roteador | roubando meu wifi
+frases: o vizinho está usando meu wifi | tirar alguém do meu wifi
+frases: tem gente roubando meu wifi | mudar a senha da internet | ver quem está no meu wifi | alguém usando minha internet | entrar no roteador | 192.168.0.1
+frases: quero mudar a senha do wi-fi | vizinho ta usando meu wifi | acho que tem gente roubando meu wifi | como expulso alguem do meu wifi
+frases: como coloco outra senha no wifi
+veja: senha-forte, wifi-senha
+resposta: A troca é no roteador. Muitas operadoras deixam fazer pelo aplicativo delas, que é o jeito mais fácil.
+passos: 1. Conectado na rede, abra 192.168.0.1 ou 192.168.1.1 no navegador.
+2. Entre com o usuário e senha da etiqueta do roteador.
+3. Ache Wi-Fi ou Wireless, Segurança.
+4. Escolha WPA2 ou WPA3 e crie uma senha de 12 letras ou mais.
+5. Conecte seus aparelhos de novo.
+
+== reiniciar-roteador | Reiniciar o roteador
+tom: apontando
+frases: reiniciar o roteador | como reinicio o modem | resetar o roteador | o roteador esquenta | luz vermelha no modem
+frases: desligar e ligar o modem | o modem travou | a luz do roteador está piscando | los piscando
+veja: sem-internet, roteador-lugar
+resposta: Tire da tomada, espere 30 segundos, ligue e dê 2 minutos para ele acordar. Só isso resolve muita coisa.
+cuidado: Não aperte o furinho "Reset": ele apaga a configuração da operadora, e você pode ficar sem internet até ela configurar de novo.
+
+== roteador-lugar | Melhor lugar para o roteador
+tom: apontando
+frases: onde colocar o roteador | melhor lugar para o roteador | qual roteador comprar | meu roteador é bom | trocar de roteador vale a pena
+frases: em que canto da casa ponho o roteador | onde deixo o roteador | posso esconder o roteador | roteador atrás da tv | roteador bom
+frases: em que canto da casa ponho o roteador
+veja: wifi-lento, repetidor
+resposta: No meio da casa, alto e à vista. Longe de micro-ondas, aquário, espelho e dentro de móvel.
+
+Para comprar, procure Wi-Fi 6 com portas Gigabit. Isso dá conta dos planos atuais.
+
+== wifi-5ghz | Wi-Fi de 2,4 ou 5 GHz
+frases: diferença entre wifi 2.4 e 5ghz | 2.4 ou 5 ghz | qual rede usar 5g ou normal | rede wifi 5g | wifi 6
+frases: conecto na rede 2g ou 5g do roteador | por que tenho duas redes wifi | 5g é melhor
+frases: conecto na rede 2g ou 5g do roteador
+veja: wifi-lento
+resposta: 5 GHz é bem mais rápida, mas alcança pouco. 2,4 GHz vai longe e atravessa parede, só que é lenta e sofre com os vizinhos.
+
+Perto do roteador, 5 GHz. No quarto distante, 2,4 GHz. O "5G" do nome da rede não tem nada a ver com o 5G do celular.
+
+== repetidor | Repetidor ou rede mesh
+frases: repetidor de wifi funciona | mesh ou repetidor | o que é mesh | aumentar o alcance do wifi | extensor de wifi
+frases: internet na casa toda | wifi no segundo andar | vale a pena mesh | qual repetidor comprar
+veja: wifi-lento, cabo-wifi
+resposta: Repetidor é barato e corta a velocidade quase pela metade. Mesh custa mais e vira uma rede só, boa na casa toda. Puxar um cabo até o outro ponto é o melhor de todos.
+
+== cabo-wifi | Cabo ou Wi-Fi?
+frases: é melhor usar cabo ou wifi | cabo de rede ou wifi | vale a pena usar cabo | qual cabo de rede comprar | internet pelo cabo | o cabo de rede não funciona
+frases: cabo é mais rápido | puxar um cabo para o pc | jogar no wifi ou no cabo | o cabo de internet não funciona
+frases: é melhor usar cabo ou wifi
+veja: ping-alto, wifi-lento
+resposta: Cabo, sempre que der: não oscila e o ping fica estável. Para jogo e chamada de vídeo a diferença é grande. Compre Cat 5e ou Cat 6.
+
+Cabo ligado e sem internet? Veja se a luzinha da porta acende e teste outro cabo.
+
+== ping-alto | Ping alto e lag no jogo
+tom: apontando
+frases: meu ping está alto | muito lag no jogo | meu ping está em 200 | ping alto no jogo | meu ping sobe no jogo | lag online | baixar o ping | o jogo fica lagado | o que é ping | perda de pacotes | teleportando no jogo
+frases: estou com 300 de ping | jogo online com atraso
+frases: meu personagem fica teleportando no jogo | o jogo online está atrasado | ms alto no jogo | ping instável | jogo travando por causa da internet | dá lag quando jogo online
+frases: ta dando muito lag no cs | meu ping ta em 200 | to com 300 de ping no valorant | jogo online com muito delay | meu personagem fica teleportando no jogo | ping alto demais no lol
+frases: fico com lag em toda partida online
+botoes: Testar a conexão > testar-conexao | Abrir a Conexão > ir:conexao
+veja: cabo-wifi, fps, dns
+resposta: {conexao}
+
+Ping é o tempo de ir e voltar até o servidor do jogo. Até 50 ms é ótimo, até 100 dá para jogar.
+
+Ping alto deixa o jogo atrasado. Se a imagem é que engasga, aí é FPS, outra história.
+passos: 1. Use cabo.
+2. Pare downloads, vídeos e a nuvem, também nos outros aparelhos da casa.
+3. Escolha o servidor do Brasil no jogo.
+4. Teste a conexão: eu mostro se o atraso é no seu Wi-Fi ou na operadora.
+5. Ligue o Ping estável na página Conexão.
+persiste: Se no cabo o ping continua alto só à noite, é a rede da operadora cheia. O histórico da página Conexão serve de prova para a reclamação.
+
+== dns | DNS
+tom: apontando
+frases: o que é dns | qual o melhor dns | trocar o dns | dns do google | 1.1.1.1 | erro de dns | servidor dns não está respondendo
+frases: o que faz o dns | mudar dns deixa mais rápido | dns para jogar | dns da cloudflare
+frases: qual o melhor dns | como mudo o dns
+frases: vale a pena usar o dns do google?
+botoes: Testar a conexão > testar-conexao
+veja: site-nao-abre, ping-alto
+resposta: O DNS é a agenda da internet: transforma o nome do site no endereço dele. Um mais rápido faz os sites começarem a abrir antes, mas não aumenta a velocidade nem baixa o ping do jogo.
+
+Na página Conexão eu meço e uso o mais rápido para a sua rede. Se não ajudar, volto ao que era.
+
+== site-nao-abre | Um site não abre
+tom: apontando
+frases: um site não abre | o site não carrega | não consigo entrar em um site | erro ao abrir página | essa página não pode ser exibida | o site do governo não abre | sua conexão não é particular | erro 404 | erro 502
+frases: não abre o site da receita | o site do banco não carrega
+frases: a página fala que minha conexão não é particular | página em branco | o site dá erro | certificado inválido | só um site não funciona | o site não entra
+frases: um site nao abre de jeito nenhum | o site do governo nao carrega | nao abre o site da receita federal | o site do banco nao carrega | pagina fala que minha conexão nao é particular | nao consigo entrar no gov.br
+frases: tem um site que so nao abre no meu pc
+veja: dns, sem-internet, cookies
+resposta: Teste no celular, sem o Wi-Fi. Se também não abre, o site está fora do ar e só resta esperar.
+passos: 1. Aperte Ctrl + F5.
+2. Abra em janela anônima (Ctrl + Shift + N). Abriu? O problema é cookie ou extensão.
+3. Tente outro navegador.
+4. Desligue a VPN.
+5. Confira a data e hora do PC.
+cuidado: "Sua conexão não é particular" em site de banco ou loja: não continue. Pode ser hora errada no PC ou um site falso.
+
+== download-lento | Download lento
+tom: apontando
+frases: meus downloads estão muito lentos | download lento | o download na steam está lento | demora muito para baixar | download para no meio | velocidade de download baixa | upload lento
+frases: baixa muito devagar | o download está em 200 kb
+frases: baixar jogo demora muito | os downloads não andam | o download não sai do lugar | download travado
+frases: os downloads estao muito lentos | pq meu download na steam ta lento | baixa muito devagar | meu download ta em 200kb/s | pq demora tanto pra baixar um jogo
+frases: download da steam nao passa de 2 mb
+botoes: Testar a conexão > testar-conexao
+veja: bits-bytes, cabo-wifi
+resposta: Primeiro a conta: um plano de 300 mega baixa a uns 37 MB por segundo, porque o plano é em megabits. Divida por 8.
+
+Se está bem abaixo disso, teste com cabo. Na Steam, mude a região em Configurações, Downloads.
+persiste: Se todo site está lento, pause a nuvem e o Windows Update. Se é só um, o limite é do servidor dele. Abaixo do contratado no cabo, reclame na operadora.
+
+== velocidade | Qual velocidade eu preciso
+frases: quantos megas eu preciso | 300 mega é bom | velocidade boa de internet | teste de velocidade | minha internet entrega o que eu pago | qual plano de internet contratar
+frases: 500 mega é suficiente para 4 pessoas | quantos mega para uma casa
+frases: quantos megas tem minha internet | minha internet é boa | quantos mega para jogar | 100 mega dá para quê | pago 500 e chega menos
+frases: 500 mega é o suficiente pra 4 pessoas? | tenho 200 mega, ta bom?
+frases: quantos mega preciso pra ver netflix em 4k
+botoes: Testar a conexão > testar-conexao
+veja: bits-bytes, wifi-lento
+resposta: Um filme em 4K usa uns 25 Mb/s, e uma chamada de vídeo uns 4. Para uma família, 200 a 300 mega sobra. Mais que isso só ajuda em download grande.
+
+Meça com cabo: pelo Wi-Fi você mede o Wi-Fi, não o plano.
+
+== vpn | VPN
+frases: para que serve vpn | o que é vpn | vpn grátis é segura | preciso de vpn | usar vpn para jogar | qual vpn usar
+frases: vpn de graça presta | vpn deixa a internet lenta | vale a pena pagar vpn
+frases: pra que serve vpn | vpn serve pra que | vpn de graça presta?
+frases: o que uma vpn faz
+veja: ip, privacidade
+resposta: A VPN cria um túnel: a rede do café ou da operadora não vê o que você acessa, e os sites veem o endereço da VPN. Útil em Wi-Fi público e no trabalho.
+
+Ela não protege de vírus nem de golpe, e costuma aumentar o ping. Desconfie de VPN grátis: muitas vendem os seus dados.
+
+== ip | Descobrir meu IP
+frases: como descubro meu ip | qual é o meu ip | o que é ip | o que é ipv6 | mudar meu ip | alguém pode me achar pelo ip
+frases: endereço ip do meu computador | ver meu ip | trocar de ip
+frases: como descubro meu ip | onde vejo o ip do pc
+botoes: Abrir a rede > config:network-status
+veja: vpn
+resposta: IP é o endereço do aparelho na rede. O de dentro de casa aparece na tela de rede do Windows, ou com "ipconfig" no Terminal. O da internet, pesquise "meu ip" no navegador.
+
+Por ele dá para saber a cidade aproximada e a operadora, não o seu endereço.
+
+== chrome-lento | Navegador lento
+tom: apontando
+frases: o chrome está muito pesado | o navegador está lento | o chrome trava | o chrome usa muita memória | o navegador demora para abrir | o edge está lento | muitas abas abertas | o navegador fecha sozinho | youtube travando
+frases: o chrome está comendo ram | navegador travando com várias abas
+frases: o navegador está pesado | o chrome fica travando | páginas demoram para abrir no chrome | o chrome fecha sozinho | o firefox está lento
+frases: o google chrome ta muito pesado | chrome comendo ram | meu navegador ta travando com varias abas | chrome trava quando abro muita aba
+frases: o chrome demora pra abrir as paginas
+botoes: Liberar memória agora > liberar-memoria | Limpar o cache > analisar-lixo
+veja: extensoes, navegador, mais-ram
+resposta: Quase sempre são abas e extensões demais. Cada aba gasta memória como um pequeno programa.
+passos: 1. Feche as abas paradas.
+2. Ligue "Economia de memória" em Configurações, Desempenho.
+3. Tire extensões que você não usa.
+4. Limpe o cache comigo, com o navegador fechado.
+5. Atualize: menu, Ajuda, Sobre.
+persiste: Vídeo travando? Nas configurações, Sistema, mude a opção "Usar aceleração gráfica" e reabra o navegador.
+
+== extensoes | Extensões do navegador
+tom: apontando
+frases: o que é extensão do navegador | remover extensão | extensão do chrome | apareceu uma extensão que não instalei | bloqueador de anúncio
+frases: como tiro uma extensão do chrome | adblock | bloquear propaganda no youtube | instalar extensão | quais extensões usar
+frases: como tiro uma extensão do chrome
+veja: popups, chrome-lento
+resposta: São miniprogramas dentro do navegador. Cada uma pode ler o que você faz nos sites, então deixe só as que usa e confia. Menu, Extensões, Remover.
+
+Extensão que apareceu sozinha: remova e faça uma verificação de vírus.
+
+== navegador-qual | Qual navegador usar
+frases: qual o melhor navegador | chrome ou edge | navegador mais leve | firefox ou chrome | o que é navegador
+frases: que navegador usar | melhor que o chrome | brave é bom | navegador que gasta menos memória
+veja: chrome-lento
+resposta: Todos os grandes são bons e seguros. O Edge costuma gastar menos memória no Windows, o Chrome combina com a conta Google, o Firefox e o Brave cuidam mais da privacidade.
+
+Melhor que trocar é usar menos abas e extensões.
+
+== cookies | Cookies e cache
+frases: o que são cookies | o que é cache | devo aceitar cookies | limpar cookies | para que serve o cache
+frases: o que acontece se eu aceitar os cookies | o que é cookie | aceitar cookies é perigoso
+frases: o que acontece se eu aceitar os cookies
+frases: pra que serve esse aviso de cookies
+veja: navegador, privacidade
+resposta: Cookie é um bilhetinho que o site guarda para lembrar de você, como manter sua conta aberta. Cache são imagens guardadas para o site abrir mais rápido.
+
+Pode recusar os cookies que não são necessários: o site funciona igual e você é menos seguido.
+
+== popups | Propaganda abrindo sozinha
+tom: preocupada
+frases: fica abrindo propaganda sozinho | aparecem anúncios no canto da tela | popup abrindo toda hora | janelas abrindo sozinhas no navegador | propaganda no windows | página inicial mudou sozinha | o navegador abre sites sozinho
+frases: abre uma página de aposta sozinha | sites abrindo do nada | tirar propaganda do pc | como acabo com os anúncios | fica pulando anúncio na tela | meu navegador foi sequestrado
+frases: propaganda no canto da tela toda hora | aparece anuncio toda hora no windows | aparece propaganda de cassino sozinha
+frases: fica pulando janela de propaganda na tela
+botoes: Verificar vírus > verificar-virus | Abrir programas > ir:programas
+veja: extensoes, virus-sinais, notificacoes
+resposta: Se aparece no canto da tela, é quase sempre um site que você deixou mandar notificação, não é vírus.
+passos: 1. No navegador: Configurações, Privacidade, Configurações do site, Notificações. Remova os que não conhece.
+2. Remova extensões estranhas.
+3. Veja em Programas o que foi instalado no dia em que começou.
+4. Faça uma verificação de vírus.
+5. Restaure as configurações do navegador.
+
+== historico-internet | Ver ou apagar o histórico
+frases: ver o histórico de sites | modo anônimo | navegar sem deixar rastro | quem vê o que eu acesso | apagar tudo que pesquisei
+frases: navegar sem salvar histórico | aba anônima | esconder o que eu pesquiso | onde vejo os sites que visitei | janela privada
+frases: como navego sem salvar historico
+veja: navegador, privacidade
+resposta: Ctrl + H mostra o histórico. Ctrl + Shift + N abre a janela anônima, que não guarda nada no PC.
+
+Anônimo não é invisível: o site, a operadora e a empresa dona da rede ainda podem ver o acesso.
+
+== internet-celular | Usar a internet do celular no PC
+tom: apontando
+frases: usar a internet do celular no pc | rotear a internet do celular | compartilhar internet do celular | ancoragem usb | hotspot | passar internet do pc para o celular
+frases: usar os dados do celular no notebook | usar o 4g do celular no pc
+frases: roteador do celular no pc | dar internet para o notebook pelo celular | a internet caiu posso usar a do celular
+frases: como uso os dados do celular no notebook
+botoes: Abrir o Wi-Fi > config:network-wifi
+resposta: No celular, ligue "Ponto de acesso" ou "Acesso Pessoal" e conecte o PC nessa rede. Pelo cabo USB fica mais estável e ainda carrega o celular.
+
+Marque a rede como "Conexão limitada" no Windows, para as atualizações não gastarem seus dados.

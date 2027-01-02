@@ -1,0 +1,224 @@
+# O que significa cada coisa: termos, processos e pastas do Windows.
+
+== bits-bytes | KB, MB, GB e mega
+frases: quantos mb tem um gb | diferença entre mb e gb | quantos gb tem 1 terabyte | 500 mega de internet baixa quantos mb por segundo | o que é megabit | diferença entre mb e megabits | o que é gigabyte | por que meu hd de 1 terabyte aparece com 931 gb
+frases: quanto é 1 gb | mega é maior que giga | o que é um terabyte | quantas fotos cabem em 1 gb | mbps e mb
+frases: quantos mb tem um gb | 500 mega de internet baixa quantos mb por segundo | 1 tb é quantos gb
+veja: velocidade, download-lento
+resposta: 1 GB tem 1.024 MB, e 1 TB tem 1.024 GB.
+
+Internet se mede em megabits, e 8 bits são 1 byte. Então divida por 8: 500 mega baixam a uns 62 MB por segundo.
+mais: O HD de "1 TB" aparece com 931 GB porque o fabricante conta de mil em mil e o Windows de 1.024 em 1.024. Não falta nada.
+
+== nucleos | Núcleos e threads
+frases: o que são núcleos do processador | o que é thread | quantos núcleos eu preciso | núcleos e threads | o que é ghz
+frases: quantos núcleos é bom | mais núcleos ou mais ghz
+frases: o que sao nucleos do processador
+veja: meu-processador, processador
+resposta: Núcleo é um trabalhador dentro do processador. Thread é quantas tarefas ele leva ao mesmo tempo. GHz é a velocidade de cada um.
+
+O seu tem {processador_detalhe}. Para uso comum, 4 núcleos bastam; para jogos, 6 ou mais.
+
+== cpu-oque | O que é CPU
+frases: o que é cpu | o que é processador | para que serve o processador
+veja: meu-processador, nucleos
+resposta: CPU é o processador, o cérebro do PC: faz as contas de tudo. Muita gente chama o gabinete de CPU, mas ela é só um chip lá dentro.
+
+O seu é o {processador}.
+
+== gpu-oque | O que é GPU
+frases: o que é gpu | o que é vram | para que serve a gpu
+frases: gpu é o que
+veja: minha-placa-video, placa-video
+resposta: GPU é o chip da placa de vídeo. Desenha tudo que aparece na tela, e é a peça que mais conta em jogos. VRAM é a memória só dela.
+
+== ram-oque | O que é memória RAM
+frases: o que é memória ram | para que serve a memória ram | diferença entre memória ram e armazenamento | o que é ram
+frases: pra que serve ram
+veja: minha-ram, mais-ram
+resposta: A RAM é a mesa de trabalho: o que está aberto fica nela, e some quando desliga. O disco é o armário, onde os arquivos moram.
+
+Mesa pequena, muita coisa aberta: o PC fica indo e voltando ao armário, e tudo demora.
+
+== sistema-operacional | Sistema operacional
+frases: o que é sistema operacional | o que é windows | diferença entre windows e linux | o que é macos | diferença entre hardware e software | o que é software
+veja: meu-windows, linux
+resposta: Hardware é o que dá para tocar; software são os programas. O sistema operacional é o programa principal, que faz os dois conversarem. No seu PC é o Windows.
+
+== bios | BIOS e UEFI
+frases: o que é bios | o que é uefi | para que serve a bios | atualizar a bios | o que é firmware | resetar a bios
+frases: preciso atualizar a bios | bios desatualizada | limpar cmos | trocar a pilha da placa mãe
+frases: pra que serve a bios
+botoes: Ver a configuração > configuracao-pc
+veja: bios-entrar, minha-placa-mae
+resposta: É o primeiro programa que roda ao ligar: confere as peças e chama o Windows. UEFI é a versão moderna.
+
+A sua: {bios}.
+cuidado: Atualize só se precisar de algo que a versão nova traz, com o arquivo exato do seu modelo. Se faltar luz no meio, a placa pode não ligar mais.
+
+== tpm | TPM e Inicialização Segura
+frases: o que é tpm | ativar o tpm 2.0 | inicialização segura | secure boot | ligar o secure boot
+frases: como ativo o secure boot | o valorant pede tpm | tpm não encontrado | habilitar tpm
+frases: como ativo o secure boot
+veja: windows-11, bios-entrar
+resposta: TPM é um cofre de chaves dentro do PC, e a Inicialização Segura só deixa o Windows verdadeiro abrir. O Windows 11 e alguns jogos pedem os dois.
+
+Ficam na BIOS: procure "fTPM" (AMD), "PTT" (Intel) e "Secure Boot".
+cuidado: Com BitLocker ligado, guarde a chave de recuperação antes de mexer.
+
+== driver-oque | O que é driver
+frases: o que é driver | para que serve um driver | o que são drivers
+frases: driver é o que
+botoes: Abrir drivers > ir:drivers
+veja: drivers
+resposta: É o tradutor entre o Windows e uma peça. Sem o driver certo, a peça não funciona ou funciona pela metade. O Windows instala a maioria sozinho; o de vídeo vale manter em dia.
+
+== processo-svchost | svchost.exe
+frases: o que é svchost | svchost é vírus | svchost usando muita memória | host de serviço | por que tem tantos svchost
+frases: o que é esse tal de svchost | svchost.exe é virus? | tem um monte de svchost aberto
+botoes: Ver processos > ir:processos
+veja: processo-runtime, virus-sinais
+resposta: É do próprio Windows e é normal ter dezenas. Cada um carrega serviços, como internet, som e atualização. Não finalize.
+
+Só desconfie se o arquivo estiver fora da pasta C:\Windows\System32.
+
+== processo-antimalware | Antimalware Service Executable
+frases: antimalware service executable | msmpeng usando muita cpu | o antivírus do windows está usando muito processador | o que é msmpeng
+frases: antimalware service executable usando muita cpu | msmpeng comendo cpu
+botoes: Abrir a Proteção > ir:protecao
+veja: top-cpu, antivirus
+resposta: É o antivírus do Windows trabalhando. Ele pesa enquanto verifica, e passa sozinho. Não desligue.
+persiste: Se pesa todo dia na mesma hora, faça uma verificação rápida você mesmo quando não estiver usando o PC: ele deixa de fazer a dele na hora ruim.
+
+== processo-system | Processo Sistema e System Idle
+frases: o que é processo ocioso do sistema | system idle process em 99 | o processo sistema está usando muito | o que é ntoskrnl | interrupções do sistema
+frases: o system está usando cpu | processo sistema usando disco
+veja: top-cpu, drivers
+resposta: "Processo Ocioso do Sistema" em 99% é coisa boa: é quanto do processador está livre.
+
+Já "Sistema" ou "Interrupções do sistema" altos por muito tempo apontam para driver ou peça com problema.
+
+== processo-runtime | Outros processos do Windows
+frases: o que é runtime broker | o que é dwm.exe | gerenciador de janelas da área de trabalho | o que é csrss | o que é lsass | o que é explorer.exe | o que é esse processo | esse processo é vírus | o que é wmi provider host | o que é searchindexer
+frases: posso finalizar esse processo | tem um processo estranho no gerenciador | esse exe é do windows
+frases: o que é runtime broker
+frases: que processo é esse dwm.exe
+botoes: Ver processos > ir:processos
+veja: processo-svchost, virus-sinais
+resposta: Todos estes são do Windows, pode deixar:
+• explorer: pastas e barra de tarefas
+• dwm: desenha as janelas
+• Runtime Broker: permissões dos aplicativos
+• csrss, lsass, wininit: partes essenciais
+• SearchIndexer: a busca
+• WMI Provider Host: informa dados do PC
+
+Não conhece um nome? Em Processos, botão direito, "Abrir o local do arquivo". Fora das pastas Windows e Arquivos de Programas, desconfie.
+
+== windows-old | Pasta Windows.old
+tom: apontando
+frases: posso apagar a pasta windows.old | o que é windows.old | windows old ocupando espaço | apagar o windows antigo
+frases: posso apagar a pasta windows.old | pra que serve a windows.old
+botoes: Abrir Armazenamento > config:storagesense
+veja: disco, winsxs
+resposta: Pode. É o Windows anterior, guardado para você poder voltar. Ele some sozinho uns 10 dias depois da atualização.
+
+Para apagar já, use Armazenamento, Arquivos temporários, "Instalações anteriores do Windows". Não apague a pasta à mão. Depois disso não dá mais para voltar.
+
+== winsxs | Pasta Windows gigante
+frases: a pasta windows está muito grande | o que é winsxs | posso apagar a pasta winsxs | posso apagar system32 | o que posso apagar da pasta windows | posso apagar a pasta installer
+botoes: Limpar o lixo > limpeza-rapida
+veja: windows-old, pagefile
+resposta: Não apague nada de dentro da pasta Windows à mão, nem WinSxS, System32 ou Installer: o PC pode não ligar mais. Entre 20 e 40 GB é normal.
+
+O que dá para tirar dali com segurança entra na minha limpeza.
+
+== pagefile | pagefile.sys e hiberfil.sys
+frases: o que é pagefile.sys | o que é hiberfil.sys | posso apagar o pagefile | memória virtual | aumentar a memória virtual | arquivo de paginação | swapfile
+frases: para que serve memória virtual | desativar a memória virtual | arquivo de paginação muito grande | desativar hibernação para liberar espaço
+frases: o que é pagefile.sys | pagefile.sys ta com 16gb posso deletar? | pra que serve memoria virtual
+veja: mais-ram, hibernar
+resposta: pagefile.sys é a memória virtual: um pedaço do disco usado quando a RAM enche. Deixe no automático.
+
+hiberfil.sys guarda a hibernação e ocupa vários GB. Não usa? No Terminal como administrador: powercfg /h off.
+cuidado: Não apague os dois à mão. Desligar a hibernação também desliga a inicialização rápida.
+
+== appdata | AppData, ProgramData e Temp
+frases: o que é appdata | posso apagar a pasta appdata | o que é programdata | o que é a pasta temp | posso apagar a pasta temp | o que é prefetch | posso apagar o prefetch
+frases: a pasta appdata está enorme | pasta temp cheia | onde fica a appdata
+frases: posso deletar a pasta appdata?
+botoes: Limpar o lixo > limpeza-rapida
+veja: ocultos, limpar
+resposta: AppData guarda os ajustes e dados dos seus programas: se apagar, eles esquecem contas e configurações. ProgramData é parecido, para todos os usuários.
+
+Temp é lixo mesmo, e eu limpo com segurança. Prefetch pode deixar: ajuda os programas a abrir rápido.
+
+== formatos | Tipos de arquivo
+frases: o que é um arquivo exe | o que é iso | o que é dll | o que é apk | diferença entre jpg e png | o que é mp4 | o que é arquivo bat | o que é csv | o que é json | o que é msi
+frases: o que é pdf | qual melhor formato de imagem | o que é um arquivo bin | tipos de arquivo
+veja: extensao, converter-arquivo, compactar
+resposta: • exe e msi: programa ou instalador. Só abra de lugar confiável
+• bat e ps1: lista de comandos. Mesmo cuidado
+• iso: cópia de um disco; clique duplo abre
+• dll: peça de um programa
+• jpg: foto leve. png: imagem nítida, aceita fundo transparente
+• zip e rar: pacote de arquivos
+• csv: planilha simples
+• apk: aplicativo de Android
+
+== sistema-arquivos | NTFS, GPT e MBR
+frases: o que é ntfs | o que é gpt e mbr | diferença entre mbr e gpt | o que é partição | o que é raid
+frases: o que é fat32 | mbr ou gpt | ntfs ou exfat
+veja: particionar, pendrive-formatar
+resposta: NTFS é o jeito que o Windows organiza o disco. GPT e MBR são o índice dele: use GPT em PC atual, MBR só em máquina bem antiga.
+
+RAID junta vários discos como se fossem um. Ajuda se um disco morrer, mas não substitui backup.
+
+== servidor-nuvem | Servidor, hospedagem e URL
+frases: o que é servidor | o que é url | o que é link | o que é hospedagem | o que é domínio | o que é html | como criar um site | o que é qr code
+veja: programar, ip
+resposta: Servidor é um computador que fica ligado atendendo os outros. URL é o endereço de uma página, e domínio é o nome principal, como google.com. HTML é a linguagem das páginas.
+
+Para criar um site sem programar, Google Sites e WordPress são bons começos.
+
+== desfragmentar | Desfragmentar o disco
+tom: apontando
+frases: desfragmentar o disco | preciso desfragmentar o hd | desfragmentar ssd faz mal | o que é desfragmentar | otimizar unidades | o que é trim
+frases: desfragmentar ajuda | otimizar o hd | desfragmentar ainda vale
+frases: tem que desfragmentar ssd?
+veja: ssd-hd, lento
+resposta: Em HD, junta os pedaços dos arquivos e ajuda um pouco. Em SSD, não precisa: o Windows só faz o TRIM, que é certo para ele.
+
+Ele já cuida disso toda semana. Para conferir, pesquise "Desfragmentar e Otimizar Unidades" no menu Iniciar.
+
+== vida-util | Quanto tempo dura um PC
+frases: quanto tempo dura um computador | quando trocar de pc | vale a pena arrumar meu pc velho | meu pc é antigo | de quanto em quanto tempo fazer manutenção | cuidados com o pc | manutenção do computador
+frases: meu pc está velho | compro outro ou arrumo | como faço meu pc durar mais | com quanto tempo trocar de notebook | cuidados com notebook
+botoes: Conferir as peças > conferir-pecas
+veja: compatibilidade, limpeza-fisica, backup
+resposta: Uns 5 a 8 anos com conforto, e dá para esticar com SSD e memória. Vale arrumar se o conserto custa menos da metade de um parecido.
+
+A rotina que funciona: reiniciar uma vez por semana, limpar o lixo todo mês, tirar a poeira a cada 3 meses e ter sempre um backup.
+
+== idioma | Idioma do Windows
+tom: apontando
+frases: mudar o idioma do windows | colocar o windows em português | o windows está em inglês | instalar outro idioma
+frases: o windows ficou em outra língua | mudar o windows para inglês | traduzir o windows
+botoes: Abrir Idioma e região > config:regionlanguage
+veja: teclado-trocado
+resposta: Em Idioma e região, adicione Português (Brasil), baixe o pacote, coloque em primeiro e saia da conta para valer.
+
+Se o Windows é "Single Language", essa troca não fica liberada.
+
+== acessibilidade | Recursos de acessibilidade
+tom: apontando
+frases: o windows lê o texto para mim | narrador | ditar texto no windows | digitar com a voz | legendas ao vivo | filtro para daltonismo | recursos para quem não enxerga
+frases: o pc fala o que está na tela | lupa do windows | escrever falando | teclado virtual | pessoa com baixa visão usando o pc
+botoes: Abrir Acessibilidade > config:easeofaccess
+veja: tamanho-letra
+resposta: • Win + H: você fala e ele escreve
+• Win + Ctrl + Enter: o Narrador lê a tela
+• Win e +: lupa
+• Win + Ctrl + L: legendas ao vivo no Windows 11
+
+Filtros de cor e alto contraste ficam em Acessibilidade.

@@ -1,0 +1,465 @@
+# O que o Clarion faz e o que as telas dele mostram.
+
+== status | Como está meu PC
+frases: como está meu pc | status do pc | situação do computador | diagnóstico geral | relatório do pc | meu pc está bom | tá tudo certo com o pc | faz um resumo do meu pc | índice de saúde
+frases: o pc está saudável | tem algum problema no meu pc | dá uma geral no meu pc | confere meu pc para mim | tem algo errado com meu computador | nota do meu pc | meu computador está em dia
+resposta: {indice}
+
+== lento | Meu PC está lento
+tom: apontando
+frases: meu pc está lento | computador muito lento | tá travando tudo | tudo demora para abrir | pc travando quando abro programas | melhorar o desempenho do pc | deixar o pc mais rápido | acelerar o computador | pc pesado | notebook lento demais | por que meu pc está lento | tudo trava quando abro duas coisas | ele está muito devagar
+frases: deixar o computador voando | está muito lerdo | pc agarrando | está tudo lagado | não aguento mais esse pc lento | o pc está um lixo de lento | como turbinar o pc | computador vagaroso
+frases: pc insuportável de lento | abrir qualquer coisa leva um século | tudo leva uma eternidade | o computador não está rendendo | o pc está se arrastando | demora para responder quando clico | pc ficou lento do nada | o que deixa o pc lento | era rápido e agora está lento | lentidão no windows
+frases: meu pc ta uma carroça | pq meu note demora tanto pra fazer qualquer coisa | ele ta mto devagar hj | tudo trava quando abro duas coisas | ta osso usar esse pc de tao lerdo | como deixo meu computador voando | meu computador anda muito vagaroso | ta tudo lagado aqui | pc do meu pai ta insuportavel de lento | abrir qualquer coisa leva um século | clari meu computador ta um sufoco pra funcionar | ate pra digitar ele engasga
+frases: meu pc virou uma lesma depois do natal | nao aguento esperar esse pc pensar
+tags: desempenho performance velocidade otimizar
+faz: por-que-lento
+botoes: Descobrir o motivo > por-que-lento | Liberar memória agora > liberar-memoria | Ver processos > ir:processos
+veja: disco-100, mais-ram, ssd-upgrade
+resposta: Vamos resolver isso! Eu meço processador, memória (agora em {memoria}), disco, inicialização e internet, e digo o que está pesando. ?? Vamos resolver isso! Eu meço processador, memória, disco, inicialização e internet, e digo o que está pesando.
+
+{disco_tipo}
+
+Leva uns 10 segundos. O melhor é medir enquanto o PC está lento.
+porque: Quase sempre é um destes: memória cheia, programa usando o processador sem parar, HD no lugar de SSD, disco quase cheio, muita coisa abrindo com o Windows ou calor.
+
+Calor engana bastante: o PC reduz a velocidade sozinho para não queimar.
+passos: 1. Toque em "Descobrir o motivo" com o PC lento.
+2. Feche ou tire da inicialização o programa que aparecer em primeiro.
+3. Libere espaço se o disco estiver quase cheio.
+4. Reinicie o PC (Reiniciar, não Desligar) e meça de novo.
+persiste: Se continua lento depois de reiniciar e fechar o que pesa, olhe as peças: um HD no lugar de SSD e pouca memória são as duas causas que programa nenhum resolve.
+
+{disco_saude}
+
+== internet | Internet e conexão
+tom: procurando
+frases: internet | minha internet está lenta | o wifi vive caindo | internet oscilando | testar a internet | testar conexão | minha internet está boa | melhorar a internet | otimizar a internet | internet ruim | conexão instável | a internet cai toda hora
+frases: minha internet está uma porcaria | internet horrível | a internet não está legal | problema na internet | como está minha conexão | internet falhando | internet muito instável hoje
+frases: testa minha internet | minha net ta uma porcaria
+frases: como ta minha internet agora
+tags: velocidade operadora roteador rede
+faz: testar-conexao
+botoes: Testar a conexão > testar-conexao | Reparar a internet > reparar-internet
+veja: wifi-lento, ping-alto, sem-internet
+resposta: {conexao}
+
+Na página Conexão eu testo o caminho do PC até a internet e mostro onde trava: no seu Wi-Fi, na operadora ou mais longe.
+
+O que der para melhorar por aqui eu ajusto, meço de novo e desfaço o que não ajudar. Defeito no roteador ou na operadora eu só consigo mostrar.
+passos: 1. Feche downloads e vídeos.
+2. Toque em "Testar a conexão".
+3. Se o atraso estiver no trecho do Wi-Fi, chegue perto do roteador e teste de novo.
+4. Se estiver na operadora, mande para o suporte o resumo que fica no Histórico.
+persiste: Ligue o PC no roteador com um cabo e teste. Se no cabo fica bom, o problema é o Wi-Fi. Se continua ruim, é o roteador ou a operadora.
+
+== pecas | Peças e configuração do PC
+tom: procurando
+frases: configuração do pc | quais as peças do meu pc | o que tem no meu computador | o que tem no meu pc | especificações do pc | quero a ficha técnica do pc | ficha técnica | configuração do meu notebook | hardware do meu pc | quais componentes eu tenho | meu pc é bom | ver a saúde do pc | saúde das peças
+frases: me fala as especificações dessa máquina | quais as especificações desse computador | o que tem dentro desse pc
+frases: lista as peças do meu computador | do que é feito meu pc | que peças tem aqui dentro | mostra o hardware | quero ver os componentes | dados técnicos do computador | ficha do meu computador
+frases: me fala a config dessa maquina | quais sao as especificações desse computador | lista as peças do meu computador | o que tem dentro dessa maquina
+frases: me mostra tudo que tem nesse pc
+frases: tudo que tem nesse pc
+tags: hardware componentes specs
+faz: configuracao-pc
+botoes: Ver a configuração > configuracao-pc | Conferir as peças > conferir-pecas | Baixar a ficha técnica > ficha-tecnica
+veja: disco-saude, minha-ram, minha-placa-video
+resposta: Este é o seu PC:
+{pecas}
+
+{disco_saude}
+
+Na página Saúde do PC tem o desenho da placa-mãe com cada peça, e dá para baixar a ficha técnica em PDF, para suporte ou para vender o PC.
+
+== memoria | Liberar memória
+tom: apontando
+frases: liberar memória | quero liberar memória ram | memória cheia | a ram está cheia | limpar a memória | otimizar a memória | memória alta | como está minha memória | pouca memória disponível | uso de memória alto
+frases: minha ram está quase cheia
+frases: memória no talo | dar uma aliviada na memória | esvaziar a ram | memória estourando | acabou a memória | o windows diz que está sem memória | pouca ram livre
+frases: a ram ta cheia | libera a memoria ai | minha ram ta quase cheia | alivia a memoria pra mim
+frases: esvazia a memoria ram
+faz: liberar-memoria
+botoes: Liberar memória agora > liberar-memoria | Abrir a página de memória > ir:memoria
+veja: top-memoria, memoria-automatica, mais-ram
+resposta: A memória está em {memoria} agora. {memoria_avaliacao}
+
+Liberar memória não fecha nenhum programa: eu só peço ao Windows para tirar da RAM o que eles não estão usando.
+cuidado: É seguro. Nenhum programa é fechado e nada do que está aberto se perde. Um programa pode demorar um instante para voltar na primeira vez que você abrir a janela dele de novo.
+porque: O Windows guarda na memória o que você usou, para abrir mais rápido depois. Por isso 50% ou 60% em uso é normal. Acima de 85% ele começa a usar o disco no lugar, e aí tudo fica lento.
+persiste: Se ela enche de novo logo depois, tem um programa pesado aberto. Veja qual é e feche, ou pense em colocar mais memória.
+
+{apps_memoria}
+
+== memoria-automatica | Limpeza automática de memória
+tom: apontando
+frases: limpar a memória sozinho | liberar memória automaticamente | limpeza automática da ram | limpar memória quando passar do limite
+frases: quero que limpe a memória sem eu pedir | liberar ram sozinho | automatizar a limpeza de memória
+botoes: Abrir a página de memória > ir:memoria
+resposta: Dá para deixar no automático: eu libero a memória quando ela passa do limite que você escolher, com um intervalo entre uma vez e outra.
+
+Na mesma página você escolhe programas para eu ignorar, como um jogo ou a gravação de tela.
+
+== top-memoria | O que está usando a memória
+tom: procurando
+frases: o que está comendo minha memória | qual programa gasta mais ram | o que está usando minha memória | quem está usando mais memória | programa que mais usa memória | o que está pesando na memória | o que consome mais ram
+frases: quem está roubando minha ram | o que está comendo ram | quais programas estão usando mais memória
+frases: tem algo sugando minha memória | vilão da memória | quem está consumindo minha memória | o que pesa na ram | programas que gastam memória
+frases: o que ta comendo minha memoria? | qual programa gasta mais ram | quem ta roubando minha ram | quais programas tao usando mais memoria | tem algo sugando minha memoria, o que é | pq a memoria ta em 90%
+frases: que programa ta pesando na ram
+botoes: Ver processos > ir:processos | Liberar memória agora > liberar-memoria
+veja: memoria, mais-ram
+resposta: Os que mais usam memória agora:
+{apps_memoria}
+?? Na página Processos eu mostro cada programa aberto com a memória que ele usa, do maior para o menor.
+
+Navegador com muitas abas costuma liderar. Fechar abas paradas já alivia bastante.
+
+== top-cpu | O que está usando o processador
+tom: procurando
+frases: o que está usando tanto processador | qual programa usa mais cpu | cpu em 100% | processador em 100 | uso de cpu alto | o que está pesando no processador | processador no máximo
+frases: cpu alta sem fazer nada | cpu lá em cima | o processador vai para 100%
+frases: processador batendo 100% direto | o que está forçando o processador | quem está consumindo cpu | processador trabalhando demais | uso do processador sempre alto
+frases: o que ta usando tanto processador | cpu la em cima sem eu fazer nada | o que ta fazendo meu processador ir pra 100% | processador batendo 100% direto
+frases: pq o processador ta em 100
+botoes: Ver processos > ir:processos | Descobrir o motivo > por-que-lento
+veja: processo-antimalware, processo-system, virus-sinais
+resposta: Os que mais usam o processador agora:
+{apps_processador}
+?? Na página Processos eu mostro quanto cada programa usa do processador, ao vivo.
+
+Um pico de alguns segundos é normal. Só se preocupe se o mesmo programa ficar alto por vários minutos sem você estar usando.
+
+== disco | Liberar espaço no disco
+tom: apontando
+frases: meu disco está cheio | liberar espaço | sem espaço no disco | o hd está lotado | pouco espaço no pc | quanto espaço eu tenho | quanto espaço livre tem no disco | disco c cheio | armazenamento cheio | espaço em disco insuficiente | liberar espaço no ssd
+frases: quanto de espaço sobrou no disco | o disco está quase cheio
+frases: quantos gb livres eu tenho no c | quanto cabe ainda no meu disco | acabou o espaço | o windows diz que o disco está sem espaço | preciso de mais espaço no pc | c vermelho de cheio | memória do pc cheia não consigo salvar arquivo | quanto de armazenamento livre eu tenho | dar espaço no pc
+frases: quanto de espaço sobrou no meu disco | quanto gb livre eu tenho no c | to sem espaço pra instalar um jogo
+frases: quanto falta pra encher meu hd
+tags: armazenamento
+botoes: Limpar o lixo > limpeza-rapida | Achar arquivos pesados > arquivos-pesados
+veja: arquivos, duplicados, seguro
+resposta: Você tem {livre} livres no disco, de {total}. {disco_avaliacao} ?? Vamos ver o espaço do disco.
+
+Só de lixo eu achei {lixo} que dá para tirar. Também posso achar os arquivos que mais ocupam espaço. ?? Tenho dois caminhos: limpar o lixo (temporários, caches, Lixeira) ou achar os arquivos que mais ocupam espaço.
+passos: 1. Limpe o lixo primeiro: é o mais rápido.
+2. Procure arquivos pesados, principalmente vídeos e instaladores em Downloads.
+3. Procure duplicados.
+4. Desinstale jogos e programas que você não usa mais.
+5. Passe fotos e vídeos antigos para um HD externo ou para a nuvem.
+persiste: Se o espaço some de novo em poucos dias, rode "Achar arquivos pesados": costuma ser vídeo gravado, jogo com atualização grande ou backup de celular.
+
+== limpar | Limpar o lixo
+tom: apontando
+frases: limpar o lixo | limpar o pc | limpar meu computador | fazer uma limpeza | limpeza no pc | apagar temporários | arquivos temporários | faxina no pc | tirar o lixo do pc | limpar cache do windows
+frases: limpa aí para mim | tirar as porcarias do pc | limpa esse pc
+frases: faz uma faxina nesse pc | tirar o lixo | limpar arquivos inúteis | apagar arquivos desnecessários | limpeza geral no computador | tem muito lixo no pc | limpar arquivos que não servem para nada
+frases: tira o lixo do meu pc | limpa ai pra mim | tira o lixo do meu computador | faz uma faxina nesse pc | meu pc ta cheio de tralha
+frases: da uma limpada no meu pc
+faz: limpeza-rapida
+botoes: Limpeza rápida > limpeza-rapida | Só analisar primeiro > analisar-lixo
+veja: seguro, agendada, disco
+resposta: Bora! Já sei que tem uns {lixo} de lixo por aí. ?? Bora fazer uma faxina! || Vamos deixar esse PC limpinho!
+
+Eu analiso, te mostro a lista e só apago depois que você confirmar.
+mais: Entram na limpeza: temporários do Windows e dos programas, Lixeira, miniaturas, relatórios de erro, sobras do Windows Update e o cache dos navegadores, do Discord, do Teams e do Spotify.
+
+Ficam de fora os seus documentos, fotos e downloads. Histórico e cookies vêm desmarcados.
+
+== arquivos | Achar arquivos pesados
+tom: procurando
+frases: arquivos grandes | arquivos pesados | o que está ocupando espaço | quais arquivos ocupam mais espaço | o que mais ocupa meu disco | maiores arquivos do pc | achar vídeos grandes | qual pasta é a maior
+frases: onde está indo meu espaço todo | para onde foi meu espaço
+frases: o que está comendo meu espaço | o que está enchendo meu disco | o que ocupa tanto espaço | qual arquivo é o maior | vilões do espaço | descobrir o que enche o hd | o que está lotando meu disco
+frases: quais arquivos ocupam mais espaço | onde ta indo meu espaço todo | quais sao os maiores arquivos do pc | o que é que ta comendo meu espaço | tem algum arquivo gigante aqui?
+frases: que arquivos grandes eu tenho
+faz: arquivos-pesados
+botoes: Analisar arquivos pesados > arquivos-pesados
+veja: duplicados, disco
+resposta: Eu leio o disco inteiro e mostro um mapa com o que mais ocupa espaço, por pasta e por tipo.
+
+Clicando com o botão direito num arquivo, dá para abrir, ver de onde veio ou mandar para a Lixeira. Nada é apagado direto.
+
+== duplicados | Arquivos duplicados
+tom: apontando
+frases: arquivos duplicados | tenho fotos repetidas | fotos iguais | achar arquivos repetidos | apagar cópias | tenho duas cópias da mesma foto | pasta repetida
+frases: fotos repetidas enchendo meu hd | arquivos em dobro | tenho o mesmo arquivo em vários lugares | remover duplicatas | música repetida
+frases: tenho um monte de foto igual | quero apagar fotos duplicadas | tenho um monte de foto igual | fotos repetidas estão enchendo meu hd | acho que tenho foto repetida
+frases: como acho arquivo repetido
+botoes: Procurar duplicados > ir:duplicados
+veja: arquivos, disco
+resposta: Na página Duplicados eu comparo o conteúdo dos arquivos, não só o nome, e acho fotos, vídeos e downloads repetidos.
+
+Uma cópia sempre fica (eu sugiro a original) e as outras vão para a Lixeira, só depois que você confirmar.
+
+== navegador | Cache e histórico do navegador
+tom: apontando
+frases: limpar o cache do navegador | o chrome está com muito cache | limpar cache do chrome | apagar histórico do navegador | limpar histórico | apagar cookies | limpar dados de navegação
+frases: apagar tudo que o chrome guardou | limpar dados do navegador | limpar o navegador | deletar o histórico
+frases: quero apagar tudo que o chrome guardou
+faz: analisar-lixo
+botoes: Analisar o lixo > analisar-lixo
+veja: chrome-lento, cookies
+resposta: O cache e o histórico do Chrome, Edge, Brave, Opera e Vivaldi entram na limpeza, e o cache do Firefox também.
+
+Só uma coisa: se o navegador estiver aberto, eu pulo ele e aviso. Nunca fecho nada por conta própria.
+cuidado: Limpar o cache não tira você de nenhum site. Limpar cookies tira: você teria que entrar de novo nas contas. Por isso eles vêm desmarcados.
+
+== agendada | Análise automática
+tom: apontando
+frases: quero limpar toda semana | agendar a limpeza | dá para agendar a análise | limpar automaticamente | análise automática | analisar sozinho todo dia | limpeza programada
+frases: fazer a limpeza sozinho toda semana | programar uma limpeza | limpeza de tempos em tempos
+botoes: Abrir configurações > ir:configuracoes
+resposta: Eu posso procurar lixo sozinha toda semana ou todo dia, no horário que você escolher em Configurações.
+
+Eu só analiso e aviso quanto achei. Limpar continua sendo com o seu sim.
+
+== drivers | Drivers
+tom: apontando
+frases: atualizar drivers | drivers desatualizados | meus drivers estão atualizados | driver com problema | driver antigo | driver de som | driver de rede | gerenciador de dispositivos | dispositivo desconhecido
+frases: preciso atualizar algum driver | falta algum driver | instalar driver | reinstalar o driver | verificar os drivers | dispositivo com exclamação amarela | qual driver instalar
+frases: atualiza meus drivers | como sei se meus drivers tao atualizados | preciso atualizar algum driver?
+frases: ta faltando driver no meu pc?
+botoes: Abrir drivers > ir:drivers
+veja: driver-oque, placa-video-driver
+resposta: Na página Drivers eu mostro cada dispositivo com versão, data e se o Windows relatou algum problema.
+
+Eu aponto os antigos e os com problema e levo você ao lugar certo para atualizar. Eu nunca instalo nem troco driver sozinha.
+cuidado: Baixe driver só do site do fabricante ou do Windows Update. Programas que prometem "atualizar todos os drivers" costumam trazer propaganda e driver errado.
+passos: 1. Abra a página Drivers e veja os que estão com aviso.
+2. Use o botão do próprio driver para ir ao site do fabricante ou ao Windows Update.
+3. Instale e reinicie o PC.
+
+== placa-video-driver | Driver da placa de vídeo
+tom: apontando
+frases: como atualizo o driver da placa de vídeo | driver de vídeo | atualizar driver nvidia | atualizar driver amd | driver da gpu | baixar driver da placa de vídeo | driver da placa de vídeo antigo
+frases: onde baixo o driver da nvidia | atualizar a placa de vídeo | geforce experience | reinstalar driver de vídeo
+botoes: Abrir drivers > ir:drivers
+veja: fps, tela-piscando
+resposta: Sua placa é {video}, com driver de {video_driver}. ?? Sua placa é {video}. ?? O driver certo depende da marca da placa: NVIDIA, AMD ou Intel.
+
+Pegue o driver no site da própria marca. Em notebook, comece pelo site do fabricante do notebook.
+passos: 1. Entre no site da NVIDIA, AMD ou Intel e escolha o modelo da placa.
+2. Baixe e instale. A tela pode piscar ou apagar por uns segundos, é normal.
+3. Reinicie.
+4. Se algo piorou: Gerenciador de Dispositivos, Adaptadores de vídeo, Propriedades, Driver, "Reverter Driver".
+
+== programas | Desinstalar programas
+tom: apontando
+frases: desinstalar um programa | quero desinstalar um programa | remover programa | tirar programa do pc | programas instalados | quantos programas eu tenho | apagar um programa que não uso | desinstalar jogo | como tiro um programa
+frases: quero me livrar de um programa | remover um aplicativo | ver o que está instalado | apagar programas | desinstalar aplicativo | tirar um app que veio no pc | lista de programas
+frases: como tiro um programa que nao uso mais | desinstalar uns programas velhos | como tiro programas que nao uso mais | quero me livrar de um programa | tem programa aqui que eu nunca usei, quero tirar
+frases: como removo um aplicativo de vez
+botoes: Abrir programas > ir:programas
+veja: inicializacao, desinstalar-erro
+resposta: Você tem {programas}. Os maiores:
+{programas_maiores}
+
+Na página Programas eu abro o desinstalador do próprio programa e, quando ele termina, mostro as pastas que sobraram para mandar para a Lixeira. Nada sai sem você confirmar.
+passos: 1. Abra a página Programas.
+2. Procure pelo nome e toque em desinstalar.
+3. Siga a janela do próprio programa.
+4. Confira as sobras que eu mostrar no final.
+
+== desinstalar-erro | Programa que não desinstala
+tom: preocupada
+frases: não consigo desinstalar um programa | programa não desinstala | erro ao desinstalar | desinstalador não funciona
+frases: o programa não quer sair do pc | tento desinstalar e dá erro | sobrou pasta do programa que desinstalei
+botoes: Abrir programas > ir:programas | Ver processos > ir:processos
+resposta: Quase sempre o programa ainda está aberto escondido. Feche ele em Processos e tente de novo.
+passos: 1. Feche o programa, também no ícone perto do relógio.
+2. Tente desinstalar pela página Programas.
+3. Se der erro, instale de novo por cima a mesma versão e desinstale em seguida: isso conserta o desinstalador.
+4. Ainda preso? Reinicie em modo seguro e tente lá.
+
+== inicializacao | Programas que abrem com o Windows
+tom: apontando
+frases: programas que abrem com o windows | programas abrindo sozinhos quando ligo | desativar programas na inicialização | tirar programa da inicialização | o que abre junto com o windows | programa abre sozinho quando ligo o pc | tem muito programa iniciando junto | o que deixa o pc lento para ligar
+frases: um programa abre toda vez que ligo o pc | impedir programas de abrir com o windows | spotify abre sozinho
+frases: muita coisa abre junto quando ligo | não quero que o programa abra sozinho | discord abre sozinho quando ligo o pc | programas em segundo plano ao ligar | tirar coisas que abrem com o pc | aplicativos de inicialização
+frases: demora uns 5 minutos pra ligar | tem um monte de programa abrindo junto com o windows | spotify abre sozinho toda vez que ligo o pc | como impedir programas de abrir junto com o windows | quando ligo abre um monte de coisa
+frases: a steam abre toda hora que o pc liga, nao quero
+botoes: Abrir inicialização > ir:inicializacao
+veja: tempo-ligar, programas
+resposta: {abre_com_windows}
+
+Na página de Inicialização você vê cada um com o impacto e liga ou desliga com um clique. Dá para voltar quando quiser.
+cuidado: Desligar um item da inicialização não apaga o programa. Ele só deixa de abrir sozinho. Mantenha ligados o antivírus e o driver de som.
+
+== tempo-ligar | PC demora para ligar
+tom: apontando
+frases: pc demora para ligar | demora muito para iniciar | windows demora para carregar | demora uns minutos para ligar | boot lento | inicialização lenta do windows
+frases: demora uma eternidade para iniciar o windows | quanto tempo o windows deve levar para iniciar | o windows leva 3 minutos para iniciar | liga muito devagar
+frases: levo um tempão esperando o pc ligar | fica muito tempo na tela do windows | o pc demora para abrir | tempo de inicialização | fica girando a bolinha quando liga
+frases: leva uma eternidade pra iniciar o windows | quanto tempo é normal pro windows iniciar? o meu demora 3 min
+frases: ligo o pc e da tempo de fazer um cafe
+botoes: Abrir inicialização > ir:inicializacao | Descobrir o motivo > por-que-lento
+veja: ssd-upgrade, inicializacao, atualizacao-erro
+resposta: {abre_com_windows}
+
+{disco_tipo}
+
+Cada programa que abre junto disputa o disco na hora de ligar. Deixe só o que você usa sempre.
+persiste: Se já tirou o excesso e ainda passa de um minuto, o motivo costuma ser o HD. Com SSD, o Windows liga em 10 a 30 segundos.
+
+== processos | Ver e fechar processos
+tom: apontando
+frases: ver processos | finalizar um programa | fechar programa travado | forçar o fechamento de um programa | o programa não fecha | gerenciador de tarefas | o que está rodando no pc | encerrar processo
+frases: como mato um programa | fechar na marra | fechar um programa que não fecha | quais processos estão abertos | programas abertos agora | tem coisa rodando escondida
+botoes: Abrir processos > ir:processos | Ver a análise > ir:analise
+veja: top-memoria, top-cpu, travado
+resposta: Na página de Processos você vê tudo que está rodando, quanto cada um usa de CPU e memória.
+
+Pelo botão direito dá para liberar a memória de um programa, mudar a prioridade ou finalizar (eu sempre pergunto antes).
+cuidado: Finalizar perde o que não foi salvo naquele programa. Os processos essenciais do Windows eu não deixo finalizar.
+
+== seguro | É seguro usar o Clarion?
+frases: isso apaga meus arquivos | é seguro usar | vou perder meus arquivos | posso confiar | a limpeza é segura | vai apagar minhas fotos | tem risco de apagar algo importante
+frases: o clarion pode apagar minhas coisas
+frases: posso limpar sem medo | formatei sem perder nada com o clarion | o que ele apaga | vai estragar alguma coisa no pc | a limpeza apaga documentos
+frases: o clarion pode apagar minhas coisas?
+botoes: Limpar o lixo > limpeza-rapida
+veja: lixeira, clarion-privacidade
+resposta: Pode ficar tranquilo! Minhas regras: || Fica em paz, eu tenho regras bem firmes:
+
+• Nada é apagado sem eu mostrar a lista e você confirmar.
+• Arquivos pesados e duplicados vão para a Lixeira, nunca são apagados direto.
+• Arquivos do Windows e de programas ficam protegidos.
+• Não fecho nenhum programa sem perguntar.
+
+== protecao | Verificar vírus
+tom: procurando
+frases: verificar vírus | fazer uma varredura de vírus | escanear o pc | procurar vírus | estou protegido | meu antivírus está ligado | faz uma verificação de vírus | proteção do pc | passar o antivírus | windows defender
+frases: passa um antivírus aqui | o pc está seguro | tenho antivírus | minha proteção está ligada | checar ameaças | varredura completa | scan no pc
+frases: faz uma varredura de virus ai | passa o antivirus | ve se tem virus no meu pc
+frases: escaneia meu computador
+frases: escanear o computador | escanear meu pc | faz um escaneamento
+faz: verificar-virus
+botoes: Verificação rápida > verificar-virus | Abrir a Proteção > ir:protecao
+veja: virus-sinais, quarentena, antivirus
+resposta: {protecao}
+
+A verificação rápida olha os lugares onde vírus costuma ficar e leva alguns minutos. Quem procura e remove é o antivírus do Windows; eu faço os pedidos e mostro o resultado.
+
+== quarentena | Quarentena e alarme falso
+tom: apontando
+frases: o que é quarentena | restaurar arquivo da quarentena | o antivírus apagou meu arquivo | falso positivo | bloqueou um programa meu | o windows defender bloqueou um arquivo | alarme falso do antivírus
+frases: o antivírus sumiu com meu programa | o antivírus apagou meu jogo | liberar um arquivo bloqueado pelo antivírus | adicionar exceção no antivírus
+botoes: Abrir a Proteção > ir:protecao
+resposta: A quarentena é um cofre: o arquivo suspeito fica guardado e não consegue rodar.
+
+Na página Proteção você vê o que está lá e pode restaurar, se tiver certeza de que o arquivo é seu e veio de lugar confiável.
+cuidado: Só restaure se souber de onde o arquivo veio. Crack e ativador quase sempre dizem "ignore o antivírus", e é assim que o vírus entra.
+
+== tema | Tema claro e escuro
+tom: apontando
+frases: trocar o tema | tema escuro do clarion | modo claro | mudar a cor do clarion | modo escuro do app
+frases: deixar o clarion claro | colocar o clarion no modo escuro | mudar a aparência do clarion | tema claro
+frases: como deixo o clarion claro
+faz: tema
+botoes: Alternar tema > tema | Abrir configurações > ir:configuracoes
+resposta: Claro! Troco o tema para você.
+
+== ajuda | O que você sabe fazer
+tom: apontando
+frases: o que você sabe fazer | o que você faz | me ajuda | ajuda | como usar o clarion | como funciona o clarion | o que dá para perguntar | tutorial | quais as funções do app | o que o clarion faz | menu | tour | o que você consegue fazer | o que você pode fazer | o que consegue fazer
+frases: o que posso te perguntar | em que você pode me ajudar | quais comandos você entende | para que você serve | como te uso | me mostra o que dá para fazer | não sei por onde começar
+frases: o que da pra te perguntar | o que voce consegue fazer | me fala o que vc faz
+frases: no que você consegue me ajudar | você pode me ajudar com o quê
+botoes: Ver o tour > tour | O que tem no meu PC? > chat:pecas | Meu PC está lento > chat:lento
+resposta: Pode perguntar do seu jeito, com gíria e tudo. Eu entendo de:
+
+• Este PC: peças, temperatura, discos, o que está usando memória
+• Problemas: tela azul, sem som, impressora, não liga, travando
+• Internet: Wi-Fi fraco, ping alto, senha do Wi-Fi
+• Segurança: vírus, golpe, senha, conta invadida
+• Programas, jogos, compras e o que significa cada coisa
+
+E quando o Clarion resolve, eu faço: é só pedir "limpa o PC", "libera a memória" ou "testa a internet".
+
+== clarion-privacidade | Seus dados no Clarion
+frases: você manda meus dados para alguém | o clarion coleta dados | privacidade do clarion | você me espiona | minhas conversas são salvas | o clarion envia informações | alguém vê o que eu escrevo aqui
+frases: alguém lê o que eu te escrevo
+frases: minhas coisas vão para a internet | essa conversa fica guardada | vocês veem meus arquivos | o clarion rouba dados | o clarion é confiável
+frases: vc manda meus dados pra alguem? | alguem le o que eu te escrevo?
+resposta: Nada do que você escreve aqui sai do seu PC. Eu funciono inteira dentro do Clarion, sem internet.
+
+O app usa a internet para coisas como testar a conexão e ver se saiu versão nova, nunca para mandar os seus dados. A conversa some quando o Clarion fecha.
+
+== clarion-preco | O Clarion é grátis?
+frases: esse app é pago | o clarion é grátis | quanto custa o clarion | precisa pagar o clarion | tem versão paga do clarion
+frases: tenho que pagar para usar isso | é de graça | o clarion tem assinatura | quanto custa esse programa
+frases: esse app é pago? | tenho que pagar pra usar isso? | tem que pagar alguma coisa no clarion?
+frases: o clarion é pago?
+resposta: É grátis, sem anúncio e sem versão paga. O código é aberto, e dá para ver tudo no GitHub pelo botão em Configurações.
+botoes: Abrir configurações > ir:configuracoes
+
+== clarion-bandeja | O Clarion perto do relógio
+tom: apontando
+frases: por que o clarion fica aberto | o clarion não fecha | clarion perto do relógio | fechar o clarion de vez | o clarion abre sozinho | clarion na bandeja | tirar o clarion da inicialização | ícone do clarion perto do relógio
+frases: como fecho o clarion de verdade
+frases: o clarion continua rodando depois que fecho | o clarion roda em segundo plano | sair do clarion | desligar o clarion | por que o clarion inicia com o windows
+frases: pq o clarion fica aberto perto do relogio | como fecho o clarion de verdade | o clarion continua rodando depois que fecho
+frases: quero que o clarion pare de rodar no fundo
+tags: bandeja relogio segundo plano
+botoes: Abrir configurações > ir:configuracoes
+resposta: Eu continuo perto do relógio para medir a memória, a conexão e a proteção, e avisar se algo precisar de você.
+
+Para fechar de vez, clique com o botão direito no ícone e escolha Sair. Em Configurações dá para desligar o início com o Windows e a bandeja.
+
+== clarion-atualizar | Atualizar o Clarion
+tom: apontando
+frases: atualizar o clarion | tem versão nova do clarion | qual a versão do clarion | nova versão do app
+frases: está na última versão o clarion | tem atualização do clarion | que versão é essa do clarion | o clarion atualiza sozinho
+frases: ta na ultima versão o clarion?
+botoes: Abrir configurações > ir:configuracoes
+resposta: Em Configurações tem a versão que você usa e o botão "Procurar agora". Eu também procuro uma vez por dia e aviso, mas quem decide instalar é você.
+
+== clarion-desinstalar | Remover o Clarion
+frases: como removo o clarion | desinstalar o clarion | tirar o clarion do pc | apagar o clarion
+frases: como removo o clarion
+botoes: Abrir programas > ir:programas
+resposta: Vou sentir saudade! Procure "Clarion" nos Aplicativos instalados do Windows e desinstale por lá.
+
+Os ajustes de rede que o Clarion fez voltam ao que eram.
+
+== clarion-admin | Por que pede administrador
+frases: por que o clarion pede administrador | clarion como administrador | por que precisa de permissão de administrador | controle de conta de usuário do clarion
+frases: por que o clarion pede permissão | o clarion precisa de administrador
+botoes: Abrir configurações > ir:configuracoes
+resposta: Limpar temporários do Windows, liberar memória e ler a saúde dos discos só funciona com permissão de administrador.
+
+O Windows pergunta uma vez. Depois eu abro sem perguntar de novo, e os sites e arquivos que eu abro continuam sem essa permissão.
+
+== pausar-internet | Pausar a internet de um programa
+tom: apontando
+frases: bloquear a internet de um programa | qual programa está usando minha internet | o que está gastando minha internet | pausar internet de um app | programa consumindo internet
+frases: o que está puxando minha internet | quem está usando minha banda | qual app gasta mais internet | cortar a internet de um programa | consumo de dados por programa
+botoes: Abrir a Conexão > ir:conexao
+resposta: Na página Conexão eu mostro quanto cada programa usa de internet agora, e dá para pausar a internet de um deles sem fechar.
+
+== lixeira | Lixeira
+frases: esvaziar a lixeira | restaurar da lixeira | o que está na lixeira | onde fica a lixeira | tirar arquivo da lixeira
+frases: limpar a lixeira | recuperar da lixeira | a lixeira ocupa espaço
+botoes: Limpar o lixo > limpeza-rapida
+veja: recuperar-arquivo
+resposta: O que eu mando para a Lixeira dá para trazer de volta: abra a Lixeira na área de trabalho, clique com o botão direito no arquivo e escolha Restaurar.
+
+Ela só libera espaço de verdade quando é esvaziada. Eu incluo isso na limpeza, com a sua confirmação.
+
+== busca-clarion | Busca rápida do Clarion
+frases: atalhos do clarion | onde fica a busca | ctrl k | como acho uma função no clarion
+resposta: Aperte Ctrl+K em qualquer tela e escreva o que você quer: "memória", "drivers", "wifi". Ctrl+L faz a limpeza rápida e Ctrl+M libera a memória.
+
+== cache-dev | Cache de programação
+tom: apontando
+frases: limpar o cache do node | limpar cache do npm | cache do pip | cache do nuget | limpar cache do yarn | cache das ferramentas de programação | cache de desenvolvedor | o npm está ocupando muito espaço | limpar cache do python | cache do gradle | cache do cargo | limpar o cache de dev | pacotes de programação ocupando espaço
+tags: npm pip nuget yarn pnpm gradle maven cargo node dotnet
+botoes: Procurar lixo > analisar-lixo | Abrir a Limpeza > ir:limpeza
+veja: limpar, arquivos, programar
+resposta: Na Limpeza eu acho o cache das ferramentas de programação, de npm, Yarn, pip, NuGet, Cargo, Go, VS Code e outras. Você vê a lista e escolhe antes de eu apagar.
+
+Seus projetos não entram: o que sai são pacotes baixados, que a ferramenta baixa de novo quando precisar.
+cuidado: Seus projetos ficam como estão. A próxima instalação de pacotes demora mais e precisa de internet, porque tudo é baixado de novo.
+mais: pnpm, Bun, uv e Gradle ficam de fora de propósito: limpar o cache deles por aqui não libera o espaço de verdade ou pode quebrar a próxima compilação.

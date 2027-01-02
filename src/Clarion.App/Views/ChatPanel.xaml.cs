@@ -35,6 +35,7 @@ public partial class ChatPanel : UserControl
 
     private void OnPanelVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
+        _chat?.SetVisible(Panel.IsVisible);
         if (!Panel.IsVisible)
         {
             return;

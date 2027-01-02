@@ -26,7 +26,7 @@
     <DockPanel Margin="44,34,44,24" MaxWidth="1480">
       <!-- Cabeçalho -->
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,22">
-        <Grid DockPanel.Dock="Right" Width="280" VerticalAlignment="Center">
+        <Grid DockPanel.Dock="Right" Width="230" VerticalAlignment="Center">
           <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="40,11,14,11" AutomationProperties.Name="Buscar programa" />
           <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}"
                      Margin="15,0,0,0" IsHitTestVisible="False" />

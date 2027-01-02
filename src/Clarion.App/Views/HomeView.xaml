@@ -170,7 +170,7 @@
                 </StackPanel>
               </StackPanel>
 
-              <WrapPanel Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+              <WrapPanel Margin="0,0,-12,0" Visibility="{Binding Cleanup.IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                 <Button Content="Ver o que fazer" Style="{StaticResource PrimaryButton}" Margin="0,0,12,8" Command="{Binding Hardware.OpenCommand}"
                         Visibility="{Binding DiskIsFailing, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="Revisar e limpar" Margin="0,0,12,8"

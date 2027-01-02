@@ -65,6 +65,9 @@
   </UserControl.Resources>
 
   <Grid>
+    <!-- A lista ocupa o que sobra da janela. Numa tela baixa não sobraria nada: aí a página rola. -->
+    <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <Border Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="820">
     <DockPanel Margin="44,34,44,24" MaxWidth="1480">
       <!-- Cabeçalho -->
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
@@ -179,7 +182,7 @@
       </Border>
 
       <!-- Filtros -->
-      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" controls:Motion.Reveal="True" Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
+      <DockPanel LastChildFill="False" DockPanel.Dock="Top" Margin="0,0,0,2" controls:Motion.Reveal="True" Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
         <Grid DockPanel.Dock="Right" Width="260" VerticalAlignment="Top">
           <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="40,9,14,9" AutomationProperties.Name="Buscar dispositivo" />
           <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}"
@@ -199,25 +202,26 @@
                          IsChecked="{Binding View, Converter={StaticResource EnumEquals}, ConverterParameter=All}" />
           </StackPanel>
         </Border>
-        <ItemsControl ItemsSource="{Binding Classes}" Focusable="False" Margin="0,2,10,0">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <WrapPanel />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="{x:Type vm:DriverClassChoice}">
-              <Button Style="{StaticResource KindChip}" CommandParameter="{Binding}"
-                      Command="{Binding DataContext.SelectClassCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="{Binding Name}" />
-                  <TextBlock Text="{Binding SizeText}" Opacity="0.7" Margin="8,0,0,0" Visibility="{Binding Key, Converter={StaticResource EmptyToCollapsed}}" />
-                </StackPanel>
-              </Button>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
       </DockPanel>
+      <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Classes}" Focusable="False" Margin="0,0,0,10"
+                    Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:DriverClassChoice}">
+            <Button Style="{StaticResource KindChip}" CommandParameter="{Binding}"
+                    Command="{Binding DataContext.SelectClassCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Text="{Binding SizeText}" Opacity="0.7" Margin="8,0,0,0" Visibility="{Binding Key, Converter={StaticResource EmptyToCollapsed}}" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
 
       <!-- Rodapé -->
       <DockPanel DockPanel.Dock="Bottom" Margin="4,12,4,0" Visibility="{Binding Loaded, Converter={StaticResource BoolToVisibility}}">
@@ -338,6 +342,8 @@
         </Grid>
       </Border>
     </DockPanel>
+    </Border>
+    </ScrollViewer>
 
     <!-- Detalhes -->
     <Grid Visibility="{Binding Details, Converter={StaticResource EmptyToCollapsed}}" d:IsHidden="True">

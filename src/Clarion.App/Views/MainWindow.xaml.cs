@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        FitScreen();
         DataContext = _viewModel = viewModel;
         SizeChanged += (_, e) => ToolTabs.Tag = e.NewSize.Width < TabsFullWidth ? "Compact" : null;
         viewModel.PropertyChanged += (_, e) =>
@@ -33,6 +34,19 @@ public partial class MainWindow : Window
                 }, System.Windows.Threading.DispatcherPriority.Input);
             }
         };
+    }
+
+    /// <summary>
+    /// Num notebook de 1366 x 768, ou Full HD com a escala em 150%, a janela é mais alta que a tela:
+    /// sem isto ela abriria com a barra de título e o menu para fora.
+    /// </summary>
+    private void FitScreen()
+    {
+        var area = SystemParameters.WorkArea;
+        MinWidth = Math.Min(MinWidth, area.Width);
+        MinHeight = Math.Min(MinHeight, area.Height);
+        Width = Math.Min(Width, area.Width);
+        Height = Math.Min(Height, area.Height);
     }
 
     // ---------- Menu lateral: "Ferramentas" com atalho ao passar o mouse ----------

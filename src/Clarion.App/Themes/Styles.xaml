@@ -833,7 +833,7 @@
   </Style>
   <!-- Cartão de escolha do lugar a analisar -->
   <Style x:Key="LocationItem" TargetType="ListBoxItem">
-    <Setter Property="Margin" Value="0,0,10,0" />
+    <Setter Property="Margin" Value="0,0,10,10" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="Template">

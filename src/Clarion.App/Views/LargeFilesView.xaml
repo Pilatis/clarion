@@ -167,7 +167,8 @@
             </Grid>
 
             <!-- Números da leitura -->
-            <UniformGrid Columns="3" Margin="0,0,0,18">
+            <UniformGrid Columns="3" Margin="0,0,0,18"
+                         Visibility="{Binding IsRecycling, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
               <StackPanel>
                 <TextBlock Text="{Binding ReadText}" Style="{StaticResource NumberText}" FontSize="20" />
                 <TextBlock Text="lidos" Style="{StaticResource CaptionText}" />

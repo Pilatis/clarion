@@ -52,6 +52,10 @@ public sealed partial class LargeFilesViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(HasReport))]
     public partial bool Scanned { get; set; }
 
+    /// <summary>Mandando arquivos para a Lixeira: usa o cartão da leitura, sem os números dela.</summary>
+    [ObservableProperty]
+    public partial bool IsRecycling { get; set; }
+
     public bool IsIdle => !IsScanning && !Scanned;
 
     public bool HasReport => !IsScanning && Scanned;
@@ -368,7 +372,7 @@ public sealed partial class LargeFilesViewModel : ObservableObject
     public partial bool StatusIsError { get; set; }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
-    private void RecycleSelected()
+    private async Task RecycleSelectedAsync()
     {
         var chosen = Files.Where(f => f.IsChecked && f.CanRemove).ToList();
         if (chosen.Count == 0)
@@ -388,13 +392,13 @@ public sealed partial class LargeFilesViewModel : ObservableObject
             return;
         }
 
+        var outcome = await SendAsync([.. chosen.Select(f => f.File.Path)]);
         var moved = 0;
         long movedBytes = 0;
         var failed = new List<string>();
-        foreach (var item in chosen)
+        foreach (var (item, went) in chosen.Zip(outcome))
         {
-            // Confere de novo na hora: o arquivo pode ter mudado de lugar desde a análise.
-            if (_guard.CanRemove(item.File.Path) && _recycler.SendToRecycleBin(item.File.Path))
+            if (went)
             {
                 moved++;
                 movedBytes += item.File.Size;
@@ -409,8 +413,9 @@ public sealed partial class LargeFilesViewModel : ObservableObject
 
         StatusText = null;
         StatusIsError = failed.Count > 0;
-        StatusText = failed.Count == 0
+        StatusText = failed.Count == 0 && outcome.Count == chosen.Count
             ? $"{moved} {(moved == 1 ? "arquivo foi" : "arquivos foram")} para a Lixeira ({ByteSize.Format(movedBytes)}). Esvazie a Lixeira na Limpeza para liberar o espaço."
+            : outcome.Count < chosen.Count ? $"Você parou no meio: {moved} foram para a Lixeira ({ByteSize.Format(movedBytes)}) e o resto continua no lugar."
             : $"{moved} foram para a Lixeira. {failed.Count} não puderam sair (em uso ou sem permissão): {string.Join(", ", failed.Take(3))}{(failed.Count > 3 ? "..." : string.Empty)}";
 
         if (CurrentFolder is { } current)
@@ -419,6 +424,58 @@ public sealed partial class LargeFilesViewModel : ObservableObject
         }
 
         TotalBytes = _root?.Size ?? 0;
+    }
+
+    /// <summary>
+    /// Manda um por um, fora da tela: um arquivo de vários gigas pode demorar e a janela não pode congelar.
+    /// Usa o mesmo cartão da leitura, com o botão de cancelar. Devolve se cada um saiu, até onde chegou.
+    /// </summary>
+    private async Task<List<bool>> SendAsync(List<string> paths)
+    {
+        _cancellation = new CancellationTokenSource();
+        var token = _cancellation.Token;
+        StatusText = null;
+        ProgressTitle = "Mandando para a Lixeira";
+        ProgressDetail = PathGuard.FileName(paths[0]);
+        TipText = "Dá para restaurar pela Lixeira até você esvaziá-la.";
+        Percent = 0;
+        EtaText = $"0 de {paths.Count:N0}";
+        IsRecycling = true;
+        IsScanning = true;
+        var progress = new Progress<int>(done =>
+        {
+            Percent = Math.Floor(100.0 * done / paths.Count);
+            EtaText = $"{done:N0} de {paths.Count:N0}";
+            ProgressDetail = done < paths.Count ? PathGuard.FileName(paths[done]) : string.Empty;
+        });
+
+        try
+        {
+            return await OffScreen.RunAsync("Clarion: Lixeira", ApartmentState.STA, () =>
+            {
+                var outcome = new List<bool>(paths.Count);
+                foreach (var path in paths)
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        break;
+                    }
+
+                    // Confere de novo na hora: o arquivo pode ter mudado de lugar desde a análise.
+                    outcome.Add(_guard.CanRemove(path) && _recycler.SendToRecycleBin(path));
+                    ((IProgress<int>)progress).Report(outcome.Count);
+                }
+
+                return outcome;
+            });
+        }
+        finally
+        {
+            IsScanning = false;
+            IsRecycling = false;
+            _cancellation.Dispose();
+            _cancellation = null;
+        }
     }
 
     private bool HasSelection() => SelectedBytes > 0;

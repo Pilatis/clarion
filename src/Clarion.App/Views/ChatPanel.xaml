@@ -9,14 +9,10 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:ChatViewModel}">
   <UserControl.Resources>
-    <!-- Rostinho da Clari desenhado em vetor (leve, para cada mensagem) -->
+    <!-- O rosto da Clari de perto, parado: aparece em cada mensagem e no botão do chat -->
+    <ImageBrush x:Key="ClariFaceBrush" ImageSource="/Assets/Clari/rosto.png" />
     <DataTemplate x:Key="ClariFace">
-      <Grid Width="30" Height="30">
-        <Ellipse Fill="{DynamicResource AccentGradientBrush}" />
-        <Border Width="20" Height="12" CornerRadius="6" Background="#0B0E16" Margin="0,2,0,0" />
-        <Path Data="M10.5,15.5 Q12,13 13.5,15.5 M16.5,15.5 Q18,13 19.5,15.5" Stroke="White" StrokeThickness="1.6"
-              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0.5,0,0" />
-      </Grid>
+      <Ellipse Width="30" Height="30" Fill="{StaticResource ClariFaceBrush}" RenderOptions.BitmapScalingMode="HighQuality" />
     </DataTemplate>
 
     <Storyboard x:Key="BubbleIn">
@@ -267,11 +263,9 @@
               </Ellipse.Triggers>
             </Ellipse>
             <Ellipse Fill="{DynamicResource AccentGradientBrush}" />
-            <Border Width="40" Height="24" CornerRadius="12" Background="#0B0E16" Margin="0,4,0,0" />
-            <Path x:Name="Eyes" Data="M20,33 Q23,28 26,33 M36,33 Q39,28 42,33" Stroke="White" StrokeThickness="2.6"
-                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+            <Ellipse x:Name="Face" Fill="{StaticResource ClariFaceBrush}" RenderOptions.BitmapScalingMode="HighQuality" />
             <TextBlock x:Name="CloseIcon" Text="&#xE711;" Style="{StaticResource IconText}" FontSize="15" Foreground="White"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4,0,0" Visibility="Collapsed" />
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
             <!-- Bolinha de mensagem nova -->
             <Border Width="16" Height="16" CornerRadius="8" Background="{DynamicResource DangerBrush}" BorderBrush="{DynamicResource DialogBrush}"
                     BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0"
@@ -279,7 +273,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Binding="{Binding IsOpen}" Value="True">
-              <Setter TargetName="Eyes" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="Face" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="CloseIcon" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <Trigger Property="IsMouseOver" Value="True">

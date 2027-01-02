@@ -122,7 +122,7 @@
             <TextBlock Text="{Binding AutoCleanText}" Margin="10,0,0,0" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <controls:Mascot Mood="{Binding ClariMood}" Width="88" Height="88" Margin="-12,-14,8,-14"
+        <controls:Mascot Mood="{Binding ClariMood}" Width="88" Height="88" Margin="-12,-14,14,-14"
                          AutomationProperties.Name="Clari" />
         <StackPanel VerticalAlignment="Center">
           <TextBlock Text="{Binding DateText}" Style="{StaticResource EyebrowText}" FontSize="13.5" />

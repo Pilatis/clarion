@@ -10,6 +10,9 @@ public interface IFileSystem
 
     bool FileExists(string path);
 
+    /// <summary>A pasta é um link simbólico ou uma junção, que leva para outro lugar do disco.</summary>
+    bool IsLink(string path);
+
     FileEntry? GetFile(string path);
 
     /// <summary>

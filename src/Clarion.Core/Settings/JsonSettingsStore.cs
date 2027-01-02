@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Clarion.Core.IO;
 
 namespace Clarion.Core.Settings;
 
@@ -18,15 +19,14 @@ public sealed class JsonSettingsStore(string filePath) : ISettingsStore
     {
         try
         {
-            if (!File.Exists(FilePath))
-            {
-                return new AppSettings();
-            }
-
-            using var stream = File.OpenRead(FilePath);
-            return JsonSerializer.Deserialize<AppSettings>(stream, s_options) ?? new AppSettings();
+            return SafeFile.Read(FilePath) is { } text ? JsonSerializer.Deserialize<AppSettings>(text, s_options) ?? new AppSettings() : new AppSettings();
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (JsonException)
+        {
+            SafeFile.KeepBroken(FilePath);
+            return new AppSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return new AppSettings();
         }
@@ -35,19 +35,6 @@ public sealed class JsonSettingsStore(string filePath) : ISettingsStore
     public void Save(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        var directory = Path.GetDirectoryName(FilePath);
-        if (!string.IsNullOrEmpty(directory))
-        {
-            Directory.CreateDirectory(directory);
-        }
-
-        // Escreve num temporário e troca, para não corromper o arquivo se o app fechar no meio.
-        var temp = FilePath + ".tmp";
-        using (var stream = File.Create(temp))
-        {
-            JsonSerializer.Serialize(stream, settings, s_options);
-        }
-
-        File.Move(temp, FilePath, overwrite: true);
+        SafeFile.Write(FilePath, JsonSerializer.Serialize(settings, s_options));
     }
 }

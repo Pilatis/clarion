@@ -42,9 +42,14 @@ public class JsonFileStore<T>(string path)
     {
         try
         {
-            return File.Exists(path) ? JsonSerializer.Deserialize<T>(File.ReadAllText(path), s_options) ?? new T() : new T();
+            return SafeFile.Read(path) is { } text ? JsonSerializer.Deserialize<T>(text, s_options) ?? new T() : new T();
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        catch (JsonException)
+        {
+            SafeFile.KeepBroken(path);
+            return new T();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             return new T();
         }
@@ -54,10 +59,7 @@ public class JsonFileStore<T>(string path)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var temporary = path + ".tmp";
-            File.WriteAllText(temporary, JsonSerializer.Serialize(value, s_options));
-            File.Move(temporary, path, overwrite: true);
+            SafeFile.Write(path, JsonSerializer.Serialize(value, s_options));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

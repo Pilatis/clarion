@@ -1,4 +1,5 @@
 using Clarion.Core.History;
+using Clarion.Core.IO;
 
 namespace Clarion.Core.Tests;
 
@@ -42,11 +43,57 @@ public sealed class CleanupHistoryTests : IDisposable
         var history = new CleanupHistory(null);
         for (var i = 0; i < CleanupHistory.MaxEntries + 20; i++)
         {
-            history.Add(new HistoryEntry(DateTimeOffset.UnixEpoch.AddMinutes(i), HistoryKind.Disco, 1, 1, "x"));
+            history.Add(new HistoryEntry(DateTimeOffset.UnixEpoch.AddDays(i), HistoryKind.Disco, 1, 1, "x"));
         }
 
         Assert.Equal(CleanupHistory.MaxEntries, history.Entries.Count);
-        Assert.Equal(DateTimeOffset.UnixEpoch.AddMinutes(CleanupHistory.MaxEntries + 19), history.Entries[0].When);
+        Assert.Equal(DateTimeOffset.UnixEpoch.AddDays(CleanupHistory.MaxEntries + 19), history.Entries[0].When);
+    }
+
+    [Fact]
+    public void Automatic_memory_cleanings_never_push_disk_cleanings_out()
+    {
+        var history = new CleanupHistory(null);
+        history.Add(Disk(1, 9, 1000));
+        var start = new DateTimeOffset(2026, 12, 1, 10, 0, 0, s_brasilia);
+        const int cleanings = 3000; // uma por minuto: pouco mais de dois dias
+        for (var i = 0; i < cleanings; i++)
+        {
+            history.Add(new HistoryEntry(start.AddMinutes(i), HistoryKind.Memoria, 10, 2, "Automática"));
+        }
+
+        Assert.Equal(1000, history.TotalFreed(HistoryKind.Disco));
+        Assert.Equal(cleanings * 10L, history.TotalFreed(HistoryKind.Memoria));
+        Assert.Equal(cleanings, history.Count(HistoryKind.Memoria));
+        Assert.True(history.Entries.Count <= CleanupHistory.MaxEntries + 1);
+
+        // O gráfico continua certo nos dias que foram resumidos.
+        var days = history.Daily(3, new DateOnly(2026, 12, 3), s_brasilia);
+        Assert.Equal([14L * 60 * 10, 24L * 60 * 10, (cleanings - (38L * 60)) * 10], days.Select(d => d.MemoryBytes));
+        Assert.Equal(start.AddMinutes(cleanings - 1), history.Entries[0].When);
+    }
+
+    [Fact]
+    public void Reads_the_file_of_an_older_version()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "history.json");
+        File.WriteAllText(path, """[{"When":"2026-12-10T09:00:00-03:00","Kind":"Disco","FreedBytes":7,"Items":1,"Origin":"x"}]""");
+
+        Assert.Equal(1, new CleanupHistory(path).Count(HistoryKind.Disco));
+    }
+
+    [Fact]
+    public void Broken_file_is_kept_aside_before_being_replaced()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "history.json");
+        File.WriteAllText(path, "{ isso não é json");
+
+        new CleanupHistory(path).Add(Disk(10, 9, 1));
+
+        Assert.Equal("{ isso não é json", File.ReadAllText(path + SafeFile.BrokenExtension));
+        Assert.Single(new CleanupHistory(path).Entries);
     }
 
     [Fact]

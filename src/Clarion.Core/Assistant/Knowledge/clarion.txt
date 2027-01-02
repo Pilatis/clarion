@@ -451,3 +451,15 @@ Ela só libera espaço de verdade quando é esvaziada. Eu incluo isso na limpeza
 == busca-clarion | Busca rápida do Clarion
 frases: atalhos do clarion | onde fica a busca | ctrl k | como acho uma função no clarion
 resposta: Aperte Ctrl+K em qualquer tela e escreva o que você quer: "memória", "drivers", "wifi". Ctrl+L faz a limpeza rápida e Ctrl+M libera a memória.
+
+== cache-dev | Cache de programação
+tom: apontando
+frases: limpar o cache do node | limpar cache do npm | cache do pip | cache do nuget | limpar cache do yarn | cache das ferramentas de programação | cache de desenvolvedor | o npm está ocupando muito espaço | limpar cache do python | cache do gradle | cache do cargo | limpar o cache de dev | pacotes de programação ocupando espaço
+tags: npm pip nuget yarn pnpm gradle maven cargo node dotnet
+botoes: Procurar lixo > analisar-lixo | Abrir a Limpeza > ir:limpeza
+veja: limpar, arquivos, programar
+resposta: Na Limpeza eu acho o cache das ferramentas de programação, de npm, Yarn, pip, NuGet, Cargo, Go, VS Code e outras. Você vê a lista e escolhe antes de eu apagar.
+
+Seus projetos não entram: o que sai são pacotes baixados, que a ferramenta baixa de novo quando precisar.
+cuidado: Seus projetos ficam como estão. A próxima instalação de pacotes demora mais e precisa de internet, porque tudo é baixado de novo.
+mais: pnpm, Bun, uv e Gradle ficam de fora de propósito: limpar o cache deles por aqui não libera o espaço de verdade ou pode quebrar a próxima compilação.

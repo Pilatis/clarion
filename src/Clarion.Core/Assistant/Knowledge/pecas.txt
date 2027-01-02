@@ -1,0 +1,669 @@
+# Peças, acessórios e compras.
+
+== temperatura | Qual temperatura é normal
+tom: apontando
+frases: qual a temperatura normal do processador | qual temperatura é normal para o processador | temperatura ideal do pc | quantos graus é perigoso | 80 graus é muito | temperatura boa para placa de vídeo | pc superaquecendo | pc esquentando muito
+frases: 90 graus no processador é perigoso | o pc está fervendo | é normal o pc esquentar
+frases: temperatura máxima do processador | meu pc passa de 90 graus | como baixar a temperatura do pc | o processador está muito quente | pc muito quente jogando
+frases: qual temperatura é normal pro processador | 90 graus no processador é perigoso? | pc fervendo, é normal? | qual temperatura é ruim pro pc
+frases: 75 graus jogando é muito?
+botoes: Conferir as peças > conferir-pecas
+veja: limpeza-fisica, pasta-termica, notebook-esquenta
+resposta: {temperaturas}
+
+De referência:
+• Processador: 35 a 55 °C parado, até 85 °C em jogo. Acima de 95 °C é demais.
+• Placa de vídeo: até uns 83 °C em jogo.
+• SSD: até uns 70 °C. HD: até 50 °C.
+passos: 1. Limpe a poeira das entradas e saídas de ar.
+2. Deixe espaço em volta do PC, fora de móvel fechado.
+3. Veja se todas as ventoinhas giram.
+4. Troque a pasta térmica se ela tem mais de 3 anos.
+persiste: Se encosta nos 95 °C logo que liga, o cooler está solto ou parado. Desligue e confira o encaixe antes de usar.
+
+== notebook-esquenta | Notebook esquentando
+tom: preocupada
+frases: meu notebook está esquentando muito | notebook pegando fogo | notebook quente embaixo | o notebook esquenta e fica lento | base com cooler para notebook | notebook superaquecendo
+frases: notebook queimando minha perna | o note fica muito quente | o notebook esquenta quando jogo | usar notebook na cama esquenta
+frases: meu notebook ta pegando fogo | note queimando minha perna
+frases: a parte de baixo do notebook fica fervendo
+botoes: Conferir as peças > conferir-pecas | Ver processos > ir:processos
+veja: temperatura, limpeza-fisica, bateria-dura-pouco
+resposta: {temperatura_avaliacao}
+
+Tire da cama ou do sofá: o tecido tampa a entrada de ar embaixo. Em mesa dura, a temperatura costuma cair bastante.
+passos: 1. Use em mesa dura, com a parte de trás um pouco levantada.
+2. Feche o que está usando muito processador.
+3. Passe ar comprimido nas saídas de ar, com ele desligado.
+4. Com mais de 2 ou 3 anos, leve para limpar por dentro e trocar a pasta térmica.
+
+== limpeza-fisica | Limpar a poeira do PC
+tom: apontando
+frases: como limpo a poeira do gabinete | limpar o pc por dentro | posso usar aspirador no pc | limpar o notebook por dentro | pc cheio de poeira | limpar as ventoinhas | limpeza física do computador
+frases: passar aspirador dentro do pc | tirar o pó do pc | como abro o gabinete para limpar | o pc está imundo por dentro | limpar o cooler
+frases: como limpo a poeira do gabinete | posso usar aspirador pra limpar o pc por dentro | posso passar aspirador dentro do pc | como tiro o pó de dentro do computador
+frases: de quanto em quanto tempo limpo o pó do gabinete
+tags: pincel ar comprimido aspirador
+veja: pasta-termica, temperatura, limpar-tela
+resposta: Ar comprimido em jatos curtos e pincel macio. Aspirador não: ele gera estática e pode queimar peça.
+passos: 1. Desligue, tire da tomada e aperte o botão de ligar uma vez para descarregar.
+2. Encoste a mão em metal para tirar a estática do corpo.
+3. Segure a ventoinha com o dedo enquanto sopra, para ela não disparar.
+4. Limpe filtros, dissipador e fonte por fora. Nunca abra a fonte.
+mais: De 3 em 3 meses nos filtros, e por dentro uma ou duas vezes por ano. Com animal em casa, um pouco mais.
+
+== pasta-termica | Pasta térmica
+tom: apontando
+frases: trocar a pasta térmica | de quanto em quanto tempo troca a pasta térmica | preciso passar pasta térmica | como passar pasta térmica | para que serve a pasta térmica
+frases: a pasta térmica secou | qual pasta térmica comprar | pasta térmica faz diferença
+frases: de quanto em quanto tempo troca a pasta termica | preciso passar pasta termica no cpu?
+frases: preciso trocar a pasta do processador?
+frases: trocar a pasta do processador
+veja: temperatura, cooler
+resposta: Ela leva o calor do processador para o cooler. Troque a cada 2 ou 3 anos, ou sempre que tirar o cooler.
+passos: 1. Limpe a pasta velha com papel e álcool isopropílico.
+2. Coloque uma gota do tamanho de um grão de arroz no centro.
+3. Encaixe o cooler reto e aperte os parafusos em cruz.
+cuidado: Menos é mais: pasta demais escorre. Em notebook, se nunca abriu um, prefira a assistência.
+
+== cooler | Cooler e ventoinhas
+tom: apontando
+frases: o que é cooler | qual cooler comprar | water cooler vale a pena | a ventoinha não gira | o cooler parou de girar | preciso de mais ventoinhas
+frases: a ventoinha parou | trocar o cooler | cooler queimado | ventoinha não roda | air cooler ou water cooler
+veja: temperatura, barulho, pasta-termica
+resposta: O cooler joga fora o calor do processador. O que vem na caixa basta para uso comum; para jogos pesados, um cooler de torre já resolve. Water cooler é mais pelo silêncio e visual.
+
+Ventoinha do processador parada é urgente: desligue e confira o cabo. A da placa de vídeo pode parar sozinha quando está fria, é normal.
+
+== barulho | O PC está fazendo barulho
+tom: preocupada
+frases: a ventoinha está fazendo muito barulho | meu pc faz barulho de avião | pc muito barulhento | ventoinha no máximo | barulho estranho no gabinete | o notebook faz barulho | cooler fazendo barulho
+frases: por que o cooler fica tão alto | o pc parece um avião decolando | ventoinha alta demais
+frases: o pc faz um zumbido | o pc ronca | ventoinha gritando | tem algo vibrando no pc | reduzir o barulho do pc | o notebook fica soprando alto
+frases: a ventoinha ta fazendo um barulho enorme | meu pc faz barulho de avião | pq o cooler fica tao alto | pc ta parecendo um avião decolando | ventoinha ficou louca
+frases: o pc faz um barulhao quando abro jogo
+botoes: Ver processos > ir:processos | Conferir as peças > conferir-pecas
+veja: hd-barulho, limpeza-fisica, top-cpu
+resposta: Barulho de vento é a ventoinha correndo atrás do calor. Veja se algum programa está usando muito processador.
+
+{apps_processador}
+passos: 1. Feche o que está pesando.
+2. Limpe a poeira.
+3. Veja se um cabo encosta na ventoinha.
+4. Aperte os parafusos do gabinete e apoie em lugar firme.
+persiste: Ronco ou chiado constante na mesma ventoinha é rolamento gasto: troque só ela. Se o som é de estalo ou clique, pode ser o HD, e aí tem pressa.
+
+== hd-barulho | HD fazendo estalo
+tom: preocupada
+frases: meu hd está fazendo tec tec | hd fazendo barulho | hd estalando | clique no hd | barulho de clique no disco
+frases: meu hd está arranhando | hd fazendo clique | o disco faz um barulho estranho
+frases: meu hd ta fazendo um tec tec
+frases: ouço uns cliques vindo do hd
+botoes: Conferir as peças > conferir-pecas
+veja: backup, disco-saude, ssd-upgrade
+resposta: Copie o que é importante agora, antes de qualquer teste. Estalo repetido em HD costuma ser defeito mecânico, e ele pode parar de vez.
+
+{disco_saude}
+persiste: Se o HD já não abre, não fique ligando e desligando. Para arquivos importantes, procure uma empresa de recuperação de dados.
+
+== ssd-hd | SSD ou HD?
+tom: apontando
+frases: qual a diferença de ssd para hd | ssd ou hd | ssd é melhor que hd | o que é ssd | o que é hd | vantagens do ssd | o que é nvme | nvme ou sata
+frases: o que muda de um hd para um ssd
+frases: ssd faz tanta diferença assim | vale a pena ssd | o ssd é mais rápido que o hd | qual melhor hd ou ssd
+frases: qual a diferença de ssd pra hd | ssd é melhor que hd mesmo? | o que muda de um hd pra um ssd | ssd faz tanta diferença assim? | qual é mais rapido, hd ou ssd
+frases: pra que serve um ssd
+veja: ssd-upgrade, disco-saude
+resposta: O SSD guarda em chips e é muito mais rápido. O HD usa discos que giram: é lento, mas barato para guardar muita coisa.
+
+{disco_tipo}
+
+O melhor dos dois: Windows e programas no SSD, fotos e vídeos no HD.
+mais: Há dois tipos de SSD. SATA chega a uns 550 MB/s; NVMe, encaixado na placa-mãe (M.2), vai de 2.000 MB/s para cima. Os dois deixam o Windows rápido: a diferença aparece mais ao copiar arquivos grandes.
+
+== ssd-upgrade | Trocar o HD por um SSD
+tom: apontando
+frases: quero trocar meu hd por um ssd | passar o windows do hd para o ssd | colocar um ssd no notebook | instalar ssd | clonar o hd para o ssd | qual ssd comprar | vale a pena colocar ssd | ssd novo
+frases: comprei um ssd como instalo | trocar o hd do notebook por ssd é difícil
+frases: como coloco um ssd | migrar o windows para o ssd | o ssd novo não aparece | quero por um ssd no pc | que ssd cabe no meu notebook | trocar de ssd
+frases: quero trocar meu hd por um ssd | como passo o windows do hd pro ssd novo | comprei um ssd, e agora como instalo | trocar o hd do notebook por ssd é dificil? | vale a pena por ssd em notebook antigo
+frases: qual ssd cabe no meu notebook
+botoes: Ver a configuração > configuracao-pc
+veja: ssd-hd, backup, formatar
+resposta: {disco_tipo}
+
+500 GB é um bom tamanho para Windows e programas. Veja na configuração se a sua placa-mãe aceita M.2 ou se o encaixe é SATA.
+passos: 1. Faça backup.
+2. Ligue o SSD novo (no notebook, com um adaptador USB).
+3. Clone com o programa do fabricante do SSD, ou instale o Windows do zero nele, que fica mais limpo.
+4. Desligue, troque de lugar e escolha o SSD na BIOS.
+5. Só apague o HD depois de usar o SSD por alguns dias.
+
+== mais-ram | Colocar mais memória RAM
+tom: apontando
+frases: vale a pena colocar mais memória ram | 8gb de ram é suficiente | quanta ram eu preciso | aumentar a memória ram | 16gb é suficiente | comprar mais memória | dá para colocar mais memória | 8 ou 16 gb
+frases: preciso de 32gb de ram | dá para pôr mais ram no notebook
+frases: 8 de ram dá para o gasto | 8gb de ram ainda serve | quanto de ram para jogar | dobrar a memória do pc | colocar outro pente de memória | compensa mais ram
+frases: vale a pena colocar mais memoria ram? | 8gb de ram é suficiente hoje em dia? | preciso de 32gb de ram? | da pra por mais ram no meu note | 8 de ram da pro gasto hoje em dia? | quanto de ram é bom pra jogar
+frases: 16 giga de ram ta bom pra hoje?
+botoes: Ver a configuração > configuracao-pc
+veja: ddr, top-memoria, dual-channel
+resposta: Você tem {ram}, com {memoria} em uso agora. {ram_avaliacao} ?? Hoje, 8 GB dá para o básico, 16 GB é o confortável e 32 GB é para vídeo e programas pesados.
+
+{ram_encaixes}
+passos: 1. Veja na configuração o tipo (DDR4 ou DDR5), a velocidade e os encaixes livres.
+2. Compre o mesmo tipo e, se der, a mesma velocidade e tamanho.
+3. Desligue da tomada, encoste em metal e abra.
+4. Encaixe alinhando o corte, até as travas fecharem.
+5. Ligue e confira comigo quanto apareceu.
+cuidado: DDR4 não entra em placa DDR5, e vice-versa. Notebook usa um pente menor (SO-DIMM), e em alguns a memória é soldada e não dá para aumentar.
+
+== ddr | DDR3, DDR4 e DDR5
+frases: diferença entre ddr4 e ddr5 | o que é ddr | ddr4 ou ddr5 | posso misturar memória ram | memória de marcas diferentes | frequência da memória
+frases: ddr4 serve em placa ddr5 | que memória serve na minha placa | misturar pentes de memória
+veja: minha-ram, mais-ram
+resposta: São gerações de memória, e cada placa-mãe aceita só uma. DDR5 é mais nova e rápida, mas a diferença no dia a dia é pequena.
+
+Você usa {ram}.
+
+Misturar marcas pode, desde que seja a mesma geração: todas andam na velocidade da mais lenta.
+
+== dual-channel | Dual channel
+frases: o que é dual channel | dois pentes ou um pente | dual channel vale a pena | melhor 2x8 ou 1x16
+frases: usar dois pentes de memória é melhor | colocar memória em dois canais
+veja: mais-ram, ddr
+resposta: Com dois pentes iguais, o processador conversa com os dois ao mesmo tempo. Dois de 8 GB rendem mais que um de 16 GB, principalmente em jogo e com vídeo integrado.
+
+Encaixe nos lugares que o manual da placa-mãe indica, em geral o 2º e o 4º.
+
+== placa-video | Placa de vídeo
+tom: apontando
+frases: qual placa de vídeo comprar | o que é placa de vídeo | preciso de placa de vídeo | placa de vídeo para jogar | trocar a placa de vídeo | diferença entre placa integrada e dedicada | nvidia ou amd | colocar placa de vídeo no notebook
+frases: preciso de gpu dedicada para editar | qual gpu comprar | placa de vídeo boa e barata | vale a pena trocar a placa de vídeo | rtx ou radeon | preciso de uma placa de vídeo para jogar
+frases: preciso de gpu dedicada pra editar?
+frases: qual placa de video boa pra jogar em full hd
+veja: minha-placa-video, gargalo, fonte
+resposta: A sua hoje é {video}. ?? É ela que desenha os jogos e vídeos na tela.
+
+Para estudo, trabalho e filmes, a integrada basta. Para jogos em Full HD, prefira uma dedicada com 8 GB ou mais.
+passos: 1. Veja se a fonte aguenta: o site da placa diz quantos watts pede.
+2. Meça o espaço no gabinete.
+3. Compare vídeos da placa nos jogos que você joga, com o seu processador.
+4. Ligue o cabo do monitor na placa nova, não na placa-mãe.
+
+== processador | Trocar o processador
+tom: apontando
+frases: qual processador comprar | intel ou amd | trocar o processador | i5 ou ryzen 5 | diferença entre i3 i5 i7 | melhor processador | o que o processador faz
+frases: ryzen ou intel qual pego | melhor marca de processador | trocar o processador vale a pena | i5 ou i7 | intel é melhor que amd
+frases: ryzen ou intel, qual pego
+frases: ryzen 5 é melhor que i5?
+veja: meu-processador, gargalo, compatibilidade
+resposta: O seu é o {processador}.
+
+O número do meio (i3, i5, i7 ou Ryzen 3, 5, 7) é a faixa; a geração pesa tanto quanto. Um i5 novo ganha de um i7 velho. Para quase todo mundo, i5 ou Ryzen 5 recente é o ponto certo.
+
+Intel ou AMD? Os dois são bons: compare preço e teste no que você usa.
+
+== gargalo | Gargalo
+tom: apontando
+frases: o que é gargalo | meu processador segura a placa de vídeo | meu pc tem gargalo | processador fraco para a placa de vídeo | combina esse processador com essa placa
+frases: minha placa de vídeo é demais para o meu processador | processador e placa de vídeo combinam | como evitar gargalo
+frases: meu processador segura a placa de video? | minha placa de video é demais pro meu processador?
+botoes: Abrir a Análise > ir:analise
+veja: fps, placa-video, processador
+resposta: Gargalo é quando uma peça espera a outra. Seu conjunto: {processador} com {video}. ?? Gargalo é quando uma peça espera a outra.
+
+Para medir, jogue com o FPS liberado e olhe o uso. Placa de vídeo perto de 100%: está tudo certo. Placa em 60% e processador no alto: ele está segurando.
+
+Aumentar a resolução ou a qualidade joga o peso para a placa de vídeo e disfarça isso.
+
+== compatibilidade | Peças que combinam
+tom: apontando
+frases: essa peça serve no meu pc | compatibilidade de peças | o que eu posso melhorar no meu pc | qual upgrade fazer | melhorar meu pc | quais peças trocar primeiro | dá para fazer upgrade no notebook
+frases: o que vale a pena melhorar no meu pc | o que trocar primeiro no pc | essa memória funciona no meu pc | dá para dar um upgrade no meu pc | como deixo meu pc melhor sem comprar outro
+frases: que peça eu troco pra melhorar meu pc
+botoes: Ver a configuração > configuracao-pc
+veja: ssd-upgrade, mais-ram, gargalo
+resposta: {disco_tipo}
+
+{ram_avaliacao}
+
+A ordem que mais dá resultado: SSD no lugar do HD, depois memória, depois placa de vídeo se você joga.
+mais: O que precisa bater: o soquete do processador com a placa-mãe, a geração da memória (DDR4 ou DDR5), os watts da fonte e o tamanho da placa de vídeo com o gabinete. Em notebook, em geral só dá para trocar SSD e memória.
+
+== fonte | Fonte de alimentação
+tom: apontando
+frases: qual fonte comprar | minha fonte aguenta | fonte queimada | quantos watts eu preciso | o que é 80 plus | fonte boa para pc
+frases: uma fonte de 500w segura uma rtx 4060 | fonte de 500w é suficiente | que fonte eu preciso | a fonte do pc queimou | fonte genérica é perigosa | quantos watts o pc gasta
+frases: uma fonte de 500w segura uma rtx 4060?
+frases: como sei de quantos watts precisa minha fonte
+veja: nao-liga, reinicia-sozinho, nobreak
+resposta: A fonte é onde não vale economizar: uma ruim queima as outras peças. PC comum vai bem com 400 a 500 W de marca conhecida; com placa de vídeo forte, 650 W ou mais.
+
+"80 Plus" diz que ela desperdiça menos energia. Procure esse selo.
+
+== placa-mae | Placa-mãe
+frases: o que é placa mãe | qual placa mãe comprar | para que serve a placa mãe | placa mãe queimada
+frases: qual placa mãe serve no meu processador | trocar a placa mãe | como sei se a placa mãe queimou
+veja: minha-placa-mae, compatibilidade
+resposta: É a base que liga todas as peças. Ela decide qual processador, qual memória e quantos discos cabem.
+
+A sua é a {placa_mae}.
+
+== notebook-comprar | Qual notebook comprar
+tom: apontando
+frases: qual notebook comprar | qual notebook você recomenda | me ajuda a escolher um notebook | notebook bom para faculdade | notebook para trabalho | notebook bom e barato | o que olhar num notebook | qual computador comprar
+frases: quero comprar um notebook até 3 mil | notebook de 3 mil reais | indica um notebook bom e barato
+frases: vou comprar um notebook | melhor notebook custo benefício | que notebook eu compro | notebook para estudar | notebook para meu filho estudar | notebook para trabalhar | qual configuração de notebook escolher | melhor marca de notebook
+frases: qual notebook vc recomenda pra faculdade | me ajuda a escolher um laptop | quero comprar um notebook ate 3 mil | me indica um note bom e barato | to querendo um notebook pra faculdade de direito
+frases: qual notebook bom pra trabalhar com excel
+veja: pc-gamer, mais-ram, usado
+resposta: Não indico modelo, porque preço e linha mudam toda hora. Mas olhando isto você não erra:
+
+• Memória: 16 GB, ou 8 GB com encaixe para aumentar
+• Disco: SSD de 256 GB no mínimo, 512 GB é melhor
+• Processador: i5 ou Ryzen 5 de geração recente
+• Tela: Full HD (1920 x 1080), de preferência IPS
+mais: Para estudo e escritório, sem placa de vídeo dedicada: fica mais leve e a bateria dura mais. Fuja de 4 GB de memória, de "eMMC" no lugar de SSD e de Celeron, mesmo com preço bom.
+
+== pc-gamer | Montar um PC gamer
+tom: apontando
+frases: quero montar um pc para jogar | montar um pcgamer | quais peças para um computador gamer | pcgamer barato | pc para jogar | configuração para jogos | notebook gamer vale a pena | como montar um pc
+frases: pc para rodar jogos pesados
+frases: quanto custa montar um pc | que peças para um pc gamer | pc ou notebook para jogar | computador para jogar fortnite | montar computador do zero
+frases: quero montar um pc pra jogar | quais peças pra um computador gamer barato | montar pc pra rodar jogos pesados | quero um computador pra jogar, por onde começo
+frases: quanto gasto pra montar um pc gamer
+frases: comprar um pc para jogar | que computador comprar para jogos
+veja: placa-video, fonte, compatibilidade
+resposta: Gaste a maior parte na placa de vídeo. Uma base boa para Full HD:
+
+• Processador: Ryzen 5 ou i5 recente
+• Memória: 16 GB em dois pentes
+• Disco: SSD NVMe de 500 GB ou 1 TB
+• Placa de vídeo: com 8 GB ou mais
+• Fonte: 650 W com selo 80 Plus
+mais: Para gastar menos, comece com um processador de vídeo integrado forte (Ryzen com final G) e coloque a placa depois. Notebook gamer vale se você precisa carregar; pelo mesmo dinheiro, o PC de mesa rende mais e dá para melhorar aos poucos.
+
+== usado | Comprar ou vender PC usado
+tom: apontando
+frases: comprar pc usado | vale a pena notebook usado | vender meu pc | o que olhar em um computador usado | quanto vale meu pc | preparar o pc para vender
+frases: o que conferir antes de comprar notebook de segunda mão | comprar notebook de segunda mão | estou vendendo meu notebook | onde vender meu pc | quanto peço no meu pc
+frases: o que conferir antes de comprar notebook de segunda mao | vou vender meu computador, o que apago
+botoes: Baixar a ficha técnica > ficha-tecnica | Conferir as peças > conferir-pecas
+veja: formatar, disco-saude
+resposta: Para vender, baixe a ficha técnica: ela mostra as peças e passa confiança. Depois restaure o Windows com "Remover tudo".
+
+Para comprar, confira a vida do SSD, a bateria, a temperatura em uso e todas as portas antes de pagar. O Clarion mede as três primeiras.
+
+== bateria-nao-carrega | O notebook não carrega
+tom: preocupada
+frases: o notebook está na tomada mas não carrega | conectado mas não está carregando | a bateria não carrega | o carregador não funciona | bateria parada em 80% | bateria não passa de 80 | não carrega a bateria
+frases: desliga quando tiro da tomada | coloquei o carregador e a bateria não sobe
+frases: o notebook só funciona ligado na tomada | o carregador não carrega | bateria travada em 0% | notebook não carrega | o notebook não reconhece o carregador | bateria detectada não carregando
+frases: o notebook ta na tomada mas nao carrega | conectado, mas não está carregando | tiro da tomada e ele desliga na hora, acho que nao carrega | pluguei o carregador e a bateria nao sobe | meu notebook so funciona ligado na tomada | carregador plugado e diz nao carregando
+frases: o icone mostra tomada mas a porcentagem nao sobe
+veja: minha-bateria, bateria-dura-pouco
+resposta: {bateria}
+
+Se ela para em 60% ou 80%, costuma ser proteção do fabricante, e faz bem à bateria. Dá para mudar no programa da marca.
+passos: 1. Teste outra tomada e veja se a luz do carregador acende.
+2. Desligue, tire o carregador, segure o botão de ligar por 30 segundos e ligue de novo.
+3. Gerenciador de Dispositivos, Baterias, desinstale "Bateria com Método de Controle Compatível com ACPI" e reinicie.
+4. Teste com outro carregador do mesmo modelo e mesma potência.
+cuidado: Bateria estufada é perigo: a base fica alta ou o touchpad levanta. Desligue, não carregue e leve a uma assistência.
+
+== bateria-dura-pouco | A bateria acaba rápido
+tom: apontando
+frases: a bateria acaba muito rápido | a bateria do notebook dura pouco | bateria não dura nem uma hora | aumentar a duração da bateria | economizar bateria | bateria descarregando rápido
+frases: quero que a bateria dure mais | a bateria não aguenta uma hora
+frases: a bateria vai embora rápido | a bateria descarrega sozinha | fazer a bateria durar mais | bateria some em meia hora | a bateria não segura carga | notebook descarrega muito rápido
+frases: a bateria acaba muito rapido | a bateria do note nao dura nem 1 hora | quero que a bateria dure mais | bateria do note nao aguenta 1 hora | bateria vai embora rapidinho | tenho que carregar o notebook toda hora
+frases: em 40 minutos a bateria do notebook acaba
+botoes: Conferir as peças > conferir-pecas | Ver processos > ir:processos
+veja: minha-bateria, energia
+resposta: {bateria}
+
+O que mais gasta é o brilho da tela e o navegador com muitas abas.
+passos: 1. Baixe o brilho.
+2. Ligue a Economia de bateria em Win + A.
+3. Feche o que está usando processador.
+4. Tela de 120 Hz ou mais? Use 60 Hz na bateria.
+mais: Para ela durar mais anos: evite calor e, se fica sempre na tomada, limite a carga em 80% no programa do fabricante. Não precisa descarregar até zero.
+
+== monitor-sem-imagem | Monitor sem sinal
+tom: preocupada
+frases: o monitor fica sem sinal | monitor sem imagem | monitor não liga | aparece no signal | o monitor não dá vídeo | hdmi sem sinal | o monitor fica escrito sem sinal
+frases: o monitor não mostra nada | o monitor não reconhece o pc | tela sem sinal hdmi | entrada não suportada | o monitor não acende | liga a luz do monitor mas sem imagem
+frases: o monitor fica escrito sem sinal
+veja: tela-preta, dois-monitores, cabos-video
+resposta: "Sem sinal" quer dizer que o monitor está bom e não recebe imagem. Quase sempre é cabo ou entrada errada.
+passos: 1. No botão do monitor, escolha a entrada certa (HDMI 1, HDMI 2, DP).
+2. Tire e encaixe o cabo nos dois lados.
+3. Com placa de vídeo, ligue o cabo nela, não na placa-mãe.
+4. Teste outro cabo ou uma TV.
+
+== tela-piscando | A tela fica piscando
+tom: preocupada
+frases: a tela fica piscando | monitor piscando | tela tremendo | riscos na tela | listras na tela | manchas na tela | tela com linhas | pixel morto
+frases: a tela fica tremendo | a tela pisca do nada | apareceu uma linha na tela | uma mancha na tela | pontinho na tela | tela com cores estranhas
+botoes: Abrir drivers > ir:drivers
+veja: placa-video-driver, cabos-video, hertz
+resposta: Teste simples: abra o Gerenciador de Tarefas (Ctrl + Shift + Esc). Se ele pisca junto, é driver de vídeo ou cabo. Se não pisca, é algum programa.
+
+Listras ou manchas que aparecem até na BIOS são defeito da tela ou da placa.
+passos: 1. Troque o cabo.
+2. Atualize ou reverta o driver de vídeo.
+3. Confira a taxa de atualização nas configurações de tela.
+4. Ligue em outra tela: se nela fica bom, o defeito é do monitor.
+
+== tela-quebrada | Tela quebrada
+tom: preocupada
+frases: quebrei a tela do notebook | tela trincada | trocar a tela do notebook | a tela do notebook quebrou | quanto custa trocar a tela
+frases: rachei a tela do notebook | caiu e quebrou a tela | tela rachada | vale a pena trocar a tela
+veja: dois-monitores, backup
+resposta: Dá para usar enquanto isso: ligue em uma TV ou monitor pelo HDMI e aperte Win + P.
+
+A troca compensa se custar menos da metade do valor do notebook. Peça orçamento com o código da tela, que fica atrás dela.
+
+== hertz | Hz do monitor
+tom: apontando
+frases: meu monitor é 144hz mas está em 60 | o que é hz do monitor | mudar a taxa de atualização | colocar o monitor em 144hz | 60hz ou 144hz | ativar 120hz
+frases: como sei quantos hz estou usando | meu monitor não passa de 60hz | diferença de 60 para 144 hz | vale a pena 144hz
+frases: colocar meu monitor em 165 hz | passar o monitor para 240 hz
+frases: meu monitor é 144hz mas ta em 60 | como sei se ta em 144hz | como coloco meu monitor em 165hz
+botoes: Abrir configurações de tela > config:display
+veja: cabos-video, fps
+resposta: Seu monitor agora: {monitor}.
+
+Hz é quantas vezes por segundo a tela muda. O Windows muitas vezes deixa em 60: troque em Tela, Configurações avançadas de tela, "Taxa de atualização".
+persiste: Se 144 não aparece na lista, é o cabo: use DisplayPort ou um HDMI mais novo, ligado na placa de vídeo.
+
+== monitor-comprar | Qual monitor comprar
+tom: apontando
+frases: qual monitor comprar | monitor ips ou va | monitor bom para jogar | tamanho ideal de monitor | full hd ou 4k | monitor curvo vale a pena
+frases: que monitor eu compro | melhor monitor custo benefício | monitor 24 ou 27 | monitor para trabalhar | vale a pena monitor 4k
+frases: vale pagar mais num monitor 4k?
+veja: hertz, cabos-video
+resposta: • Trabalho: IPS, 24 polegadas em Full HD ou 27 em QHD
+• Jogo competitivo: 144 Hz ou mais
+• Filmes: VA tem o preto mais escuro
+
+Evite 27 polegadas em Full HD se você lê muito: as letras ficam serrilhadas.
+
+== cabos-video | HDMI, DisplayPort e USB-C
+frases: diferença entre hdmi e displayport | hdmi ou displayport | qual cabo usar no monitor | o que é displayport | adaptador vga para hdmi
+frases: que cabo liga o pc no monitor | não tem hdmi no meu pc | hdmi ou dp para 144hz | adaptador usb c para hdmi | cabo vga
+veja: hertz, monitor-sem-imagem
+resposta: Os dois levam imagem e som. Para jogar em muitos Hz, o DisplayPort é o mais garantido. Para TV, HDMI.
+
+VGA é antigo e não leva som. USB-C só passa imagem se a porta do notebook tiver essa função.
+
+== tv-hdmi | PC na TV
+tom: apontando
+frases: ligar o pc na tv | notebook na tv sem fio | a tv não mostra o pc | som do pc na tv | usar a tv como monitor | transmitir a tela para a tv
+frases: passar o pc para a tv | colocar o notebook na televisão | assistir na tv pelo pc | como mando a tela para a tv
+botoes: Abrir configurações de tela > config:display
+veja: dois-monitores, sem-som
+resposta: Com cabo HDMI: ligue, escolha a entrada na TV e aperte Win + P. Sem fio: Win + K e escolha a TV, se ela aceitar Miracast.
+
+Som não saiu na TV? Clique no volume e troque a saída para a TV.
+
+== teclado-nao-funciona | Teclado não funciona
+tom: apontando
+frases: o teclado não funciona | algumas teclas não funcionam | o teclado do notebook parou | tecla travada | tecla não responde | teclado parou de funcionar | o teclado digita sozinho | teclado sem fio não conecta
+frases: a tecla espaço não pega | uma tecla não funciona | o teclado morreu
+frases: uma tecla parou | o teclado não digita | meu teclado não escreve | a tecla enter não funciona | o teclado não responde | tecla grudada | teclado falhando
+frases: algumas teclas do teclado pararam de funcionar | o teclado do notebook parou do nada | a tecla espaço nao pega | meu teclado morreu | a letra a do teclado nao sai
+frases: meia duzia de teclas nao responde
+tags: tecla teclas
+veja: teclado-trocado, liquido, usb-nao-reconhece
+resposta: Precisa escrever agora? Win + Ctrl + O abre um teclado na tela.
+passos: 1. USB: troque de porta. Sem fio: troque a pilha.
+2. Reinicie o PC.
+3. Teste na BIOS ou em outro PC. Se funciona lá, é driver; se não, é defeito.
+4. Gerenciador de Dispositivos, Teclados, desinstale e reinicie: ele volta sozinho.
+5. Só algumas teclas? Ar comprimido embaixo delas.
+persiste: Se digita sozinho ou várias teclas falham juntas, pode ter sido líquido ou desgaste. Teclado de notebook se troca inteiro, e um USB resolve enquanto isso.
+
+== liquido | Caiu líquido no PC
+tom: preocupada
+frases: derrubei café no notebook | caiu água no meu teclado | molhei o notebook | derramei líquido no computador | caiu suco no teclado | notebook molhado
+frases: virou suco em cima do notebook | entornei bebida no teclado | o notebook pegou chuva
+frases: deixei cair água no pc | molhou o notebook o que faço | caiu refrigerante no teclado | notebook pegou água
+frases: derrubei café no notebook | caiu agua no meu teclado | meu filho virou suco em cima do notebook | entornei cerveja no teclado do notebook | caiu coca cola no note, socorro
+frases: meu gato derrubou agua no computador
+veja: teclado-nao-funciona, backup
+resposta: Desligue agora, segurando o botão, e tire da tomada. Não ligue para testar: é ligar molhado que queima.
+passos: 1. Desligue e tire carregador, cabos e bateria, se ela sair.
+2. Vire de cabeça para baixo, aberto em "V", sobre uma toalha.
+3. Seque o que alcançar. Nada de secador quente nem arroz.
+4. Espere pelo menos 48 horas.
+5. Com café, suco ou refrigerante, leve para limpar por dentro antes de ligar: o açúcar corrói.
+mais: Teclado USB é mais simples: desconecte, lave com um pouco de água, seque por dois dias e teste.
+
+== mouse-nao-funciona | Mouse não funciona
+tom: apontando
+frases: o mouse parou de funcionar | o mouse não mexe | a setinha do mouse não se mexe | o cursor sumiu | o mouse está travando | mouse sem fio não funciona | o mouse não responde | mouse lento
+frases: o ponteiro do mouse trava | mouse pulando na tela
+frases: a setinha sumiu | o mouse não anda | mouse falhando | mouse parado | o mouse não clica | o mouse não conecta | o mouse trava
+frases: o mouse parou de mexer | a setinha do mouse nao se mexe | o ponteiro do mouse trava | mouse travando e pulando | mouse sem fio nao conecta
+frases: mouse novo nao é reconhecido
+botoes: Abrir ajustes do mouse > config:mousetouchpad
+veja: mouse-clique-duplo, touchpad, usb-nao-reconhece
+resposta: Dá para se virar sem ele: Tab anda, Enter confirma e a tecla Win abre o menu.
+passos: 1. Troque a porta USB. Sem fio: troque a pilha e tire e coloque o receptor.
+2. Limpe o sensor embaixo e teste sobre um papel: vidro e mesa brilhante confundem ele.
+3. Reinicie.
+4. Teste em outro PC para saber se é defeito.
+
+== mouse-clique-duplo | O mouse clica duas vezes
+tom: apontando
+frases: meu mouse clica duas vezes sozinho | mouse com clique duplo | o clique do mouse falha | o botão do mouse não segura | mouse clicando sozinho
+frases: mouse dando dois cliques | clico uma vez e abre duas | o mouse solta quando arrasto
+frases: meu mouse clica duas vezes sozinho
+botoes: Abrir ajustes do mouse > config:mousetouchpad
+veja: mouse-nao-funciona
+resposta: É o botão gasto por dentro, defeito comum em mouse com uso. Não é vírus nem Windows.
+
+Ar comprimido na fresta do botão às vezes dá uma sobrevida, mas o certo é trocar o mouse. Veja a garantia: muitas marcas dão um ano ou mais.
+
+== touchpad | Touchpad do notebook
+tom: apontando
+frases: o touchpad do notebook não funciona | touchpad não responde | desativar o touchpad | o touchpad parou | rolar com dois dedos não funciona
+frases: o quadrado de mexer o mouse do notebook parou | desligar o touchpad | mouse do notebook não funciona
+frases: o mouse do notebook não mexe | o touchpad não clica | habilitar o touchpad | o painel de toque não funciona | desabilitar o touchpad quando uso mouse
+frases: o touchpad do notebook nao responde | aquele quadrado de mexer o mouse do note parou | como desligo o touchpad
+frases: nao consigo rolar a pagina com o touchpad
+botoes: Abrir ajustes do touchpad > config:devices-touchpad
+veja: mouse-nao-funciona
+resposta: Quase sempre foi desligado sem querer: procure uma tecla F com o desenho do touchpad e aperte junto com Fn.
+persiste: Veja se está ligado nos ajustes do touchpad. Depois instale o driver dele pelo site do fabricante do notebook. Se ele está levantado ou duro, pode ser a bateria estufada: desligue e leve à assistência.
+
+== usb-nao-reconhece | USB ou pendrive não reconhecido
+tom: apontando
+frases: o pc não reconhece meu pendrive | o pc não está lendo o pendrive | dispositivo usb não reconhecido | o hd externo não aparece | usb não funciona | conecto o hd externo e não aparece nada | a porta usb parou | cartão de memória não aparece
+frases: coloquei o pendrive e nada | pendrive não aparece | o pc não acha o hd externo
+frases: porta usb da frente não funciona | as entradas usb não funcionam | o pendrive não abre | espeto o pendrive e nada acontece | não acha meu pendrive | o pc não lê o cartão de memória | usb parou de funcionar
+frases: o pc nao ta lendo meu pendrive | conecto o hd externo e nao aparece nada | espetei o pendrive e nada | hd externo nao aparece no meu computador | porta usb da frente nao funciona | enfio o pen drive e o windows nao mostra
+frases: conectei o hd externo e nao acontece nada
+veja: pendrive-formatar, particionar, recuperar-arquivo
+resposta: Teste em outra porta, de preferência atrás do gabinete, e em outro PC. Isso já diz se o problema é do PC ou do pendrive.
+passos: 1. Troque a porta e o cabo, sem usar hub.
+2. Abra o Gerenciamento de Disco (botão direito no Iniciar). Se ele aparece lá sem letra, botão direito, "Alterar letra de unidade".
+3. Gerenciador de Dispositivos, Controladores USB, desinstale o que tiver alerta e reinicie.
+4. HD externo grande pode precisar de mais energia: use a fonte dele ou uma porta direta.
+persiste: Se não aparece em nenhum PC, o defeito é dele. Não formate se tem arquivo importante: tente recuperar primeiro.
+
+== pendrive-formatar | O pendrive pede para formatar
+tom: preocupada
+frases: meu pendrive pede para formatar | formatar o pendrive | pendrive protegido contra gravação | pendrive corrompido | formatar o hd externo | fat32 exfat ou ntfs
+frases: o pendrive não deixa gravar | pendrive com defeito | zerar um pendrive | limpar um pendrive | disco protegido contra gravação | qual formato usar no pendrive
+frases: meu pendrive pede pra formatar | meu pendrive ta protegido contra gravação
+frases: como limpo um pendrive todo
+veja: recuperar-arquivo, usb-nao-reconhece
+resposta: Tem arquivo importante nele? Então cancele. Formatar apaga tudo: recupere primeiro com o Recuva ou parecido.
+
+Se pode apagar: botão direito no pendrive, Formatar, exFAT, Iniciar.
+mais: exFAT funciona em Windows, Mac e TV nova, com arquivo de qualquer tamanho. FAT32 é para aparelho antigo e não aceita arquivo maior que 4 GB. NTFS é o melhor para disco só do Windows.
+
+== sem-som | O PC está sem som
+tom: apontando
+frases: o pc está sem som | não sai som nenhum | fiquei sem áudio do nada | as caixas de som não funcionam | o som parou | sem som no notebook | som muito baixo | som chiando | o vídeo não tem som | nenhum dispositivo de áudio
+frases: youtube sem som | as caixas de som estão mudas | não escuto nada nos vídeos | não sai áudio
+frases: vídeo do youtube está mudo | não escuto nada no pc | o áudio não funciona | o volume está no máximo e não sai nada | cadê o som | o pc ficou mudo | som falhando | a caixinha de som não toca | alto falante do notebook não funciona
+frases: nao sai som nenhum do pc | fiquei sem audio do nada | as caixinhas de som nao funcionam | youtube sem som | as caixas de som tao mudas | nao escuto nada nos videos | meu video do youtube ta mudo | caixinha conectada mas ta muda
+frases: o som sumiu depois que atualizei
+botoes: Abrir configurações de Som > config:sound | Abrir drivers > ir:drivers
+veja: fone, tv-hdmi
+resposta: Clique no volume perto do relógio e veja qual saída está escolhida. É comum o Windows trocar sozinho para o monitor ou a TV.
+passos: 1. Escolha a saída certa e tire do mudo.
+2. Confira o cabo: no PC de mesa, é a entrada verde atrás.
+3. Veja se só um programa está mudo, no Mixer de volume.
+4. Configurações, Sistema, Solução de problemas, Áudio, Executar.
+5. Reinicie.
+persiste: Gerenciador de Dispositivos, Controladores de som, desinstale o de áudio e reinicie. Se não voltar, baixe o driver de som no site do fabricante do PC.
+
+== microfone | O microfone não funciona
+tom: apontando
+frases: meu microfone não funciona | ninguém me escuta na chamada | o microfone está mudo no discord | microfone muito baixo | não consigo gravar áudio | o microfone do fone não funciona | ninguém me ouve no meet
+frases: o pessoal não me ouve | meu microfone está baixo | não me escutam no discord
+frases: na chamada falam que minha voz não sai | minha voz não sai | o pc não capta minha voz | mic não funciona | falo e ninguém escuta | minha voz está abafada | testar o microfone | eco no microfone
+frases: na chamada dizem que não sai minha voz
+frases: ninguem me escuta na chamada | meu mic ta mudo no discord | o pessoal do discord nao me ouve | meu mic ta muito baixo | na call falam que minha voz nao sai | to falando na reuniao e ninguem ouve
+frases: ninguem escuta minha voz no discord
+botoes: Abrir permissão do microfone > config:privacy-microphone | Abrir configurações de Som > config:sound
+veja: fone, webcam, discord
+resposta: Dois motivos respondem por quase tudo: o Windows não dá permissão ou o programa está usando outro microfone.
+passos: 1. Ligue a permissão do microfone, inclusive para "aplicativos da área de trabalho".
+2. Em Som, Entrada, escolha o microfone certo e fale: a barrinha tem que mexer.
+3. No programa da chamada, escolha o mesmo microfone.
+4. Veja se o fone tem botão de mudo no fio.
+persiste: Fone com um plugue só em PC de mesa precisa de um adaptador P2 em "Y", senão o microfone não chega.
+
+== webcam | A câmera não funciona
+tom: apontando
+frases: minha câmera não funciona | a câmera não abre no meet | a câmera do notebook fica preta | webcam não aparece | câmera não encontrada | a imagem da câmera está ruim | câmera do zoom não liga
+frases: ligar a câmera do notebook | a webcam está preta
+frases: câmera aparece tudo preto na reunião | a câmera não liga | usar o celular como webcam | minha imagem não aparece na chamada | a câmera não funciona no zoom | câmera escura | instalar a webcam
+frases: minha camera nao abre no meet | a câmera do notebook fica preta | como ligo a camera do notebook | a webcam ta toda preta | camera aparece tudo preto na reunião | zoom nao encontra minha camera
+frases: como testo minha camera
+botoes: Abrir permissão da câmera > config:privacy-webcam
+veja: microfone, webcam-espiao, reuniao
+resposta: Imagem toda preta quase sempre é a tampinha fechada ou a tecla de câmera do notebook. Olhe isso primeiro.
+passos: 1. Abra a tampinha e aperte a tecla F com desenho de câmera.
+2. Ligue a permissão da câmera.
+3. Feche outros programas de vídeo: só um usa a câmera por vez.
+4. No navegador, clique no cadeado do site e permita a câmera.
+5. Teste no aplicativo Câmera do Windows.
+
+== fone | Fone de ouvido
+tom: apontando
+frases: o fone bluetooth conecta mas não toca | o fone não funciona no pc | fone só toca de um lado | som ruim no fone bluetooth | fone de ouvido não reconhece | conectar airpods no pc | headset não funciona
+frases: o headset só sai som de um lado | fone com um lado mudo
+frases: fone novo não funciona quando plugo no pc | plugo o fone e o som sai na caixa | fone sem som | o fone não sai som no pc | um lado do fone parou | fone com chiado | o pc não reconhece o fone
+frases: o fone bluetooth conecta mas nao toca | headset so sai som de um lado | fone novo nao funciona quando pluga no pc | so ouço de um lado do headset
+frases: pluguei o fone e continua saindo pela caixa
+botoes: Abrir configurações de Som > config:sound | Abrir Bluetooth > config:bluetooth
+veja: bluetooth, microfone, sem-som
+resposta: Conectou e não toca? Clique no volume e escolha o fone como saída.
+
+Som abafado no Bluetooth acontece quando o microfone dele está em uso. Escolha outro microfone para a chamada e a qualidade volta.
+passos: 1. Escolha o fone na saída de som.
+2. Remova o fone do Bluetooth e pareie de novo.
+3. Veja se ele não está conectado no celular.
+4. Só um lado toca: teste no celular. Se for igual, é defeito do fone.
+
+== bluetooth | Bluetooth
+tom: apontando
+frases: o bluetooth não funciona | não acho o bluetooth no notebook | ligar o bluetooth | o bluetooth sumiu | bluetooth não conecta | meu pc tem bluetooth | parear um aparelho | colocar bluetooth no pc
+frases: conectar coisas por bluetooth | não consigo parear | parear caixa de som
+frases: sumiu a opção de bluetooth | conectar fone bluetooth no pc | não acha meu fone bluetooth | como ativo o bluetooth | adaptador bluetooth | o bluetooth não liga
+frases: nao acha o bluetooth no meu note | como conecto coisas por bluetooth | nao consigo parear a caixinha | sumiu a opção de bluetooth
+frases: como conecto meu fone sem fio no note
+frases: conectar fone sem fio no notebook
+botoes: Abrir Bluetooth > config:bluetooth | Abrir drivers > ir:drivers
+veja: fone, celular-pc
+resposta: Win + A mostra o botão do Bluetooth. Se ele não existe ali, o PC não tem ou está sem driver.
+
+PC de mesa muitas vezes não tem: um adaptador USB resolve e é barato.
+passos: 1. Ligue o Bluetooth e coloque o aparelho em modo de parear.
+2. "Adicionar dispositivo" e escolha o nome dele.
+3. Não conecta? Remova da lista e pareie de novo.
+4. Sumiu do nada? Desligue o PC de verdade (Shift + Desligar), espere um minuto e ligue.
+
+== impressora | A impressora não imprime
+tom: apontando
+frases: a impressora não imprime | a impressora aparece offline | não consigo imprimir | instalar impressora | impressora não conecta no wifi | fila de impressão travada | a impressora não aparece no pc | não consigo imprimir pelo wifi | imprimindo folha em branco
+frases: mandei imprimir e ficou na fila | a impressora não está imprimindo | a impressora não quer imprimir
+frases: papel sai em branco da impressora | impressora não funciona | como conecto a impressora | adicionar impressora | o pc não acha a impressora | impressora manchando | impressora sem tinta | cancelar impressão | impressora travada
+frases: a impressora nao imprime nada | impressora aparece offline | nao consigo imprimir pelo wifi | a epson nao ta imprimindo | mandei imprimir e ficou preso na fila | minha hp nao quer imprimir | papel sai em branco da impressora | como instalo a impressora nova
+frases: a impressora diz que ta sem conexão
+botoes: Abrir Impressoras > config:printers
+veja: escanear
+resposta: Desligue a impressora da tomada por 30 segundos e ligue de novo. Com Wi-Fi, ela precisa estar na mesma rede do PC.
+passos: 1. Confira papel, tinta e luz de erro.
+2. Abra Impressoras, entre na sua e limpe a fila.
+3. Ainda offline? Remova a impressora e adicione de novo.
+4. Instale o driver pelo site da marca.
+persiste: Fila presa: Win + R, services.msc, "Spooler de Impressão", Reiniciar. Folha em branco é cabeça entupida: rode a limpeza pelo programa da impressora, uma ou duas vezes.
+
+== escanear | Escanear um documento
+tom: apontando
+frases: como escanear um documento | digitalizar documento | scanner não funciona | escanear com o celular | passar papel para pdf
+frases: passar documento para o computador | como digitalizo um papel | o scanner não aparece
+botoes: Abrir Impressoras > config:printers
+veja: pdf-juntar, impressora
+resposta: Com multifuncional, use o aplicativo "Scanner" da Microsoft Store. Sem scanner, o celular resolve: no Android, o Google Drive tem "Digitalizar"; no iPhone, o app Notas. Os dois salvam em PDF.
+
+== controle | Controle de videogame no PC
+tom: apontando
+frases: conectar controle no pc | controle de ps4 no pc | controle de xbox no pc | o controle não funciona no jogo | joystick no pc | controle de ps5 no pc
+frases: ligar o controle do playstation no pc | o controle não conecta no pc | usar controle para jogar no pc
+frases: meu controle de xbox nao é reconhecido
+botoes: Abrir Bluetooth > config:bluetooth
+veja: bluetooth
+resposta: O de Xbox funciona direto, por cabo ou Bluetooth. Para o de PlayStation, jogue pela Steam e ligue o suporte em Configurações, Controle. Fora da Steam, use o DS4Windows.
+
+== nobreak | Nobreak, filtro de linha e raio
+tom: apontando
+frases: preciso de nobreak | filtro de linha protege | proteger o pc de raio | caiu a luz e o pc desligou | nobreak ou estabilizador | queda de energia queima o pc
+frases: protejo o pc da queda de luz | vale a pena nobreak | raio queimou meu pc | posso deixar na tomada com chuva
+veja: fonte, backup
+resposta: O nobreak dá alguns minutos para salvar e desligar. Estabilizador não ajuda PC atual, pode dispensar. Um DPS ou bom filtro de linha protege de picos.
+
+Em temporal, tire da tomada, e o cabo da internet também. É a única proteção certa contra raio.
+
+== hd-externo | HD externo
+tom: apontando
+frases: qual hd externo comprar | hd externo ou nuvem | ssd externo vale a pena | quanto tempo dura um hd externo | cuidados com hd externo
+frases: hd externo bom | onde guardo muitos arquivos | hd externo para backup
+veja: backup, usb-nao-reconhece
+resposta: Para guardar cópia, HD externo: barato e grande. Para levar na mochila ou editar direto dele, SSD externo, que é rápido e aguenta queda.
+
+Use "Remover hardware com segurança" antes de puxar o cabo e não mexa nele ligado.
+
+== limpar-tela | Limpar tela e teclado
+tom: apontando
+frases: como limpar a tela do notebook | limpar o monitor | limpar o teclado | posso passar álcool na tela | produto para limpar tela
+frases: limpar a tela do monitor | tela suja de dedo | limpar o teclado por dentro | o que passar na tela do notebook
+veja: limpeza-fisica
+resposta: Tela: pano de microfibra seco ou com um pouquinho de água. Nada de álcool comum, limpa-vidro ou papel: eles riscam e mancham.
+
+Teclado: vire, sacuda e use ar comprimido. Nas teclas, pano úmido com álcool isopropílico, com o PC desligado.
+
+== overclock | Overclock
+tom: preocupada
+frases: o que é overclock | fazer overclock | vale a pena overclock | overclock queima | ativar xmp | aumentar a velocidade do processador
+frases: dar overclock no processador | overclock é perigoso | forçar mais o processador
+veja: temperatura, fps
+resposta: É fazer a peça correr acima do padrão. Ganha pouco, esquenta mais e pode travar. Hoje as peças já aceleram sozinhas.
+
+O que vale: ligar o XMP ou EXPO na BIOS, que põe a memória na velocidade que está escrita na caixa.
+
+== usb-tipos | Tipos de USB
+frases: diferença entre usb 2 e usb 3 | o que é usb c | tipos de usb | a porta usb azul | usb 3.0
+frases: qual usb é mais rápido | usb c serve para quê | usb 2.0 ou 3.0
+veja: usb-nao-reconhece, hd-externo
+resposta: USB 2.0 é lento (uns 40 MB/s na prática) e bom para mouse e teclado. USB 3, muitas vezes azul, é dez vezes mais rápido: use para HD externo e pendrive.
+
+USB-C é só o formato do encaixe. A velocidade depende da porta e do cabo.

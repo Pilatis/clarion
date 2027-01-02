@@ -1,0 +1,359 @@
+# Programas, jogos, documentos e celular.
+
+== office-gratis | Word e Excel de graça
+tom: apontando
+frases: tem word de graça | alternativa gratuita para o excel | office grátis | baixar o word grátis | preciso do excel e não quero pagar | abrir arquivo docx sem word | powerpoint grátis | libreoffice
+frases: excel sem pagar | alternativa de graça para o word
+frases: não tenho dinheiro para o office o que uso | word sem pagar | excel de graça | preciso de word | office online | substituto do office | programa para fazer trabalho da escola
+frases: tem word de graça? | alternativa gratuita pro excel | quero excel sem pagar | existe alternativa de graça pro word | nao tenho dinheiro pro office, o que uso | abrir docx sem ter o word
+frases: tem alternativa gratis pro powerpoint?
+veja: cracks, excel
+resposta: Tem, e dentro da lei:
+• office.com: Word, Excel e PowerPoint no navegador, com conta Microsoft
+• Google Docs e Planilhas
+• LibreOffice: instala no PC e funciona sem internet
+
+Todos abrem e salvam nos formatos do Office. Estudante e professor podem ganhar o pacote pelo e-mail da escola.
+
+== excel | Dicas de Excel
+tom: apontando
+frases: como somar no excel | fórmulas do excel | ajuda com excel | procv | fazer uma planilha | como fazer porcentagem no excel | congelar linha no excel
+frases: como faço porcentagem na planilha | somar uma coluna | fórmula de média | ordenar no excel | não sei mexer no excel | fazer gráfico no excel | controle de gastos na planilha
+frases: formula pra somar no excel | como faço porcentagem na planilha | como faz soma automatica na planilha
+frases: como somo uma coluna inteira
+frases: calculo de uma coluna inteira no excel
+veja: office-gratis
+resposta: As que resolvem quase tudo:
+• =SOMA(A1:A10)
+• =MÉDIA(A1:A10)
+• =SE(A1>=7;"Passou";"Não passou")
+• =PROCX(valor;onde procurar;o que trazer)
+• =A1*10% para porcentagem
+
+Ctrl + T transforma os dados em tabela, com filtro e cores.
+
+== word-recuperar | Recuperar documento não salvo
+tom: apontando
+frases: fechei o word sem salvar | recuperar documento do word | o word fechou e perdi tudo | recuperar planilha não salva | o excel travou e não salvei | perdi meu trabalho do word
+frases: acabou a luz e perdi o documento do word | o word fechou sozinho
+frases: travou o word e não tinha salvado | esqueci de salvar o documento | perdi meu tcc | o pc desligou e não salvei
+frases: fechei o word sem salvar | acabou a luz e perdi o documento do word | word fechou sozinho e perdi o trabalho | travou o word e nao tinha salvado
+frases: a luz caiu e eu nao tinha salvado o trabalho
+frases: a luz acabou antes de eu salvar o trabalho
+veja: recuperar-arquivo, backup
+resposta: Abra o Word de novo: muitas vezes ele mostra a versão recuperada do lado.
+passos: 1. Arquivo, Informações, Gerenciar Documento, "Recuperar Documentos Não Salvos". No Excel é igual.
+2. Abra o mais recente e salve na hora.
+3. Nada? Procure por *.asd e *.wbk no Explorador.
+mais: Para não acontecer mais, salve no OneDrive e ligue o "Salvamento Automático" no canto de cima.
+
+== pdf-editar | Editar um PDF
+tom: apontando
+frases: como edito um pdf | editar pdf grátis | assinar um pdf | escrever em cima de um pdf | preencher um pdf | transformar pdf em word | tirar senha de pdf
+frases: assinar um documento pdf | escrever dentro do pdf
+frases: mudar o texto de um pdf | assinar contrato em pdf | converter pdf para word | tirar a senha de um pdf
+frases: como edito um pdf | preciso assinar um pdf | como escrevo dentro de um pdf | tem como mexer no texto do pdf
+frases: preciso preencher um formulario em pdf
+veja: pdf-juntar, converter-arquivo
+resposta: Para assinar, marcar e preencher, abra no Edge: ele tem caneta e texto. Para mudar o que está escrito, abra o PDF no Word, que converte em documento.
+
+Sites como iLovePDF também fazem, mas não mande por eles documento pessoal ou contrato.
+
+== pdf-juntar | Juntar ou dividir PDF
+tom: apontando
+frases: juntar vários pdf em um só | unir arquivos pdf | dividir um pdf | separar páginas do pdf | transformar fotos em pdf | diminuir o tamanho do pdf | salvar como pdf
+frases: colocar 3 pdfs em um arquivo só | unir pdfs
+frases: pdf muito pesado como diminuo | comprimir pdf | tirar uma página do pdf | foto para pdf | criar um pdf | salvar o word em pdf
+frases: quero juntar varios pdf num so | unir arquivos pdf | como coloco 3 pdfs em um arquivo so | unir pdfs | pdf muito pesado como diminuo | transformar varias fotos em um pdf
+frases: como junto dois pdf
+veja: pdf-editar
+resposta: O PDF24 Creator é grátis e faz tudo no próprio PC: junta, divide, comprime.
+
+Fotos em um PDF: selecione todas, botão direito, Imprimir, "Microsoft Print to PDF".
+
+== converter-arquivo | Converter arquivos
+tom: apontando
+frases: converter vídeo para mp3 | converter imagem para jpg | mudar o formato de um arquivo | abrir arquivo heic | converter webp em png | converter mp4 | a foto do iphone não abre no pc
+frases: passar um vídeo do youtube para mp3
+frases: baixar música do youtube | transformar o formato da foto | foto heic não abre | programa para converter vídeo | extrair o som de um vídeo
+frases: transformar video em mp3 | quero passar um video do youtube pra mp3 | como baixo so o audio de um video
+veja: extensao, pdf-editar
+resposta: Imagem: abra no Paint e use "Salvar como". Vídeo e áudio: HandBrake ou VLC, que são grátis.
+
+Foto do iPhone (HEIC) não abre? Instale "Extensões de Imagem HEIF" na Microsoft Store.
+
+== editar-foto | Editar fotos
+tom: apontando
+frases: programa para editar foto | photoshop grátis | tirar o fundo de uma imagem | editar imagem | alternativa ao photoshop | redimensionar uma imagem | diminuir o tamanho da foto
+frases: melhor editor de foto | recortar uma foto | tirar alguém da foto | fazer montagem | canva | diminuir o peso da foto
+frases: remover fundo de foto
+frases: como tiro o fundo de uma imagem
+veja: cracks, editar-video
+resposta: • Rápido: Paint e Fotos, que já vêm no Windows. Os dois tiram o fundo no Windows 11
+• Parecido com Photoshop: Photopea, no navegador
+• Completo e grátis: GIMP
+• Arte com modelo pronto: Canva
+
+== editar-video | Editar vídeos
+tom: apontando
+frases: programa para editar vídeo | editor de vídeo grátis | cortar um vídeo | juntar vídeos | editar vídeo sem marca d'água | qual o melhor editor de vídeo
+frases: editor de vídeo para iniciante | programa para fazer vídeo | editar vídeo para o youtube | capcut no pc | colocar legenda no vídeo
+frases: app pra cortar video | qual editor de video pra iniciante | quero editar uns videos pro tiktok
+frases: programa leve pra editar video
+veja: gravar-tela, converter-arquivo
+resposta: • Fácil: Clipchamp, que já vem no Windows 11, ou CapCut
+• Profissional e grátis: DaVinci Resolve, mas pede uns 16 GB de memória e boa placa de vídeo
+
+Você tem {ram} e {video}.
+
+== jogo-travando | Jogo travando
+tom: apontando
+frases: meus jogos ficam travando | o jogo trava | o jogo engasga | o jogo fecha sozinho | jogo lento | jogo com travadinhas | o valorant trava | o minecraft está travando | pc trava no jogo
+frases: o gta está travando | o jogo dá travadinhas
+frases: meu minecraft dá engasgadas | jogo dando stutter | o jogo congela | o jogo fica lento depois de um tempo | o fortnite está travando | o roblox trava | o jogo crasha | o jogo cai no meio da partida
+frases: meus jogos ficam travando muito | gta ta travando demais | valorant fica dando umas travadinhas | meu minecraft da umas engasgadas | fortnite travando muito no meu pc
+frases: meu jogo congela por uns segundos
+botoes: Liberar memória agora > liberar-memoria | Descobrir o motivo > por-que-lento
+veja: fps, temperatura, ping-alto
+resposta: Seu conjunto: {processador}, {video} e {ram}.
+
+{temperatura_avaliacao}
+
+Separe o problema: se a imagem engasga, é o PC. Se você anda e volta, é a internet.
+passos: 1. Feche navegador e programas antes de jogar.
+2. Baixe sombras e texturas primeiro.
+3. Atualize o driver de vídeo.
+4. Jogue na tomada, se for notebook.
+5. Instale o jogo no SSD.
+6. Veja a temperatura depois de 15 minutos de jogo.
+persiste: Se trava só depois de um tempo, é calor. Se trava em cenas novas, é memória ou HD. Se fecha com erro, verifique os arquivos do jogo na Steam ou no launcher.
+
+== fps | Aumentar o FPS
+tom: apontando
+frases: como aumento o fps | o jogo roda com poucos frames | fps baixo | o que é fps | ganhar fps | melhorar o desempenho nos jogos | otimizar o pc para jogos | ver o fps no jogo
+frases: deixar o valorant com mais fps | poucos fps | o jogo está em 30 fps | qual configuração para mais fps | jogo sem fluidez | aumentar o desempenho do jogo
+frases: como aumento o fps | o jogo roda com poucos frames | quero mais fps no fortnite | meu fps ta muito baixo | como deixo o valorant com mais fps | ta rodando a 20 fps, como melhoro
+frases: o que eu mudo no jogo pra ganhar fps
+botoes: Liberar memória agora > liberar-memoria | Abrir Modo de Jogo > config:gaming-gamemode
+veja: jogo-travando, placa-video-driver, gargalo
+resposta: FPS é quantas imagens por segundo o jogo mostra: 60 já é liso.
+
+O que mais rende: baixar sombras, usar DLSS ou FSR no modo Qualidade e atualizar o driver de vídeo.
+passos: 1. Ative DLSS, FSR ou XeSS no jogo.
+2. Sombras, reflexos e neblina no médio ou baixo.
+3. Ligue o Modo de Jogo.
+4. Notebook na tomada, em "Melhor desempenho".
+5. Jogue em 1080p no lugar de 1440p: muda muito.
+6. Confira se o jogo usa a placa dedicada: Tela, Elementos gráficos.
+mais: Para ver o FPS: na Steam, Configurações, Em jogo, "Monitor de desempenho". Programas de "aumentar FPS" não fazem milagre, e alguns trazem vírus.
+
+== jogo-nao-abre | O jogo não abre
+tom: apontando
+frases: o jogo não abre | o jogo não inicia | o jogo fecha na abertura | erro ao abrir o jogo | anti cheat não funciona | o jogo dá erro de directx | vanguard não inicia
+frases: clico no jogo e ele não abre | instalei o jogo mas não inicia
+frases: o valorant não abre | o jogo nem abre | o roblox não abre | aparece um erro quando abro o jogo | o jogo fica na tela de carregamento
+frases: o jogo nao abre | clico no jogo e ele nao abre | instalei o jogo mas nao inicia | o lol nao quer abrir
+frases: o jogo fecha logo que abro
+veja: dll, placa-video-driver, jogo-requisitos
+resposta: Comece verificando os arquivos: na Steam, botão direito no jogo, Propriedades, Arquivos instalados, "Verificar integridade".
+passos: 1. Verifique os arquivos do jogo.
+2. Atualize o driver de vídeo e o Windows.
+3. Abra como administrador.
+4. Veja se o antivírus bloqueou.
+5. Instale o Visual C++ e o DirectX da Microsoft.
+persiste: Jogos com anti-cheat podem exigir TPM 2.0 e Inicialização Segura ligados na BIOS. Se o erro fala nisso, é por aí.
+
+== jogo-requisitos | Meu PC roda esse jogo?
+tom: apontando
+frases: meu pc roda esse jogo | será que roda gta 6 | meu pc aguenta esse jogo | requisitos do jogo | roda no meu pc | meu notebook roda jogos | que jogos rodam no meu pc
+frases: esse pc roda cyberpunk | meu computador consegue rodar gta 5
+frases: meu pc roda valorant | dá para jogar no meu pc | meu notebook aguenta fortnite | qual jogo meu pc aguenta | roda red dead no meu pc
+frases: esse pc roda cyberpunk? | meu computador consegue rodar gta 5? | sera que roda elden ring aqui
+frases: meu notebook roda the sims 4?
+botoes: Ver a configuração > configuracao-pc
+veja: fps, compatibilidade, jogos-gratis
+resposta: Compare com a página do jogo na loja, em "Requisitos recomendados". O seu PC tem:
+• Processador: {processador}
+• Vídeo: {video}
+• Memória: {ram}
+?? Compare a configuração do PC com a página do jogo na loja, em "Requisitos recomendados".
+
+A placa de vídeo é o que mais pesa na conta. Na Steam dá para pedir o dinheiro de volta com menos de 2 horas de jogo e até 14 dias da compra.
+
+== jogos-gratis | Jogos grátis e leves
+tom: comemorando
+frases: jogos grátis para pc | jogo leve para pc fraco | jogos que rodam em pc fraco | indica um jogo | qual jogo baixar
+frases: um joguinho leve para pc fraco | jogo bom para jogar com amigos | jogo de graça | jogo para notebook sem placa de vídeo | me recomenda um jogo
+frases: um joguinho leve pra pc fraco
+veja: jogo-requisitos, cracks
+resposta: A Epic Games dá jogo de graça toda semana, e a Steam tem muitos gratuitos.
+
+Para PC simples: Stardew Valley, Terraria, Hollow Knight, League of Legends, Valorant e Brawlhalla.
+
+== steam | Steam e lojas de jogos
+tom: apontando
+frases: a steam não abre | mudar os jogos da steam de disco | a steam está lenta | instalar jogo em outro hd | o que é steam
+frases: a steam não baixa | trocar um jogo de hd | a steam não conecta | reembolso na steam
+veja: download-lento, jogo-nao-abre
+resposta: Não abre? Finalize a Steam em Processos e tente de novo, ou rode steam://flushconfig no Win + R, que conserta sem apagar jogos.
+
+Para mudar de disco: botão direito no jogo, Propriedades, Arquivos instalados, "Mover pasta de instalação".
+
+== emulador | Jogos de celular ou antigos no PC
+tom: apontando
+frases: rodar aplicativo de android no pc | emulador de android | jogar free fire no pc | bluestacks | emulador de videogame | rodar jogo antigo
+frases: jogar jogo de android no computador | jogar jogo de celular no pc | instalar apk no pc | jogar jogo de ps2 no pc
+frases: quero jogar jogo de android no computador
+veja: virtualizacao, mais-ram
+resposta: Para aplicativos e jogos de Android, o BlueStacks e o LDPlayer são os mais usados. Ligue a virtualização na BIOS, senão ficam lentos.
+
+Jogo antigo de Windows: botão direito, Propriedades, Compatibilidade, e escolha o Windows da época.
+
+== whatsapp-pc | WhatsApp no computador
+tom: apontando
+frases: como uso o whatsapp no computador | whatsapp web | instalar o whatsapp no pc | whatsapp web não conecta | qr code do whatsapp | o whatsapp do pc não funciona
+frases: abrir o whatsapp no notebook | whatsapp web cai toda hora | usar whatsapp sem celular | baixar whatsapp para pc
+frases: como uso o zap no computador | colocar o whats no notebook | da pra ter whatsapp no computador?
+frases: quero o whatsapp instalado no note
+veja: whatsapp-clonado, notificacoes
+resposta: Instale o WhatsApp pela Microsoft Store ou abra web.whatsapp.com. No celular: Aparelhos conectados, Conectar aparelho, e aponte para o código.
+persiste: Não sincroniza? Desconecte o aparelho no celular e conecte de novo. Confira também a data e hora do PC.
+
+== transferir-celular | Passar fotos do celular para o PC
+tom: apontando
+frases: passar fotos do celular para o pc | transferir vídeo do iphone para o computador | mandar arquivo do celular para o pc | copiar fotos do android para o notebook | o pc não reconhece meu celular | conectar o celular no pc | passar arquivos do pc para o celular
+frases: puxar as fotos do android para o notebook
+frases: passar coisas do celular para o computador | baixar as fotos do iphone | liguei o celular no pc e não aparece | mandar fotos para o notebook | mandar arquivo sem cabo
+frases: como passo as fotos do celular pro pc | mandar video do iphone pro computador | puxar as fotos do android pro note | como mando foto do iphone pro computador | tirar as fotos do iphone e por no pc
+frases: como passo videos do android pro pc
+tags: usb cabo nuvem
+veja: celular-pc, backup, converter-arquivo
+resposta: Com cabo: ligue, desbloqueie o celular e aceite "Transferir arquivos" (Android) ou "Confiar" (iPhone). Depois abra o aplicativo Fotos e toque em Importar.
+passos: 1. Ligue o cabo e desbloqueie a tela.
+2. Android: puxe as notificações, toque em "USB" e escolha "Transferência de arquivos".
+3. iPhone: toque em Confiar. Se não aparece, instale "Dispositivos Apple" pela Microsoft Store.
+4. Copie a pasta DCIM para Imagens.
+persiste: O celular só carrega? O cabo é só de energia: use outro. Sem cabo: Quick Share no Android, ou Google Fotos e iCloud pelo navegador.
+
+== celular-pc | Celular conectado ao Windows
+tom: apontando
+frases: ver as mensagens do celular no pc | vincular o celular ao windows | phone link | atender ligação no pc | espelhar o celular no pc
+frases: responder mensagem do celular pelo pc | ver o celular na tela do pc | controlar o celular pelo pc
+botoes: Abrir Celular > config:mobile-devices
+veja: transferir-celular, bluetooth
+resposta: O aplicativo "Vincular ao Celular", que vem no Windows, mostra notificações, mensagens e fotos do Android, e faz ligação. Em alguns Samsung dá até para usar a tela do celular. Com iPhone ele é mais limitado.
+
+== nuvem | OneDrive e Google Drive
+tom: apontando
+frases: o que é nuvem | onedrive cheio | google drive ou onedrive | desativar o onedrive | salvar na nuvem | o onedrive está enchendo meu pc | qual a melhor nuvem | espaço da nuvem acabou
+frases: guardar arquivos na internet | sincronizar arquivos | o google drive está cheio | tirar o onedrive | icloud no pc
+frases: onedrive lotado | como guardo meus arquivos no google drive
+frases: qual a vantagem de salvar na nuvem
+veja: backup, disco
+resposta: Nuvem é guardar na internet e abrir de qualquer lugar. Grátis: Google dá 15 GB e OneDrive 5 GB.
+
+OneDrive ocupando o disco? Botão direito na pasta, "Liberar espaço": o arquivo fica só na nuvem.
+cuidado: Nuvem sincroniza: apagou no PC, apaga lá também. A lixeira dela guarda por 30 dias. Antes de sair do OneDrive, veja se Documentos e Área de Trabalho não estão dentro dele.
+
+== acesso-remoto | Acessar o PC de longe
+tom: apontando
+frases: acessar meu pc de outro lugar | acesso remoto | controlar o computador pelo celular | anydesk ou teamviewer | ajudar alguém pelo computador | área de trabalho remota
+frases: entrar no pc do trabalho de casa | acessar o computador da minha mãe daqui
+frases: mexer no pc de outra pessoa | usar meu pc pelo celular | teamviewer | entrar no meu computador de longe | ajudar minha mãe no pc dela
+frases: como acesso meu pc de outro lugar | entrar no pc do trabalho de casa | como acesso o computador da minha mae daqui | quero consertar o pc da minha vó a distancia
+frases: como controlo o pc de casa estando no trabalho
+veja: golpe-suporte
+resposta: Para ajudar alguém, o Windows tem a "Assistência Rápida": um dá o código, o outro entra. Para o seu próprio PC, a Área de Trabalho Remota do Chrome é simples e grátis.
+cuidado: Nunca dê acesso a quem ligou ou mandou mensagem para você. É o golpe do suporte.
+
+== reuniao | Reunião por vídeo
+tom: apontando
+frases: como compartilho a tela no meet | minha reunião está travando | zoom travando | compartilhar tela no teams | a chamada de vídeo trava | colocar fundo na câmera
+frases: apresentar minha tela | compartilhar a tela | a reunião cai | como mudo o fundo na chamada | zoom ou meet
+frases: como mostro minha tela na reunião
+veja: microfone, webcam, wifi-lento
+resposta: Travando? Use cabo, feche outras abas e desligue o fundo desfocado, que pesa no processador. Desligar a câmera por um minuto costuma estabilizar.
+
+Para mostrar vídeo com som, compartilhe a aba do navegador e marque "Compartilhar áudio".
+
+== discord | Discord
+tom: apontando
+frases: o discord não abre | discord não sai do atualizando | o discord está travando | compartilhar tela no discord | ninguém me ouve no discord | som do jogo no discord
+frases: discord preso em starting
+frases: o discord fica carregando | o discord não conecta | ruído no discord | instalar discord
+frases: discord preso em starting
+botoes: Ver processos > ir:processos
+veja: microfone, ping-alto
+resposta: Não abre? Finalize todos os Discord em Processos e abra de novo. Ainda não? Reinstale: suas conversas ficam na conta.
+
+Sem voz: Configurações, Voz e Vídeo, escolha o microfone e toque em "Testar".
+
+== email | E-mail
+tom: apontando
+frases: meu email não envia | a caixa de entrada está cheia | criar um email | configurar email no outlook | não recebo emails | anexo muito grande
+frases: o email não chega | meu gmail está cheio | como faço um email | anexar um arquivo | recuperar email apagado | spam demais
+frases: nao chega nenhum email pra mim
+veja: phishing, conta-hackeada
+resposta: Não recebe? Veja o spam e se a conta está cheia: no Gmail, fotos e Drive contam nos mesmos 15 GB.
+
+Anexo passa de 25 MB? Mande um link do Drive ou OneDrive.
+
+== instalar-fonte | Instalar fontes de letra
+tom: apontando
+frases: instalar uma fonte no windows | baixar fontes | fonte de letra para word | onde ficam as fontes
+frases: colocar letra nova no word | instalar letra bonita
+resposta: Baixe o arquivo .ttf ou .otf (o Google Fonts é grátis), botão direito, Instalar. Feche e abra o Word para ela aparecer.
+
+== atalho | Criar atalhos
+tom: apontando
+frases: criar um atalho na área de trabalho | colocar um site na área de trabalho | fixar na barra de tarefas | colocar programa na área de trabalho
+frases: colocar um ícone na tela inicial | por o programa na barra de baixo | atalho de um site
+frases: como ponho um atalho na area de trabalho
+resposta: Arraste o programa do menu Iniciar para a área de trabalho, ou botão direito e "Fixar na barra de tarefas".
+
+Site: no Chrome ou Edge, arraste o cadeado do endereço para a área de trabalho.
+
+== linux | Linux
+tom: apontando
+frases: vale a pena usar linux | o que é linux | instalar linux | qual linux para iniciante | linux em pc antigo | linux roda jogos | ubuntu ou mint
+frases: trocar windows por linux | linux é melhor que windows | linux deixa o pc mais rápido | linux para pc velho
+frases: vale a pena usar linux
+veja: boot-usb, backup
+resposta: É um sistema grátis, leve e seguro, ótimo para PC antigo. Comece pelo Linux Mint, que parece o Windows.
+
+Navegador e escritório funcionam bem. Photoshop, Office completo e jogos com anti-cheat, em geral não. Dá para testar pelo pendrive, sem instalar.
+
+== virtualizacao | Máquina virtual e virtualização
+frases: o que é máquina virtual | ativar a virtualização | virtualbox | rodar outro windows dentro do windows | hyper v
+frases: ligar virtualização na bios | usar dois sistemas no mesmo pc | criar máquina virtual
+veja: bios-entrar, emulador
+resposta: Máquina virtual é um computador dentro do seu, bom para testar coisas sem risco. VirtualBox é grátis.
+
+Ela e os emuladores pedem a virtualização ligada na BIOS: "Intel VT-x" ou "SVM Mode" na AMD.
+
+== programar | Aprender a programar
+tom: comemorando
+frases: como aprendo a programar | quero ser programador | qual linguagem aprender | melhor linguagem para iniciante | programa para programar | o que é python | instalar o python | pc bom para programar
+frases: começar na programação | por onde começo a programar | fazer um site | criar um aplicativo | criar um jogo | vs code
+frases: quero aprender python
+veja: mais-ram, linux
+resposta: Comece por Python: é simples e serve para muita coisa. Instale o Python e o Visual Studio Code, os dois grátis.
+
+Curso em Vídeo e freeCodeCamp ensinam de graça. Faça um projeto pequeno seu logo no começo, é o que mais ensina. 8 GB de memória já bastam.
+
+== ia | Usar inteligência artificial
+frases: o que é inteligência artificial | qual ia usar | como uso o copilot | rodar uma ia no meu pc | chatgpt no computador | desativar o copilot
+frases: como uso ia no pc | o que o copilot faz | tirar o copilot do windows | melhor inteligência artificial
+veja: quem
+resposta: São programas que aprendem com muitos exemplos e respondem, escrevem ou criam imagens. ChatGPT, Claude, Gemini e Copilot têm versão grátis no navegador.
+
+Elas erram com cara de certeza: confira o que importa, e não mande senha nem documento.
+
+Rodar uma no próprio PC dá, com o LM Studio, mas pede uns 16 GB de memória ou uma boa placa de vídeo.
+
+== musica-video | Vídeo ou música não toca
+tom: apontando
+frases: o vídeo não abre | programa para assistir vídeo | o vídeo não roda no pc | tocar mkv | codec | o vídeo abre sem imagem | melhor player de vídeo
+frases: o vídeo não toca | player para filme | o filme abre sem som | falta codec | ouvir música no pc
+veja: sem-som, converter-arquivo
+resposta: Instale o VLC: é grátis, sem propaganda e toca quase tudo. Não instale "pacote de codecs", é fonte antiga de vírus.

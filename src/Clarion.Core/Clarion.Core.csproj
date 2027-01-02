@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- O que a Clari sabe responder no chat -->
+    <EmbeddedResource Include="Assistant\Knowledge\*.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Clarion.Core.Tests" />
   </ItemGroup>
 

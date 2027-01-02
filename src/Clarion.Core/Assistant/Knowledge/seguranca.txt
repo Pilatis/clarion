@@ -1,0 +1,249 @@
+# Vírus, golpes, senhas e contas.
+
+== virus-sinais | Acho que estou com vírus
+tom: preocupada
+frases: acho que estou com vírus | meu pc está com vírus | como sei se meu computador foi infectado | sinais de vírus | como tirar vírus do pc | remover vírus | peguei um vírus | meu pc foi hackeado | tem alguém mexendo no meu pc | o mouse mexe sozinho | baixei um vírus
+frases: tem vírus nesse pc | como descubro se tem vírus
+frases: o mouse está se mexendo sozinho | alguém está controlando meu pc | acho que me hackearam | meu pc está estranho será vírus | apareceu um programa que não instalei | tirar malware do pc | o pc pegou vírus | limpar vírus | cliquei e acho que instalou vírus
+frases: acho que to com virus | como sei se meu computador foi infectado | tem virus nesse pc? | como descubro se tem virus | meu mouse ta se mexendo sozinho, medo | baixei um arquivo estranho e agora to com medo de virus
+frases: como faço pra saber se fui infectado
+faz: verificar-virus
+botoes: Verificar vírus > verificar-virus | Abrir a Proteção > ir:protecao
+veja: popups, conta-hackeada, processos
+resposta: {protecao}
+
+Vamos conferir com uma verificação rápida. Sinais de verdade: antivírus que desliga sozinho, programa que você não instalou, contas enviando mensagem sem você.
+passos: 1. Faça a verificação rápida.
+2. Na página Proteção, faça depois a offline: ela roda antes do Windows abrir e pega o que se esconde.
+3. Desinstale programas que você não conhece.
+4. Troque as senhas importantes, usando outro aparelho.
+persiste: Se volta depois de removido, faça backup só dos documentos e restaure o Windows com "Remover tudo".
+porque: PC lento sozinho raramente é vírus. Quase sempre é memória, disco ou muita coisa abrindo junto.
+
+== antivirus | Qual antivírus usar
+tom: apontando
+frases: preciso pagar um antivírus | qual o melhor antivírus | antivírus grátis | o windows defender é bom | vale a pena antivírus pago | instalar antivírus | posso ter dois antivírus
+frases: avast ou defender | qual antivírus você recomenda | preciso de outro antivírus além do defender
+frases: que antivírus eu uso | o defender basta | preciso de antivírus | kaspersky é bom | trocar de antivírus | antivírus deixa o pc lento
+frases: preciso pagar um antivirus? | qual o melhor antivirus gratis | avast ou defender | qual antivirus vc recomenda | preciso instalar algum antivirus ou o do windows serve
+frases: o defender do windows é suficiente?
+botoes: Abrir a Proteção > ir:protecao
+veja: protecao, virus-sinais
+resposta: {protecao}
+
+Para quase todo mundo, o antivírus do próprio Windows basta. É grátis, leve e vai bem nos testes independentes.
+
+Nunca use dois ao mesmo tempo: eles brigam e deixam o PC lento. O que mais protege é não instalar pirata e desconfiar de link.
+
+== virus-tipos | Tipos de vírus
+frases: o que é malware | o que é trojan | o que é spyware | diferença entre vírus e malware | o que é vírus de computador | o que é keylogger | o que é worm
+frases: tipos de vírus | o que um vírus faz
+veja: virus-sinais, ransomware
+resposta: Malware é o nome de tudo que faz mal. Os tipos:
+• Vírus e worm: se espalham sozinhos
+• Trojan: finge ser um programa bom
+• Spyware e keylogger: espiam e roubam senha
+• Ransomware: tranca os arquivos e cobra resgate
+• Adware: enche de propaganda
+
+== ransomware | Arquivos sequestrados
+tom: preocupada
+frases: meus arquivos estão criptografados | pedem bitcoin para liberar meus arquivos | sequestraram meus arquivos | ransomware | querem resgate dos meus arquivos | meus arquivos mudaram de extensão e não abrem | todos os meus arquivos foram bloqueados
+frases: os arquivos ganharam uma extensão estranha | apareceu um bilhete pedindo dinheiro para devolver meus arquivos | bloquearam meus arquivos e querem bitcoin
+frases: pedem dinheiro para devolver meus arquivos | vírus que trancou meus arquivos | perdi acesso aos meus arquivos e pedem resgate
+frases: meus arquivos estao criptografados e pedem bitcoin | sequestraram meus arquivos e querem resgate | todos os arquivos ganharam uma extensao estranha e tem um bilhete pedindo dinheiro | bloquearam meus arquivos e querem bitcoin | meus documentos viraram tudo .locked
+frases: um virus trancou minhas fotos e pede pagamento
+botoes: Abrir a Proteção > ir:protecao
+veja: backup, virus-sinais
+resposta: Desconecte agora da internet e tire HD externo e pendrive, para ele não alcançar as cópias. Não pague: muita gente paga e não recebe nada.
+passos: 1. Tire o cabo de rede ou desligue o Wi-Fi.
+2. Tire uma foto do aviso de resgate.
+3. Em outro PC, entre em nomoreransom.org: há chaves grátis para vários tipos.
+4. Restaure o Windows com "Remover tudo" e traga os arquivos do backup.
+5. Faça um boletim de ocorrência.
+
+== golpe-pix | Caí em um golpe do Pix
+tom: preocupada
+frases: caí num golpe do pix | fiz um pix para um golpista | recuperar dinheiro do pix | fui enganado e mandei dinheiro | golpe no pix | caí em um golpe | comprei e não recebi | me roubaram pelo pix
+frases: transferi dinheiro para um golpista | mandei dinheiro para um estelionatário | perdi dinheiro num golpe
+frases: paguei e era golpe | caí em golpe como pego meu dinheiro de volta | comprei num site falso | mandei pix errado para golpista | o banco devolve dinheiro de golpe | denunciar golpe
+frases: cai num golpe do pix | fiz um pix pra um golpista da pra recuperar | transferi dinheiro pra um estelionatario | mandei pix pra golpista como recupero | paguei um boleto falso
+frases: cai num golpe de venda e fiz o pix
+frases: fui passado para trás no pix
+veja: phishing, conta-hackeada
+resposta: Seja rápido. Abra o aplicativo do seu banco agora, ache esse Pix no extrato e toque em contestar. O pedido de devolução por golpe se chama MED, e pode ser feito em até 80 dias, mas nas primeiras horas a chance é muito maior.
+passos: 1. Conteste o Pix no aplicativo do banco.
+2. Ligue para o banco pelo número do cartão e anote o protocolo.
+3. Faça o boletim de ocorrência, pela internet mesmo.
+4. Guarde as conversas, o comprovante e o perfil do golpista.
+5. Troque a senha do banco se você passou algum dado.
+cuidado: Cuidado com o segundo golpe: ninguém sério cobra taxa para "recuperar o seu dinheiro".
+persiste: Se o banco negar, reclame na ouvidoria dele e depois no Banco Central e no consumidor.gov.br.
+
+== phishing | Mensagem ou link suspeito
+tom: preocupada
+frases: recebi um email estranho do banco | cliquei num link suspeito | chegou um sms dizendo que minha conta foi bloqueada | esse link é seguro | email falso | mensagem suspeita | abri um anexo suspeito | o que é phishing | coloquei minha senha num site falso | como sei se um site é falso | mensagem dos correios cobrando taxa | site confiável
+frases: mensagem de encomenda retida nos correios | sms com link da receita | esse email é verdadeiro | essa mensagem é golpe
+frases: a loja mandou um link para pagar taxa | essa mensagem é verdadeira | ganhei um prêmio por mensagem | email dizendo que fui multado | link estranho no whatsapp | email pedindo minha senha | digitei meus dados num site falso | como sei se é golpe | abri um link estranho | essa loja é confiável
+frases: recebi um email estranho do banco | cliquei num link suspeito e agora | chegou um sms dizendo que minha conta foi bloqueada | mensagem dizendo que tenho encomenda retida nos correios | esse email do banco é verdadeiro? | recebi sms com link da receita, é golpe? | a loja mandou um link pra pagar taxa, sera que é golpe | email da netflix dizendo que minha conta vai ser cancelada
+frases: chegou um link no whatsapp dizendo que ganhei premio
+botoes: Verificar vírus > verificar-virus
+veja: golpe-pix, conta-hackeada, senha-forte
+resposta: Pressa e ameaça são a marca do golpe: "sua conta será bloqueada hoje". Banco não pede senha nem código por mensagem.
+
+Só clicou? O risco é baixo. Digitou senha ou baixou algo? Aja agora.
+passos: 1. Feche a página e não preencha nada.
+2. Digitou a senha? Troque já, pelo site verdadeiro, e em todo lugar que usa a mesma.
+3. Passou dados do cartão? Bloqueie pelo aplicativo do banco.
+4. Baixou ou abriu arquivo? Faça uma verificação de vírus.
+mais: Para conferir um site, leia o endereço de trás para frente: em "banco.com.seguro-login.net", o dono é seguro-login.net. O cadeado só diz que a conexão é protegida, não que o site é honesto.
+
+== golpe-suporte | Aviso falso da Microsoft
+tom: preocupada
+frases: apareceu um aviso da microsoft pedindo para ligar | seu computador está infectado ligue agora | suporte técnico da microsoft me ligou | tela de alerta com número de telefone | golpe do suporte técnico | pediram para instalar anydesk
+frases: ligaram dizendo que são da microsoft | me ligaram falando que meu computador tem vírus
+frases: tela vermelha dizendo para ligar para o suporte da microsoft | alerta de vírus com telefone | apareceu que meu pc tem 5 vírus | ligaram e pediram acesso ao meu pc | dei acesso ao meu pc para um estranho
+frases: apareceu um aviso da microsoft pedindo pra ligar num numero | ligaram dizendo que são da microsoft | me ligaram falando que meu computador tem virus | tela vermelha dizendo pra ligar pro suporte da microsoft | um cara ligou dizendo ser suporte tecnico e pediu acesso
+frases: abriu uma pagina gritando que meu pc ta infectado e pra ligar
+botoes: Verificar vírus > verificar-virus
+veja: virus-sinais, popups
+resposta: É golpe. A Microsoft nunca coloca telefone em aviso nem liga para você. É só uma página da internet fazendo barulho.
+passos: 1. Não ligue. Feche com Alt + F4, ou finalize o navegador no Gerenciador de Tarefas.
+2. Ao reabrir, não restaure as abas.
+3. Ligou e deixou alguém entrar no PC? Desconecte a internet, desinstale o AnyDesk ou TeamViewer, faça uma verificação e troque as senhas em outro aparelho.
+4. Passou cartão ou fez Pix? Avise o banco.
+
+== conta-hackeada | Invadiram minha conta
+tom: preocupada
+frases: invadiram meu instagram | hackearam minha conta | perdi acesso ao meu gmail | mudaram a senha da minha conta | minha conta foi roubada | hackearam meu facebook | entraram na minha conta | recuperar conta hackeada | roubaram minha conta da steam | recuperar minha conta do google
+frases: um hacker pegou minha conta
+frases: mudaram a senha do meu email | não consigo entrar na minha conta | estão postando no meu perfil | perdi meu instagram | minha conta do google foi invadida | roubaram meu email | pegaram minha conta da steam
+frases: invadiram meu instagram | perdi acesso ao meu gmail, mudaram a senha | hackearam meu insta | perdi minha conta do facebook pra um hacker | mudaram a senha do meu email e nao fui eu | alguem entrou no meu facebook
+frases: trocaram a senha do meu instagram
+veja: dois-fatores, senha-forte, whatsapp-clonado
+resposta: Comece pelo e-mail: quem tem o seu e-mail troca a senha de todo o resto.
+passos: 1. E-mail: use "Esqueci a senha". No Google é g.co/recover, na Microsoft account.live.com/acsr.
+2. Instagram: instagram.com/hacked. Facebook: facebook.com/hacked.
+3. Procure na caixa de entrada um aviso de "sua senha mudou": ele traz um link para desfazer.
+4. Entrou? Troque a senha, encerre as outras sessões e ligue a verificação em duas etapas.
+5. Avise seus contatos, para ninguém cair em pedido de dinheiro.
+cuidado: Não pague "hacker que recupera conta" no Instagram ou Telegram. É outro golpe.
+
+== whatsapp-clonado | WhatsApp clonado
+tom: preocupada
+frases: clonaram meu whatsapp | meu whatsapp foi clonado | estão pedindo dinheiro no meu nome | roubaram meu whatsapp | whatsapp invadido | alguém está usando meu whatsapp
+frases: tem alguém se passando por mim no whatsapp | pedindo dinheiro para meus contatos pelo whatsapp
+frases: pediram um código do whatsapp e eu passei | alguém entrou no meu whatsapp | usaram minha foto no whatsapp para pedir dinheiro | whatsapp falso com meu nome
+frases: clonaram meu whatsapp | tem alguem se passando por mim no whats | tao pedindo dinheiro pros meus contatos no meu whatsapp | meu whats ta mandando mensagem sozinho
+frases: passei o codigo do whats sem querer
+veja: dois-fatores, golpe-pix
+resposta: Instale o WhatsApp de novo e entre com o seu número: o código que chega por SMS derruba o golpista na hora.
+passos: 1. Entre com o seu número e o código do SMS.
+2. Se pedir um PIN que você não criou, espere 7 dias para entrar sem ele.
+3. Em "Aparelhos conectados", desconecte todos.
+4. Ligue a confirmação em duas etapas.
+5. Avise amigos e família por outro meio.
+6. Ficou sem sinal no celular? Ligue para a operadora: podem ter roubado o chip.
+
+== senha-forte | Criar uma senha forte
+tom: apontando
+frases: como crio uma senha forte | senha segura | criar uma senha boa | minha senha é fraca | gerenciador de senhas | onde guardar minhas senhas | posso usar a mesma senha em tudo
+frases: onde é seguro guardar senhas | qual seria uma senha segura
+frases: repetir a mesma senha em vários sites | como lembro de tantas senhas | anotar senha no papel | minha senha é segura | guardar senha no chrome é seguro
+frases: como crio uma senha boa | onde é seguro guardar senhas | qual seria uma senha segura | posso repetir a mesma senha em varios sites | me da dica de senha
+frases: qual o melhor lugar pra salvar minhas senhas
+veja: dois-fatores, dados-vazados
+resposta: Tamanho vale mais que símbolo. Junte quatro palavras sem relação, como um "cavalo-janela-tinta-sábado", mas invente as suas.
+
+Uma senha diferente para cada conta importante, começando pelo e-mail e o banco. Ninguém decora tudo: use um gerenciador, como o do navegador ou o Bitwarden, que é grátis.
+
+== dois-fatores | Verificação em duas etapas
+tom: apontando
+frases: o que é verificação em duas etapas | ativar autenticação de dois fatores | 2fa | código de verificação | aplicativo autenticador | perdi o celular com o autenticador | o que é chave de acesso
+frases: verificação em duas etapas vale a pena | proteger minha conta | código no celular para entrar | passkey
+frases: o que é verificação em duas etapas | como ativo o 2fa | verificação em duas etapas vale a pena?
+frases: pra que serve aquele codigo que chega no celular
+veja: senha-forte, conta-hackeada
+resposta: Além da senha, a conta pede um código do seu celular. Mesmo que roubem a senha, não entram. Ligue no e-mail, banco, WhatsApp e redes sociais.
+
+Prefira um aplicativo autenticador ao SMS, e guarde em papel os códigos de reserva.
+cuidado: Nunca passe esse código para ninguém, nem para "o suporte". Pedir o código é o golpe.
+
+== dados-vazados | Meus dados vazaram?
+tom: procurando
+frases: meus dados vazaram | minha senha vazou | como sei se fui hackeado | vazamento de dados | meu cpf vazou | usaram meu cpf
+frases: como sei se minha senha vazou | acharam meus dados na internet | abriram conta no meu nome
+veja: senha-forte, dois-fatores
+resposta: Em haveibeenpwned.com você escreve o seu e-mail e vê em quais vazamentos ele apareceu. Achou? Troque a senha daquele site e de onde ela se repete.
+
+Para o CPF, o Registrato do Banco Central mostra de graça contas e empréstimos no seu nome.
+
+== cracks | Programa ou jogo pirata
+tom: preocupada
+frases: é perigoso baixar jogo pirata | ativador do windows tem vírus | baixar crack | jogo crackeado | programa pirata dá vírus | kms é seguro | baixar torrent é perigoso | windows pirateado | windows pirata dá problema | baixei um crack
+frases: photoshop pirata | posso baixar jogo de graça em site pirata | ativar o windows com programa | office pirata é seguro
+frases: é perigoso baixar jogo pirata | ativador do windows tem virus? | baixei um crack tem problema? | windows pirata da problema? | tem perigo usar photoshop crackeado?
+frases: jogo crackeado pode ter virus?
+veja: office-gratis, virus-sinais, jogos-gratis
+resposta: É o jeito mais comum de pegar vírus que rouba senha. Ele pede para desligar o antivírus, e a partir daí o dono do arquivo manda no PC.
+
+Torrent em si não é vírus: o perigo é o que vem dentro. Para quase tudo há opção grátis e limpa. Me diz o programa que eu tento ajudar.
+
+== webcam-espiao | Podem me espiar pela câmera?
+tom: preocupada
+frases: podem me ver pela câmera | tem alguém me espiando pela webcam | a luz da câmera acende sozinha | tampar a câmera do notebook | estão me espionando pelo microfone
+frases: será que conseguem me ver pela webcam | a câmera ligou sozinha | tapar a câmera | podem me ouvir pelo microfone | estou sendo vigiado pelo pc
+frases: sera que conseguem me ver pela webcam
+botoes: Ver quem usa a câmera > config:privacy-webcam | Verificar vírus > verificar-virus
+veja: webcam, virus-sinais
+resposta: É raro, mas existe vírus que faz isso. Em Permissão da câmera o Windows mostra quais programas usaram e quando.
+
+Tampar a câmera quando não usa é simples e funciona. E-mail dizendo "gravei você pela câmera" e pedindo dinheiro é golpe em massa: apague.
+
+== privacidade | Privacidade no Windows
+tom: apontando
+frases: como protejo minha privacidade | o windows me espiona | parar de ser rastreado | desativar a telemetria | anúncios do que eu falei | privacidade no computador
+frases: o windows manda meus dados | o google sabe tudo de mim | diminuir rastreamento | falei de um produto e apareceu anúncio
+botoes: Abrir Privacidade > config:privacy
+veja: cookies, vpn
+resposta: Em Privacidade, desligue o ID de anúncio, os dados de diagnóstico opcionais e a localização, se não usa. Reveja também quem pode usar câmera e microfone.
+
+No navegador, recuse cookies que não são necessários e tire extensões sobrando.
+
+== crianca | Controle para crianças
+tom: apontando
+frases: controle dos pais no pc | bloquear sites para criança | limitar o tempo do meu filho no computador | pc para meu filho | bloquear um site | proteger meu filho na internet
+frases: limitar quanto tempo minha filha usa o pc | meu filho fica muito no computador | bloquear conteúdo adulto | proteger criança na internet
+frases: como bloqueio sites pro meu filho | quero limitar quanto tempo minha filha usa o pc | como impeço meu filho de ver coisa errada na internet
+frases: quero bloquear youtube pro meu filho
+botoes: Abrir Outros usuários > config:otherusers
+veja: criar-usuario
+resposta: Crie uma conta separada para a criança e ligue no Microsoft Family Safety, que é grátis. Dá para limitar horas, bloquear sites e aprovar compras.
+
+E conversa funciona mais que bloqueio: combine que ela conta quando algo estranho aparecer.
+
+== wifi-publico | Wi-Fi público é seguro?
+frases: wifi público é seguro | usar o wifi do shopping | wifi do aeroporto | entrar no banco pelo wifi público
+frases: entrar no app do banco no wifi da cafeteria | wifi do hotel | wifi aberto é perigoso
+frases: posso entrar no app do banco no wifi da cafeteria
+veja: vpn
+resposta: Para ver notícia e vídeo, sem problema. Para banco e compra, use os dados do celular. Ao conectar, escolha "Rede pública" no Windows, que esconde o seu PC dos outros.
+
+== pendrive-virus | Vírus no pendrive
+tom: preocupada
+frases: meu pendrive está com vírus | os arquivos do pendrive viraram atalho | passar antivírus no pendrive | achei um pendrive na rua
+frases: o pendrive só tem atalhos | pendrive infectado | pendrive de outra pessoa é seguro
+botoes: Abrir a Proteção > ir:protecao
+veja: pendrive-formatar, virus-sinais
+resposta: Arquivos que viraram atalho são sinal de vírus antigo: os originais ainda estão lá, só escondidos. Não clique nos atalhos.
+passos: 1. Na página Proteção, verifique a pasta do pendrive.
+2. No Explorador, mostre os itens ocultos e copie os seus arquivos.
+3. Formate o pendrive.
+
+== firewall | Firewall
+frases: o que é firewall | desativar o firewall | o firewall está bloqueando um programa | liberar programa no firewall | abrir porta no roteador
+frases: o firewall está ligado | para que serve o firewall | preciso de firewall
+botoes: Abrir a Proteção > ir:protecao
+resposta: É o porteiro da rede: decide o que entra e sai do PC. Deixe ligado.
+
+Se ele bloqueou um programa seu, libere só ele: pesquise "Permitir um aplicativo pelo Firewall" no menu Iniciar.

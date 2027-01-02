@@ -295,6 +295,7 @@ public partial class App : Application
         services.AddSingleton<UpdateService>();
         services.AddSingleton<UpdateViewModel>();
         services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<PcReader>();
         services.AddSingleton<MainViewModel>();
 
         return services.BuildServiceProvider();

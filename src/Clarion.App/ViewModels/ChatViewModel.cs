@@ -26,21 +26,28 @@ public sealed partial class ChatMessage(bool fromClari, string text, IReadOnlyLi
 }
 
 /// <summary>
-/// O chat com a Clari. Não tem IA por trás: a <see cref="ClariBrain"/> reconhece o assunto e
-/// responde com frases prontas e ações claras. Para parecer uma conversa, ela "digita" antes de
-/// cada fala, num tempo proporcional ao tamanho do texto.
+/// O chat com a Clari. A <see cref="ClariBrain"/> entende a frase e monta a resposta aqui no PC, com os
+/// dados dele; pedidos ("libera a memória") já são executados. Para parecer uma conversa, ela "digita"
+/// antes de cada fala, num tempo proporcional ao tamanho do texto.
 /// </summary>
 public sealed partial class ChatViewModel : ObservableObject
 {
-    private readonly ClariBrain _brain = new();
-    private readonly Func<ChatContext> _context;
-    private readonly Func<string, Task> _run;
-    private bool _started;
+    private const int ShortestPause = 400;
+    private const int LongestPause = 1300;
 
-    public ChatViewModel(Func<ChatContext> context, Func<string, Task> run)
+    private readonly Func<Task<ChatContext>> _context;
+    private readonly Func<string, Task> _run;
+    private readonly Action<bool> _watch;
+    private Task<ClariBrain>? _brain;
+
+    /// <param name="context">O que se sabe do PC agora.</param>
+    /// <param name="run">Executa um comando do app.</param>
+    /// <param name="watch">O chat entrou ou saiu da tela: liga e desliga as leituras.</param>
+    public ChatViewModel(Func<Task<ChatContext>> context, Func<string, Task> run, Action<bool> watch)
     {
         _context = context;
         _run = run;
+        _watch = watch;
     }
 
     public ObservableCollection<ChatMessage> Messages { get; } = [];
@@ -77,13 +84,17 @@ public sealed partial class ChatViewModel : ObservableObject
         if (IsOpen)
         {
             HasUnread = false;
-            if (!_started)
+            if (_brain is null)
             {
-                _started = true;
-                await SayAsync(_brain.Welcome(_context()));
+                // A base só é carregada na primeira conversa, para não pesar na abertura do Clarion
+                _brain = Task.Run(() => new ClariBrain());
+                await AnswerAsync((brain, context) => brain.Welcome(context));
             }
         }
     }
+
+    /// <summary>A tela avisa quando o chat aparece ou some, inclusive com o app na bandeja.</summary>
+    public void SetVisible(bool isVisible) => _watch(isVisible);
 
     [RelayCommand]
     private void Close() => IsOpen = false;
@@ -106,7 +117,7 @@ public sealed partial class ChatViewModel : ObservableObject
         Input = string.Empty;
         Add(new ChatMessage(false, text));
         ClearActions();
-        await SayAsync(_brain.Reply(text, _context()));
+        await AnswerAsync((brain, context) => brain.Reply(text, context));
     }
 
     private bool CanChoose(ChatAction? action) => !IsTyping && action is not null;
@@ -121,17 +132,42 @@ public sealed partial class ChatViewModel : ObservableObject
 
         Add(new ChatMessage(false, action.Label));
         ClearActions();
-        if (action.CommandId.StartsWith("chat:", StringComparison.Ordinal))
+        if (action.Topic is { } topic)
         {
-            await SayAsync(_brain.Topic(action.CommandId[5..], _context()));
+            await AnswerAsync((brain, context) => brain.Topic(topic, context));
             return;
         }
 
-        // Uma ação do app: ela confirma, executa e depois comenta o resultado
-        await SayAsync(new ChatReply([Starting(action.CommandId)], [], ClariTone.Pointing));
-        await _run(action.CommandId);
-        var done = Finished(action.CommandId);
-        if (done is not null)
+        await PerformAsync(action.CommandId);
+    }
+
+    private async Task AnswerAsync(Func<ClariBrain, ChatContext, ChatReply> answer)
+    {
+        IsTyping = true;
+        ChatReply reply;
+        try
+        {
+            var brain = await _brain!;
+            reply = answer(brain, await _context());
+        }
+        finally
+        {
+            IsTyping = false;
+        }
+
+        await SayAsync(reply);
+        if (reply.Run is { } order)
+        {
+            await PerformAsync(order.CommandId);
+        }
+    }
+
+    /// <summary>Uma ação do app: ela confirma, executa e depois comenta o resultado.</summary>
+    private async Task PerformAsync(string id)
+    {
+        await SayAsync(new ChatReply([Starting(id)], [], ClariTone.Pointing));
+        await _run(id);
+        if (Finished(id, await _context()) is { } done)
         {
             await SayAsync(new ChatReply([done], [new("Como está meu PC?", "chat:status"), new("Valeu, Clari!", "chat:obrigado")], ClariTone.Celebrating));
         }
@@ -143,21 +179,36 @@ public sealed partial class ChatViewModel : ObservableObject
         "limpeza-rapida" => "Bora! Vou analisar e te mostrar a lista antes de apagar qualquer coisa.",
         "analisar-lixo" => "Procurando lixo... já te mostro o que achei.",
         "arquivos-pesados" => "Vou ler o disco inteiro. Pode demorar uns minutinhos, mas você acompanha a porcentagem.",
+        "por-que-lento" => "Vou medir o que está pesando agora. Já já te mostro o culpado.",
+        "verificar-virus" => "Chamando o antivírus para uma verificação rápida. Pode continuar usando o PC.",
+        "testar-conexao" => "Testando a sua conexão. Leva uns segundinhos.",
+        "reparar-internet" => "Abrindo o reparo da internet. Ele começa quando você confirmar.",
+        "conferir-pecas" => "Vou conferir os discos, a temperatura e a bateria.",
+        "configuracao-pc" => "Aqui estão todas as peças do seu PC!",
+        "ficha-tecnica" => "Montando a ficha técnica do PC...",
         "tema" => "Trocando o tema!",
         "tour" => "Vamos lá! Vou te mostrar cada parte do app.",
         _ when id.StartsWith("ir:", StringComparison.Ordinal) => "Abrindo para você!",
+        _ when id.StartsWith("config:", StringComparison.Ordinal) => "Abrindo essa parte das Configurações do Windows!",
         _ => "Feito!",
     };
 
-    private string? Finished(string id) => id switch
+    private static string? Finished(string id, ChatContext context) => id switch
     {
-        "liberar-memoria" => $"Pronto! A memória está em {_context().MemoryPercent:0}% agora.",
+        "liberar-memoria" => $"Pronto! A memória está em {context.MemoryPercent:0}% agora.",
         "limpeza-rapida" or "analisar-lixo" => "Terminei por aqui. Os detalhes estão na página de Limpeza.",
+        "testar-conexao" when context.Pc.Pages.Connection is { } result => $"Teste feito: {result}",
+        "verificar-virus" when context.Pc.Pages.Protection is { } result => $"Sobre a verificação: {result}",
         _ => null,
     };
 
     private async Task SayAsync(ChatReply reply)
     {
+        if (reply.Messages.Count == 0)
+        {
+            return; // um pedido vai direto para a ação, que já fala por si
+        }
+
         Mood = reply.Tone switch
         {
             ClariTone.Worried => MascotMood.Worried,
@@ -171,7 +222,7 @@ public sealed partial class ChatViewModel : ObservableObject
         {
             var text = reply.Messages[i];
             IsTyping = true;
-            await Task.Delay(Math.Clamp(350 + (text.Length * 14), 500, 1500));
+            await Task.Delay(Math.Clamp(300 + (text.Length * 10), ShortestPause, LongestPause));
             IsTyping = false;
             var last = i == reply.Messages.Count - 1;
             Add(new ChatMessage(true, text, last ? reply.Actions : null));

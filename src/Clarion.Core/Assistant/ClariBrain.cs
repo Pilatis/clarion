@@ -1,76 +1,49 @@
-using Clarion.Core.Formatting;
-using Clarion.Core.QuickActions;
-
 namespace Clarion.Core.Assistant;
 
-/// <summary>Como a Clari está quando responde (o app escolhe a expressão dela).</summary>
-public enum ClariTone
-{
-    Happy,
-    Pointing,
-    Worried,
-    Celebrating,
-    Searching,
-}
-
-/// <summary>Um botão de ação que a Clari oferece. <c>chat:</c> continua a conversa; o resto é um comando do app.</summary>
-public sealed record ChatAction(string Label, string CommandId);
-
-/// <summary>Uma resposta: uma ou mais falas e os botões que vêm junto.</summary>
-public sealed record ChatReply(IReadOnlyList<string> Messages, IReadOnlyList<ChatAction> Actions, ClariTone Tone = ClariTone.Happy);
-
-/// <summary>O que a Clari sabe do PC na hora de responder.</summary>
-public sealed record ChatContext(
-    int? HealthScore = null,
-    double MemoryPercent = 0,
-    long? DiskFreeBytes = null,
-    long? DiskTotalBytes = null,
-    long? ReclaimableBytes = null,
-    int Hour = 12);
-
 /// <summary>
-/// A "cabeça" da Clari no chat. Não é uma IA: reconhece o assunto pelas palavras (sem ligar
-/// para acento e maiúscula), responde com frases prontas que variam e sempre termina com
-/// ações claras. Os números vêm do <see cref="ChatContext"/>, então a resposta fala do PC de verdade.
+/// A "cabeça" da Clari no chat. É uma IA de texto simples, feita para o Clarion, que roda inteira no PC:
+/// entende a frase pelo <see cref="Lexicon"/>, acha o assunto na <see cref="KnowledgeBase"/> e monta a
+/// resposta juntando os textos do assunto com os dados do PC (<see cref="PcFacts"/>). Não inventa: o que
+/// ela não sabe, ela diz que não sabe. Guarda o assunto da conversa para entender "e como faço isso?".
 /// </summary>
-public sealed class ClariBrain(Random? random = null)
+public sealed class ClariBrain
 {
-    private readonly Random _random = random ?? Random.Shared;
+    private const int MaxActions = 4;
 
-    // Assunto → palavras que indicam o assunto. Palavras curtas valem como começo de palavra.
-    private static readonly (string Topic, string[] Words)[] s_topics =
-    [
-        ("oi", ["oi", "ola", "eai", "e ai", "opa", "bom dia", "boa tarde", "boa noite", "hey", "salve"]),
-        ("obrigado", ["obrigad", "valeu", "vlw", "brigad", "thanks", "show", "top", "perfeito"]),
-        ("tchau", ["tchau", "ate mais", "falou", "flw", "bye", "fui"]),
-        ("status", ["como esta", "como ta", "status", "saude", "situacao", "diagnostico", "analise geral", "relatorio"]),
-        ("internet", ["internet", "wifi", "wi fi", "wi-fi", "ping", "conexao", "roteador", "operadora", "dns", "rede caindo", "lag no jogo"]),
-        ("pecas", ["saude do pc", "saude do meu pc", "saude do ssd", "saude do hd", "saude do disco", "vida do ssd", "vida do hd", "vida do disco", "peca", "temperatura", "esquentando", "quente", "ficha tecnica", "configuracao do", "configuracoes do pc", "especificac", "hardware", "meu processador", "minha placa", "bateria", "disco falhando", "hd falhando", "ssd falhando"]),
-        ("lento", ["lento", "devagar", "travando", "trava", "lag", "pesado demais", "demorando", "congel", "melhorar desempenho", "acelerar", "rapido"]),
-        ("drivers", ["driver", "drive de", "placa de video", "atualizar driver", "dispositivo", "gerenciador de dispositivos"]),
-        ("agendada", ["agend", "toda semana", "todo dia", "semanal", "lembrar de limpar", "analise automatica", "analisar sozinh"]),
-        ("memoria", ["memoria", "ram", "otimizar", "liberar memoria"]),
-        ("disco", ["disco", "espaco", "cheio", "armazenamento", "hd", "ssd", "sem espaco", "lotado"]),
-        ("limpar", ["limpar", "limpeza", "lixo", "temporari", "faxina", "sujeira"]),
-        ("programas", ["desinstal", "remover programa", "tirar programa", "programas instalados", "apagar programa", "excluir programa"]),
-        ("duplicados", ["duplicad", "repetid", "copias", "cópias", "iguais", "mesma foto", "dois iguais"]),
-        ("arquivos", ["arquivo grande", "arquivos grandes", "arquivos pesados", "pesado", "maiores", "ocupando", "video", "filme"]),
-        ("navegador", ["navegador", "chrome", "edge", "firefox", "brave", "historico", "cache", "cookies"]),
-        ("inicializacao", ["inicializa", "ligar", "liga", "boot", "iniciar com", "abre sozinho", "comeca com"]),
-        ("processos", ["processo", "programa travado", "nao responde", "fechar programa", "finalizar", "gerenciador", "tarefas", "cpu"]),
-        ("seguro", ["seguro", "perigo", "apagar", "apaga", "deletar", "risco", "confia", "lixeira", "perder"]),
-        ("tema", ["tema", "escuro", "claro", "dark", "light", "aparencia", "cor"]),
-        ("ajuda", ["ajuda", "como usar", "tutorial", "tour", "o que voce faz", "o que da", "funcoes", "menu", "help"]),
-        ("quem", ["quem e voce", "quem voce", "seu nome", "clari", "voce e", "robo", "ia", "inteligencia"]),
-        ("piada", ["piada", "engracad", "conta uma", "divert"]),
-    ];
+    /// <summary>Quanto o assunto anterior ajuda uma frase curta como "e no notebook?".</summary>
+    private const double Echo = 0.5;
+
+    /// <summary>O segundo assunto com pelo menos esta fração da nota do primeiro também merece um botão.</summary>
+    private const double CloseCall = 0.55;
+
+    /// <summary>Para dizer que a pessoa falou de duas coisas, o trecho precisa ser bem claro.</summary>
+    private const double ClearPiece = 0.62;
+
+    private const int ShortPhrase = 2;
+
+    private readonly Random _random;
+    private readonly KnowledgeBase _knowledge;
+    private KnowledgeTopic? _topic;
+    private IReadOnlyList<ChatAction> _offered = [];
+
+    public ClariBrain(Random? random = null)
+        : this(KnowledgeBase.Default, random)
+    {
+    }
+
+    internal ClariBrain(KnowledgeBase knowledge, Random? random = null)
+    {
+        _knowledge = knowledge;
+        _random = random ?? Random.Shared;
+    }
 
     public static IReadOnlyList<ChatAction> Suggestions { get; } =
     [
         new("Como está meu PC?", "chat:status"),
+        new("O que tem no meu PC?", "chat:pecas"),
         new("Meu PC está lento", "chat:lento"),
         new("Liberar espaço", "chat:disco"),
-        new("Liberar memória", "chat:memoria"),
+        new("O que você sabe?", "chat:ajuda"),
     ];
 
     /// <summary>A primeira mensagem quando o chat abre.</summary>
@@ -84,262 +57,319 @@ public sealed class ClariBrain(Random? random = null)
             < 18 => "Boa tarde!",
             _ => "Boa noite!",
         };
-        return new ChatReply(
-            [$"{greeting} Eu sou a Clari, a assistente do Clarion.", Pick("Me conta o que você precisa, ou escolhe uma opção aqui embaixo:", "Em que posso ajudar hoje? Pode escrever ou tocar numa opção:")],
-            Suggestions);
+        return Offer(new ChatReply(
+            [$"{greeting} Eu sou a Clari, a assistente do Clarion.", Pick("Pergunta qualquer coisa de computador, ou sobre este PC aqui. Se preferir, toca numa opção:", "Em que posso ajudar hoje? Pode perguntar do seu jeito ou tocar numa opção:")],
+            Suggestions));
     }
 
     /// <summary>Descobre o assunto de uma mensagem. Nulo quando não entendeu.</summary>
     public static string? Classify(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var q = " " + CommandMatcher.Normalize(text).Replace('?', ' ').Replace('!', ' ').Replace(',', ' ').Replace('.', ' ') + " ";
-        string? best = null;
-        var bestScore = 0;
-        foreach (var (topic, words) in s_topics)
-        {
-            var score = 0;
-            foreach (var word in words)
-            {
-                // Expressões com espaço contam mais; palavras soltas casam com o começo de uma palavra
-                if (q.Contains(" " + word, StringComparison.Ordinal))
-                {
-                    score += word.Contains(' ', StringComparison.Ordinal) ? 3 : 2;
-                }
-            }
+        return new ClariBrain(KnowledgeBase.Default).Understand(text, phrase: null) is [{ Score: >= KnowledgeBase.Sure } best, ..] ? best.Topic.Id : null;
+    }
 
-            if (score > bestScore)
+    /// <summary>Responde ao que a pessoa digitou.</summary>
+    public ChatReply Reply(string text, ChatContext context)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(context);
+        var phrase = _knowledge.Lexicon.Read(text);
+        if (Continue(_knowledge.Lexicon.FindFollowUp(phrase), context) is { } continued)
+        {
+            return continued;
+        }
+
+        var matches = Understand(text, phrase);
+        if (matches is not [var best, ..] || best.Score < (phrase.IsAboutComputer ? KnowledgeBase.MaybeInside : KnowledgeBase.Maybe))
+        {
+            return phrase.ContentWords == 0 && _topic is { IsSmallTalk: false } current ? StillAbout(current) : Lost();
+        }
+
+        if (best.Score < KnowledgeBase.Sure)
+        {
+            return DidYouMean(matches);
+        }
+
+        if (_knowledge.Lexicon.IsOrder(_knowledge.Lexicon.Read(_knowledge.Lexicon.WithoutGreeting(text))) && OrderFor(best.Topic, phrase) is { } order)
+        {
+            _topic = best.Topic;
+            return Offer(new ChatReply([], [], ClariTone.Pointing, order));
+        }
+
+        var reply = Answer(best.Topic, TopicPart.Resposta, context);
+        if (matches is [_, var runnerUp, ..] && !best.Topic.IsSmallTalk && !runnerUp.Topic.IsSmallTalk && runnerUp.Score >= best.Score * CloseCall)
+        {
+            // Quase empate: responde o mais provável e deixa o outro a um toque
+            reply = Offer(reply with { Actions = [.. reply.Actions.Where(a => a.Topic != runnerUp.Topic.Id).Take(MaxActions - 1), ChatAction.About(runnerUp.Topic.Title, runnerUp.Topic.Id)] });
+        }
+
+        return SecondTopic(text, best.Topic) is { } second ? Offer(WithSecond(reply, best.Topic, second)) : reply;
+    }
+
+    /// <summary>Responde a um assunto ou a um pedaço dele, como "tela-azul/passos" (usado pelos botões <c>chat:</c>).</summary>
+    public ChatReply Topic(string topic, ChatContext context)
+    {
+        ArgumentNullException.ThrowIfNull(topic);
+        ArgumentNullException.ThrowIfNull(context);
+        var (id, part) = topic.Split('/') is [var left, var right] && Enum.TryParse<TopicPart>(right, ignoreCase: true, out var parsed)
+            ? (left, parsed)
+            : (topic, TopicPart.Resposta);
+        return _knowledge.Find(id) is { } found ? Answer(found, found.Has(part) ? part : TopicPart.Resposta, context) : Lost();
+    }
+
+    // ---------- Entender ----------
+
+    /// <summary>
+    /// Os assuntos prováveis. Compara a frase inteira e cada trecho dela, porque muita gente conta a história
+    /// antes de perguntar. Uma frase curta também é lida junto do assunto anterior.
+    /// </summary>
+    internal IReadOnlyList<TopicMatch> Understand(string text, Phrase? phrase)
+    {
+        var lexicon = _knowledge.Lexicon;
+        var whole = _knowledge.Rank(phrase ?? lexicon.Read(text));
+        var clean = lexicon.WithoutGreeting(text);
+        var best = whole;
+        foreach (var piece in Pieces(clean).Prepend(clean))
+        {
+            var matches = _knowledge.Rank(lexicon.Read(piece));
+            if (matches.Count > 0 && (best.Count == 0 || Beats(matches[0], best[0])))
             {
-                bestScore = score;
-                best = topic;
+                best = matches;
+            }
+        }
+
+        if (phrase is { ContentWords: <= ShortPhrase } && _topic is { IsSmallTalk: false } && (best.Count == 0 || best[0].Score < KnowledgeBase.Sure))
+        {
+            var echo = lexicon.Read(_topic.Title).Tags.Select(t => t with { Weight = t.Weight * Echo });
+            var joined = _knowledge.Rank(phrase with { Tags = [.. phrase.Tags.Concat(echo).DistinctBy(t => t.Name)] });
+            if (joined.Count > 0 && joined[0].Topic != _topic && (best.Count == 0 || joined[0].Score > best[0].Score))
+            {
+                return joined;
             }
         }
 
         return best;
     }
 
-    /// <summary>Responde ao que a pessoa digitou.</summary>
-    public ChatReply Reply(string text, ChatContext context) => Topic(Classify(text) ?? "?", context);
+    /// <summary>Um assunto de verdade ganha de conversa fiada, mesmo com nota menor.</summary>
+    private static bool Beats(TopicMatch candidate, TopicMatch current) =>
+        candidate.Topic.IsSmallTalk == current.Topic.IsSmallTalk
+            ? candidate.Score > current.Score
+            : current.Topic.IsSmallTalk ? candidate.Score >= KnowledgeBase.Sure : current.Score < KnowledgeBase.Sure && candidate.Score > current.Score;
 
-    /// <summary>Responde a um assunto (também usado pelos botões <c>chat:</c>).</summary>
-    public ChatReply Topic(string topic, ChatContext context)
+    private KnowledgeTopic? SecondTopic(string text, KnowledgeTopic first) => Pieces(text)
+        .Select(p => _knowledge.Lexicon.Read(p))
+        .Where(p => p.ContentWords > 1)
+        .Select(p => _knowledge.Rank(p, max: 1))
+        .Where(m => m is [{ Score: >= ClearPiece, Topic.IsSmallTalk: false }])
+        .Select(m => m[0].Topic)
+        .FirstOrDefault(t => t != first);
+
+    /// <summary>Um assunto próximo ganha só o botão; um bem diferente merece também uma fala.</summary>
+    private static ChatReply WithSecond(ChatReply reply, KnowledgeTopic first, KnowledgeTopic second)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        var memory = $"{context.MemoryPercent:0}%";
-        var free = context.DiskFreeBytes is { } f ? ByteSize.Format(f) : null;
-        var reclaim = context.ReclaimableBytes is > 0 ? ByteSize.Format(context.ReclaimableBytes.Value) : null;
-
-        return topic switch
+        var isNear = first.Related.Contains(second.Id) || second.Related.Contains(first.Id);
+        return reply with
         {
-            "oi" => new([Pick("Oi! Que bom te ver por aqui.", "Olá! Tudo certo por aí?", "Oi, oi! Pronta para ajudar.")
-                , "Quer que eu dê uma olhada no PC?"], Suggestions),
-
-            "obrigado" => new([Pick("Por nada! Qualquer coisa é só chamar.", "Imagina! Adoro deixar tudo limpinho.", "De nada! Seu PC agradece também.")],
-                [new("Ver como está o PC", "chat:status"), new("Voltar ao início", "ir:inicio")], ClariTone.Celebrating),
-
-            "tchau" => new([Pick("Até mais! Eu fico de olho na memória enquanto isso.", "Tchau! Se precisar, estou aqui no cantinho.")], [], ClariTone.Happy),
-
-            "status" => Status(context, memory, free, reclaim),
-
-            "lento" => new(
-                [
-                    $"Vamos resolver isso! Eu meço processador, memória (agora em {memory}), disco, inicialização e internet, e digo o que está pesando.",
-                    "Leva uns 10 segundos. O melhor é medir enquanto o PC está lento.",
-                ],
-                [new("Descobrir o motivo", "por-que-lento"), new("Liberar memória agora", "liberar-memoria"), new("Ver processos", "ir:processos")],
-                ClariTone.Pointing),
-
-            "internet" => new(
-                [
-                    "Na página Conexão eu testo o caminho do PC até a internet e mostro onde trava: no seu Wi-Fi, na operadora ou mais longe.",
-                    "O que der para melhorar por aqui eu ajusto, meço de novo e desfaço o que não ajudar. Defeito no roteador ou na operadora eu só consigo mostrar.",
-                ],
-                [new("Testar a conexão", "testar-conexao"), new("Reparar a internet", "reparar-internet")],
-                ClariTone.Searching),
-
-            "pecas" => new(
-                [
-                    "Na página Saúde do PC eu pergunto direto a cada disco a vida que resta, a temperatura e os erros, e aviso antes de um deles parar.",
-                    "Lá também tem todas as peças do computador e a ficha técnica em PDF, para suporte ou para vender o PC.",
-                ],
-                [new("Conferir as peças", "conferir-pecas"), new("Ver a configuração", "configuracao-pc"), new("Baixar a ficha técnica", "ficha-tecnica")],
-                ClariTone.Searching),
-
-            "memoria" => new(
-                [
-                    $"A memória está em {memory} agora. " + (context.MemoryPercent >= 80 ? "Está bem cheia, vale liberar." : context.MemoryPercent >= 60 ? "Dá para dar uma aliviada." : "Está tranquila, mas posso otimizar mesmo assim."),
-                    "Liberar memória não fecha nenhum programa: eu só peço ao Windows para tirar da RAM o que eles não estão usando.",
-                ],
-                [new("Liberar memória agora", "liberar-memoria"), new("Abrir a página de memória", "ir:memoria")],
-                context.MemoryPercent >= 80 ? ClariTone.Worried : ClariTone.Pointing),
-
-            "disco" => new(
-                [
-                    free is null ? "Vamos ver o espaço do disco." : $"Você tem {free} livres no disco" + (context.DiskTotalBytes is { } t ? $" de {ByteSize.Format(t)}." : "."),
-                    reclaim is null
-                        ? "Tenho dois caminhos: limpar o lixo (temporários, caches, Lixeira) ou achar os arquivos que mais ocupam espaço."
-                        : $"Só de lixo eu achei {reclaim} que dá para tirar sem risco. Também posso achar os arquivos que mais ocupam espaço.",
-                ],
-                [new("Limpar o lixo", "limpeza-rapida"), new("Achar arquivos pesados", "arquivos-pesados"), new("Isso é seguro?", "chat:seguro")],
-                context.DiskFreeBytes is { } fb && context.DiskTotalBytes is { } tb && tb > 0 && (double)fb / tb < 0.1 ? ClariTone.Worried : ClariTone.Pointing),
-
-            "limpar" => new(
-                [
-                    reclaim is null ? "Bora fazer uma faxina!" : $"Bora! Já sei que tem uns {reclaim} de lixo por aí.",
-                    "Eu analiso, te mostro a lista e só apago depois que você confirmar.",
-                ],
-                [new("Limpeza rápida", "limpeza-rapida"), new("Só analisar primeiro", "analisar-lixo")],
-                ClariTone.Pointing),
-
-            "arquivos" => new(
-                [
-                    "Eu leio o disco inteiro e mostro um mapa com o que mais ocupa espaço, por pasta e por tipo.",
-                    "Clicando com o botão direito num arquivo, dá para abrir, ver de onde veio ou mandar para a Lixeira. Nada é apagado direto.",
-                ],
-                [new("Analisar arquivos pesados", "arquivos-pesados")],
-                ClariTone.Searching),
-
-            "navegador" => new(
-                [
-                    "O cache e o histórico do Chrome, Edge, Brave e Firefox entram na limpeza.",
-                    "Só uma coisa: se o navegador estiver aberto, eu pulo ele e aviso. Nunca fecho nada por conta própria.",
-                ],
-                [new("Analisar o lixo", "analisar-lixo")],
-                ClariTone.Pointing),
-
-            "agendada" => new(
-                [
-                    "Eu posso procurar lixo sozinha toda semana ou todo dia, no horário que você escolher em Configurações.",
-                    "Eu só analiso e aviso quanto achei. Limpar continua sendo com o seu sim.",
-                ],
-                [new("Abrir configurações", "ir:configuracoes")],
-                ClariTone.Pointing),
-
-            "drivers" => new(
-                [
-                    "Na página Drivers eu mostro cada dispositivo com versão, data e se o Windows relatou algum problema.",
-                    "Eu aponto os antigos e os com problema e levo você ao lugar certo para atualizar. Eu nunca instalo nem troco driver sozinha.",
-                ],
-                [new("Abrir drivers", "ir:drivers")],
-                ClariTone.Pointing),
-
-            "programas" => new(
-                [
-                    "Na página Programas você vê tudo que está instalado, com tamanho e data.",
-                    "Eu abro o desinstalador do próprio programa e, quando ele termina, mostro as pastas que sobraram para mandar para a Lixeira. Nada sai sem você confirmar.",
-                ],
-                [new("Abrir programas", "ir:programas")],
-                ClariTone.Pointing),
-
-            "duplicados" => new(
-                [
-                    "Na página Duplicados eu comparo o conteúdo dos arquivos, não só o nome, e acho fotos, vídeos e downloads repetidos.",
-                    "Uma cópia sempre fica (eu sugiro a original) e as outras vão para a Lixeira, só depois que você confirmar.",
-                ],
-                [new("Procurar duplicados", "ir:duplicados")],
-                ClariTone.Pointing),
-
-            "inicializacao" => new(
-                [
-                    "Programas que abrem junto com o Windows deixam o PC mais lento para ligar.",
-                    "Na página de Inicialização você vê cada um com o impacto e liga ou desliga com um clique. Dá para voltar quando quiser.",
-                ],
-                [new("Abrir inicialização", "ir:inicializacao")],
-                ClariTone.Pointing),
-
-            "processos" => new(
-                [
-                    "Na página de Processos você vê tudo que está rodando, quanto cada um usa de CPU e memória.",
-                    "Pelo botão direito dá para liberar a memória de um programa, mudar a prioridade ou finalizar (eu sempre pergunto antes).",
-                ],
-                [new("Abrir processos", "ir:processos"), new("Ver a análise", "ir:analise")],
-                ClariTone.Pointing),
-
-            "seguro" => new(
-                [
-                    "Pode ficar tranquilo! Minhas regras:",
-                    "• Nada é apagado sem eu mostrar a lista e você confirmar.\n• Arquivos pesados vão para a Lixeira, nunca são apagados direto.\n• Arquivos do Windows e de programas ficam protegidos.\n• Não fecho nenhum programa sem perguntar.",
-                ],
-                [new("Limpar o lixo", "limpeza-rapida"), new("Valeu!", "chat:obrigado")],
-                ClariTone.Happy),
-
-            "tema" => new(["Claro! Troco o tema para você."], [new("Alternar tema", "tema")], ClariTone.Pointing),
-
-            "ajuda" => new(
-                [
-                    "Eu cuido de quatro coisas: limpar o lixo, achar arquivos pesados, manter a memória leve e mostrar o que deixa o PC lento.",
-                    "Quer que eu te mostre cada parte do app num tour rapidinho?",
-                ],
-                [new("Ver o tour", "tour"), new("Como está meu PC?", "chat:status")],
-                ClariTone.Pointing),
-
-            "quem" => new(
-                [
-                    Pick("Eu sou a Clari! Uma robozinha que vive dentro do Clarion e adora um PC limpinho.", "Sou a Clari, a assistente do Clarion. Não sou uma IA de verdade, mas entendo bastante de faxina!"),
-                    "Pergunta o que quiser sobre o seu PC.",
-                ],
-                Suggestions,
-                ClariTone.Celebrating),
-
-            "piada" => new(
-                [Pick(
-                    "Por que o computador foi ao médico? Porque estava com vírus! ...tá, essa foi fraca.",
-                    "Qual é o lugar favorito do arquivo temporário? A Lixeira. Ele sempre acaba lá!",
-                    "O que o PC falou depois da limpeza? \"Nossa, me sinto mais leve!\"")],
-                [new("Mais uma!", "chat:piada"), new("Como está meu PC?", "chat:status")],
-                ClariTone.Celebrating),
-
-            _ => new(
-                [
-                    Pick("Hmm, essa eu não entendi.", "Ops, não peguei essa.", "Acho que essa passou por mim."),
-                    "Eu sei ajudar com limpeza, espaço, memória, programas e o que deixa o PC lento. Tenta uma destas:",
-                ],
-                Suggestions,
-                ClariTone.Worried),
+            Messages = isNear ? reply.Messages : [.. reply.Messages, $"Você também falou de outra coisa. Quer ver \"{second.Title}\" depois?"],
+            Actions = [.. reply.Actions.Where(a => a.Topic != second.Id).Take(MaxActions - 1), ChatAction.About(second.Title, second.Id)],
         };
     }
 
-    private static ChatReply Status(ChatContext context, string memory, string? free, string? reclaim)
+    /// <summary>Os trechos de uma frase com mais de uma ideia. Vazio quando é uma só.</summary>
+    private static string[] Pieces(string text)
     {
-        var lines = new List<string>();
-        var actions = new List<ChatAction>();
-        var tone = ClariTone.Happy;
+        var pieces = text.Replace(" mas ", ",", StringComparison.OrdinalIgnoreCase).Replace(" e ", ",", StringComparison.OrdinalIgnoreCase)
+            .Split([',', '.', ';', '!', '?', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return pieces.Length > 1 ? pieces : [];
+    }
 
+    private static ChatAction? OrderFor(KnowledgeTopic topic, Phrase phrase)
+    {
+        if (phrase.Has("abre", "abrir", "abra", "ir", "vai", "va"))
+        {
+            return topic.Actions.FirstOrDefault(a => a.CommandId.StartsWith("ir:", StringComparison.Ordinal));
+        }
+
+        return topic.Command is { } command ? new ChatAction(topic.Title, command) : null;
+    }
+
+    // ---------- Continuar a conversa ----------
+
+    private ChatReply? Continue(FollowUp followUp, ChatContext context)
+    {
+        switch (followUp)
+        {
+            case FollowUp.Sim when _offered.Count > 0:
+                var chosen = _offered[0];
+                return chosen.Topic is { } topic ? Topic(topic, context) : Offer(new ChatReply([], [], ClariTone.Pointing, chosen));
+            case FollowUp.Nao when _offered.Count > 0:
+                return Offer(new ChatReply([Pick("Tudo bem! Se precisar de outra coisa, é só escrever.", "Sem problema. Fico por aqui se precisar.")], []));
+            case FollowUp.Resolveu when _topic is not null:
+                return Offer(new ChatReply([Pick("Boa! Fico feliz que deu certo.", "Que ótimo! Problema resolvido.")], [new("Como está meu PC?", "chat:status")], ClariTone.Celebrating));
+            case FollowUp.Passos:
+                return Part(TopicPart.Passos, context);
+            case FollowUp.Porque:
+                return Part(TopicPart.Porque, context);
+            case FollowUp.Cuidado:
+                // Sobre uma ação do Clarion, ou sem assunto, a dúvida é se o app pode apagar algo
+                return _topic is { IsSmallTalk: false } && (_topic.Has(TopicPart.Cuidado) || _topic.Command is null)
+                    ? Part(TopicPart.Cuidado, context)
+                    : Topic("seguro", context);
+            case FollowUp.Persiste:
+                return Part(TopicPart.Persiste, context);
+            case FollowUp.Mais:
+                return Part(TopicPart.Mais, context);
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>"Não funcionou" logo de cara: falta saber o quê.</summary>
+    private ChatReply AskSubject() => Offer(new ChatReply(
+        [Pick("Me conta do que você está falando? O que está acontecendo com o PC?", "Sobre o quê? Me diz o que está acontecendo que eu te ajudo.")], Suggestions, ClariTone.Searching));
+
+    /// <summary>Um pedaço do assunto atual. Sem esse pedaço, ela admite e oferece o que tem por perto.</summary>
+    private ChatReply Part(TopicPart part, ChatContext context)
+    {
+        if (_topic is not { IsSmallTalk: false } topic)
+        {
+            return AskSubject();
+        }
+
+        if (topic.Has(part))
+        {
+            return Answer(topic, part, context);
+        }
+
+        // "Explica melhor" e "não funcionou" ainda podem ser respondidos com outro pedaço
+        var other = part switch
+        {
+            TopicPart.Mais => [TopicPart.Porque, TopicPart.Passos],
+            TopicPart.Persiste => [TopicPart.Passos, TopicPart.Mais],
+            TopicPart.Passos => [TopicPart.Mais],
+            _ => Array.Empty<TopicPart>(),
+        };
+        if (other.Where(topic.Has).Cast<TopicPart?>().FirstOrDefault() is { } near)
+        {
+            return Answer(topic, near, context);
+        }
+
+        return Offer(new ChatReply([$"Sobre \"{topic.Title}\", o que eu sei é o que eu já contei. Talvez um destes ajude:"], ActionsFor(topic, part), ClariTone.Pointing));
+    }
+
+    // ---------- Responder ----------
+
+    private ChatReply Answer(KnowledgeTopic topic, TopicPart part, ChatContext context)
+    {
+        _topic = topic;
+        if (topic.Id == "status")
+        {
+            return Offer(Status(context));
+        }
+
+        var facts = PcFacts.From(context);
+        var messages = topic.Parts.GetValueOrDefault(part, []).Select(t => ReplyText.Fill(t, facts, _random)).OfType<string>().ToList();
+        if (messages.Count == 0)
+        {
+            messages.Add("Ainda não consegui ler isso neste PC. Tenta de novo daqui a pouquinho.");
+        }
+
+        var tone = topic.Id switch
+        {
+            "memoria" when context.IsMemoryHigh => ClariTone.Worried,
+            "disco" when context.IsDiskLow => ClariTone.Worried,
+            _ => topic.Tone,
+        };
+        return Offer(new ChatReply(messages, ActionsFor(topic, part), tone));
+    }
+
+    /// <summary>Os botões: primeiro o que o Clarion faz sozinho, depois os outros pedaços e os assuntos próximos.</summary>
+    private IReadOnlyList<ChatAction> ActionsFor(KnowledgeTopic topic, TopicPart shown)
+    {
+        var actions = new List<ChatAction>(topic.Actions);
+        AddPart(TopicPart.Passos, "Passo a passo");
+        AddPart(TopicPart.Persiste, "Não resolveu");
+        AddPart(TopicPart.Porque, "Por que acontece?");
+        AddPart(TopicPart.Mais, "Saber mais");
+        actions.AddRange(topic.Related.Select(_knowledge.Find).OfType<KnowledgeTopic>().Select(t => ChatAction.About(t.Title, t.Id)));
+        return [.. actions.DistinctBy(a => a.CommandId).Take(MaxActions)];
+
+        void AddPart(TopicPart part, string label)
+        {
+            if (part != shown && topic.Has(part))
+            {
+                actions.Add(ChatAction.About(label, $"{topic.Id}/{part.ToString().ToLowerInvariant()}"));
+            }
+        }
+    }
+
+    private ChatReply DidYouMean(IReadOnlyList<TopicMatch> matches) => Offer(new ChatReply(
+        [Pick("Não tenho certeza se entendi. É sobre isto?", "Acho que peguei, mas quero confirmar. É um destes?")],
+        [.. matches.Where(m => m.Score >= matches[0].Score / 2).Take(MaxActions - 1).Select(m => ChatAction.About(m.Topic.Title, m.Topic.Id))],
+        ClariTone.Searching));
+
+    /// <summary>"Ele é bom?" depois de falar do processador: ela não sabe, mas não perde o assunto.</summary>
+    private ChatReply StillAbout(KnowledgeTopic topic) => Offer(new ChatReply(
+        [$"Ainda é sobre \"{topic.Title}\"? Me conta com mais algumas palavras, ou escolhe uma destas:"], ActionsFor(topic, TopicPart.Resposta), ClariTone.Searching));
+
+    private ChatReply Lost() => Offer(new ChatReply(
+        [
+            Pick("Essa eu não sei responder.", "Hmm, essa eu não entendi.", "Ops, não peguei essa."),
+            "Eu entendo de computador: peças, Windows, internet, segurança, programas e este PC aqui. Tenta escrever de outro jeito, ou escolhe uma destas:",
+        ],
+        Suggestions,
+        ClariTone.Worried));
+
+    private static ChatReply Status(ChatContext context)
+    {
+        var facts = PcFacts.From(context);
+        var lines = new List<string>();
+        var tone = ClariTone.Happy;
         if (context.HealthScore is { } score)
         {
-            lines.Add(score >= 80
-                ? $"Seu PC está ótimo: índice de saúde {score} de 100!"
-                : score >= 55
-                    ? $"Seu PC está ok, índice de saúde {score} de 100. Dá para melhorar."
-                    : $"Seu PC precisa de atenção: índice de saúde {score} de 100.");
-            tone = score >= 80 ? ClariTone.Celebrating : score >= 55 ? ClariTone.Pointing : ClariTone.Worried;
+            (var text, tone) = score switch
+            {
+                >= 80 => ($"Seu PC está ótimo: índice de saúde {score} de 100!", ClariTone.Celebrating),
+                >= 55 => ($"Seu PC está ok, índice de saúde {score} de 100. Dá para melhorar.", ClariTone.Pointing),
+                _ => ($"Seu PC precisa de atenção: índice de saúde {score} de 100.", ClariTone.Worried),
+            };
+            lines.Add(text);
         }
 
-        var details = new List<string> { $"• Memória: {memory} em uso" };
-        if (free is not null)
+        lines.Add(string.Join('\n', new[]
         {
-            details.Add($"• Disco: {free} livres");
-        }
+            $"• Memória: {context.MemoryPercent:0}% em uso",
+            Detail("Disco", "livre", " livres"),
+            Detail("Lixo encontrado", "lixo"),
+            Detail("Discos", "disco_saude"),
+            Detail("Temperatura", "temperatura_avaliacao"),
+            Detail("Proteção", "protecao"),
+        }.OfType<string>()));
 
-        if (reclaim is not null)
+        var actions = new List<ChatAction>
         {
-            details.Add($"• Lixo encontrado: {reclaim}");
-            actions.Add(new ChatAction($"Limpar {reclaim}", "limpeza-rapida"));
-        }
-        else
-        {
-            actions.Add(new ChatAction("Procurar lixo", "analisar-lixo"));
-        }
-
-        lines.Add(string.Join("\n", details));
+            facts.TryGetValue("lixo", out var junk) ? new($"Limpar {junk}", "limpeza-rapida") : new("Procurar lixo", "analisar-lixo"),
+        };
         if (context.MemoryPercent >= 70)
         {
-            actions.Add(new ChatAction("Liberar memória", "liberar-memoria"));
+            actions.Add(new("Liberar memória", "liberar-memoria"));
         }
 
-        actions.Add(new ChatAction("Abrir o início", "ir:inicio"));
+        actions.Add(new("Está lento? Medir", "por-que-lento"));
+        actions.Add(new("Abrir o início", "ir:inicio"));
         lines.Add("O que você quer fazer?");
         return new ChatReply(lines, actions, tone);
+
+        string? Detail(string label, string fact, string suffix = "") => facts.TryGetValue(fact, out var value) ? $"• {label}: {value}{suffix}" : null;
+    }
+
+    /// <summary>Guarda o que foi oferecido: um "sim" depois vale o primeiro botão.</summary>
+    private ChatReply Offer(ChatReply reply)
+    {
+        _offered = reply.Actions;
+        return reply;
     }
 
     private string Pick(params string[] options) => options[_random.Next(options.Length)];

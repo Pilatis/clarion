@@ -38,3 +38,45 @@ jobs:
         with:
           name: Clarion-win-x64
           path: artifacts/win-x64
+
+      - name: Abrir todas as telas
+        shell: pwsh
+        run: ./tools/conferir_telas.ps1 -Exe artifacts/win-x64/Clarion.exe -Output artifacts/telas
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Telas
+          path: artifacts/telas
+
+  instalador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Gerar o instalador
+        run: bash tools/gerar_instalador.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Instalador
+          path: artifacts/Clarion-Setup-*.exe
+
+  instalar:
+    needs: instalador
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Instalador
+          path: artifacts
+
+      - name: Instalar, atualizar e falhar de propósito
+        shell: pwsh
+        run: ./tools/conferir_instalador.ps1 -Setup (Get-Item artifacts/Clarion-Setup-*.exe).FullName

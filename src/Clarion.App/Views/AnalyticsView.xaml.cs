@@ -1,31 +1,16 @@
 using System.Windows.Controls;
+using Clarion.App.Controls;
 using Clarion.App.ViewModels;
 
 namespace Clarion.App.Views;
 
 public partial class AnalyticsView : UserControl
 {
-    private bool _running;
-
     public AnalyticsView()
     {
         InitializeComponent();
-        // As leituras de processos só rodam enquanto a tela está aberta.
-        Loaded += (_, _) =>
-        {
-            if (!_running && DataContext is AnalyticsViewModel vm)
-            {
-                _running = true;
-                vm.Start();
-            }
-        };
-        Unloaded += (_, _) =>
-        {
-            if (_running && DataContext is AnalyticsViewModel vm)
-            {
-                _running = false;
-                vm.Stop();
-            }
-        };
+
+        // As leituras de processos só rodam com a tela à vista.
+        WhileVisible.Run<AnalyticsViewModel>(this, vm => vm.Start(), vm => vm.Stop());
     }
 }

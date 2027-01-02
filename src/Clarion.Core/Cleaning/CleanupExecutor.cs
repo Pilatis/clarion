@@ -107,7 +107,7 @@ public sealed class CleanupExecutor(
             progress?.Report(new CleanupProgress(processed, total, scan.Category.Name));
         }
 
-        return new CleanupReport(results, timeProvider.GetElapsedTime(started));
+        return new CleanupReport(results, timeProvider.GetElapsedTime(started)) { Interrupted = processed < total };
     }
 
     private DeleteOutcome DeleteChecked(ScannedFile scanned, Dictionary<string, bool> folders)

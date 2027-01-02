@@ -25,6 +25,7 @@ public sealed class HardwareMonitor(IHardwareProbe probe, HardwareStore store, S
     private readonly SemaphoreSlim _round = new(1, 1);
     private readonly SemaphoreSlim _wake = new(0, 1);
     private readonly Dictionary<string, Task<DiskStatus>> _reads = [];
+    private readonly HashSet<string> _told = [];
     private readonly Lock _specsGate = new();
     private IReadOnlyList<DiskIdentity> _disks = [];
     private SystemSignals _signals = SystemSignals.Unavailable;
@@ -41,7 +42,7 @@ public sealed class HardwareMonitor(IHardwareProbe probe, HardwareStore store, S
     /// <summary>Um disco precisa da pessoa.</summary>
     public event EventHandler<HardwareAlert>? AlertRaised;
 
-    /// <summary>Uma rodada inteira deu errado, o que as leituras não preveem: vai para o registro de erros.</summary>
+    /// <summary>Uma leitura deu errado de um jeito que ela não prevê: vai para o registro de erros.</summary>
     public event EventHandler<Exception>? Failed;
 
     /// <summary>A última leitura; <see cref="HardwareSnapshot.HasData"/> falso até a primeira terminar.</summary>
@@ -147,9 +148,9 @@ public sealed class HardwareMonitor(IHardwareProbe probe, HardwareStore store, S
             }
 
             var disks = await Task.WhenAll(_disks.Select(ReadDiskAsync)).ConfigureAwait(false);
-            var battery = full || Current.Battery is not null ? probe.ReadBattery() : null;
-            var gpus = probe.ReadGpus();
-            var processor = probe.ReadProcessor();
+            var battery = full || Current.Battery is not null ? Isolated(probe.ReadBattery, null) : null;
+            var gpus = Isolated(probe.ReadGpus, []);
+            var processor = Isolated(probe.ReadProcessor, new ProcessorStatus(ProcessorHeatState.Silent));
             var when = time.GetLocalNow();
             var snapshot = new HardwareSnapshot(when, disks, gpus, battery, _signals) { Processor = processor.After(Current, when) };
             Current = snapshot;
@@ -159,6 +160,27 @@ public sealed class HardwareMonitor(IHardwareProbe probe, HardwareStore store, S
         finally
         {
             _round.Release();
+        }
+    }
+
+    /// <summary>
+    /// Sensores e placas de vídeo passam por bibliotecas que tropeçam em alguns modelos. A peça com
+    /// defeito fica sem número, e os discos lidos na mesma rodada continuam vigiados.
+    /// </summary>
+    private T Isolated<T>(Func<T> read, T silent)
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            if (_told.Add($"{read.Method.Name}: {error.GetType()}"))
+            {
+                Failed?.Invoke(this, error); // uma vez só: a mesma falha se repete a cada rodada
+            }
+
+            return silent;
         }
     }
 

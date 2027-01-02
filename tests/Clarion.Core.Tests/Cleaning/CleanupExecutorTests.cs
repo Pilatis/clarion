@@ -88,6 +88,31 @@ public class CleanupExecutorTests
     }
 
     [Fact]
+    public async Task Cancelar_no_meio_para_e_diz_que_parou()
+    {
+        using var cancel = new CancellationTokenSource();
+        var (ctx, scan) = await ScannedAsync(c =>
+        {
+            for (var i = 0; i < 200; i++)
+            {
+                c.Files.AddFile(Temp + $@"\{i}.tmp", 1, CleanupTestContext.DaysAgo(3));
+            }
+        });
+
+        var stopped = await ctx.Executor.ExecuteAsync(CleanupPlan.From(scan, ["test.temp"]), new StopAtFirst(cancel), cancel.Token);
+        var finished = await ctx.Executor.ExecuteAsync(CleanupPlan.From(scan, ["test.temp"]));
+
+        Assert.True(stopped.Interrupted);
+        Assert.InRange(stopped.DeletedItems, 1, 199);
+        Assert.False(finished.Interrupted);
+    }
+
+    private sealed class StopAtFirst(CancellationTokenSource cancel) : IProgress<CleanupProgress>
+    {
+        public void Report(CleanupProgress value) => cancel.Cancel();
+    }
+
+    [Fact]
     public async Task Navegador_aberto_na_hora_de_limpar_cancela_a_categoria()
     {
         var category = s_temp with { BlockingProcesses = ["chrome"] };

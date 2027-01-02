@@ -39,6 +39,9 @@ public sealed class ConnectionMonitor(IConnectionProbe probe, IStablePing stable
 
     public event EventHandler<GameChange>? GameChanged;
 
+    /// <summary>Uma olhada deu errado de um jeito que as leituras não preveem: vai para o registro de erros.</summary>
+    public event EventHandler<Exception>? Failed;
+
     /// <summary>A página está aberta: olha mais vezes para os números andarem.</summary>
     public bool IsWatched { get; set; }
 
@@ -96,16 +99,16 @@ public sealed class ConnectionMonitor(IConnectionProbe probe, IStablePing stable
         {
             while (true)
             {
-                if (Volatile.Read(ref _held) == 0)
+                try
                 {
-                    var glance = await probe.GlanceAsync(token).ConfigureAwait(false);
-                    if (Volatile.Read(ref _held) == 0)
-                    {
-                        Process(glance);
-                    }
+                    await LookAsync(token).ConfigureAwait(false);
+                }
+                catch (Exception error) when (error is not (OperationCanceledException or ObjectDisposedException))
+                {
+                    // Uma olhada com defeito não pode deixar a conexão sem vigia: a próxima tenta de novo.
+                    Failed?.Invoke(this, error);
                 }
 
-                WatchGame();
                 await Task.Delay(_watch.IsSuspicious ? s_suspicious : IsWatched ? s_watched : s_calm, time, token).ConfigureAwait(false);
             }
         }
@@ -113,6 +116,20 @@ public sealed class ConnectionMonitor(IConnectionProbe probe, IStablePing stable
         {
             // O Clarion está fechando.
         }
+    }
+
+    private async Task LookAsync(CancellationToken token)
+    {
+        if (Volatile.Read(ref _held) == 0)
+        {
+            var glance = await probe.GlanceAsync(token).ConfigureAwait(false);
+            if (Volatile.Read(ref _held) == 0)
+            {
+                Process(glance);
+            }
+        }
+
+        WatchGame();
     }
 
     private void Process(ConnectionGlance glance)

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using Clarion.Core.IO;
 using Clarion.Core.Platform;
 using Microsoft.Win32;
 
@@ -83,53 +84,26 @@ public static class Installer
     {
         var assembly = Assembly.GetExecutingAssembly();
         var previous = InstalledFolder;
-        Directory.CreateDirectory(folder);
 
-        // Uma instalação anterior do Clarion na mesma pasta é substituída. Só apagamos se
-        // a pasta for mesmo do Clarion, para nunca limpar uma pasta errada.
-        if (File.Exists(Path.Combine(folder, ExeName)))
+        // Tudo é preparado ao lado e só depois trocado: se faltar espaço ou um arquivo estiver em
+        // uso, a versão que já funcionava continua no lugar.
+        var staging = FolderSwap.StagingFor(folder);
+        FolderSwap.Remove(staging);
+        try
         {
-            progress.Report((0.02, "Removendo a versão anterior..."));
-            ClearFolder(folder);
+            Extract(assembly, staging, progress);
+        }
+        catch
+        {
+            FolderSwap.Remove(staging);
+            throw;
         }
 
-        using (var stream = assembly.GetManifestResourceStream("payload.zip")!)
-        using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
-        {
-            var total = zip.Entries.Sum(e => e.Length);
-            long done = 0;
-            var root = Path.GetFullPath(folder) + Path.DirectorySeparatorChar;
-            foreach (var entry in zip.Entries)
-            {
-                var target = Path.GetFullPath(Path.Combine(folder, entry.FullName));
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue; // nunca escreve fora da pasta escolhida
-                }
-
-                if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                entry.ExtractToFile(target, overwrite: true);
-                done += entry.Length;
-                progress.Report((0.05 + (0.85 * done / Math.Max(1, total)), $"Copiando {entry.Name}"));
-            }
-        }
+        // Só tira o que já estava se a pasta for mesmo do Clarion, para nunca limpar uma pasta errada.
+        progress.Report((0.91, "Trocando os arquivos..."));
+        FolderSwap.Replace(staging, folder, removeOld: File.Exists(Path.Combine(folder, ExeName)));
 
         progress.Report((0.92, "Criando atalhos..."));
-        using (var uninstaller = assembly.GetManifestResourceStream("uninstall.exe"))
-        {
-            if (uninstaller is not null)
-            {
-                using var file = File.Create(Path.Combine(folder, UninstallerName));
-                uninstaller.CopyTo(file);
-            }
-        }
-
         var exe = Path.Combine(folder, ExeName);
         CreateShortcut(StartMenuShortcut, exe, "Limpeza de disco e memória");
         if (desktopShortcut)
@@ -180,6 +154,61 @@ public static class Installer
 
         progress.Report((1, "Pronto"));
         return driver;
+    }
+
+    private static void Extract(Assembly assembly, string folder, IProgress<(double Fraction, string Text)> progress)
+    {
+        using (var stream = assembly.GetManifestResourceStream("payload.zip")!)
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
+        {
+            var total = zip.Entries.Sum(e => e.Length);
+            NeedSpace(folder, total);
+            long done = 0;
+            var root = Path.GetFullPath(folder) + Path.DirectorySeparatorChar;
+            foreach (var entry in zip.Entries)
+            {
+                var target = Path.GetFullPath(Path.Combine(folder, entry.FullName));
+                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue; // nunca escreve fora da pasta escolhida
+                }
+
+                if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                {
+                    Directory.CreateDirectory(target);
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                entry.ExtractToFile(target, overwrite: true);
+                done += entry.Length;
+                progress.Report((0.02 + (0.88 * done / Math.Max(1, total)), $"Copiando {entry.Name}"));
+            }
+        }
+
+        using var uninstaller = assembly.GetManifestResourceStream("uninstall.exe");
+        if (uninstaller is not null)
+        {
+            using var file = File.Create(Path.Combine(folder, UninstallerName));
+            uninstaller.CopyTo(file);
+        }
+    }
+
+    /// <summary>Avisa antes de começar, em vez de parar no meio com o disco cheio.</summary>
+    private static void NeedSpace(string folder, long bytes)
+    {
+        const long slack = 50L * 1024 * 1024;
+        var root = Path.GetPathRoot(Path.GetFullPath(folder));
+        if (root is null || root.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            return; // pasta de rede: o Windows não diz por aqui quanto tem livre
+        }
+
+        var free = new DriveInfo(root).AvailableFreeSpace;
+        if (free < bytes + slack)
+        {
+            throw new IOException($"Faltam {(bytes + slack - free) / (1024 * 1024) + 1} MB livres no disco {root.TrimEnd('\\')}. Libere espaço e tente de novo.");
+        }
     }
 
     private static bool SameFolder(string a, string b) =>

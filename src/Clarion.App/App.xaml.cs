@@ -33,7 +33,14 @@ public partial class App : Application
     private EventWaitHandle? _activateEvent;
     private ServiceProvider? _services;
     private MainWindow? _window;
+    private static readonly ErrorLog s_log = new(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clarion", "erros.log"), TimeProvider.System);
+
+    /// <summary>Um erro que se repete avisa a pessoa uma vez, não a cada volta do relógio.</summary>
+    private static readonly TimeSpan s_quiet = TimeSpan.FromMinutes(10);
+
     private bool _warning;
+    private DateTime _warned;
 
     /// <summary>true quando o usuário escolheu sair (e não só fechar a janela).</summary>
     public static bool ExitRequested { get; set; }
@@ -44,6 +51,14 @@ public partial class App : Application
         base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandledException;
 
+        // Erros fora da tela: sem isto, o app fecharia (ou uma tarefa sumiria) sem deixar pista.
+        AppDomain.CurrentDomain.UnhandledException += (_, error) => Log(error.ExceptionObject as Exception ?? new InvalidOperationException("Erro desconhecido"));
+        System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, error) =>
+        {
+            Log(error.Exception);
+            error.SetObserved();
+        };
+
         try
         {
             Open(e.Args);
@@ -53,7 +68,7 @@ public partial class App : Application
             // Sem janela, ficar aberto só deixaria um Clarion invisível impedindo o próximo de abrir.
             Log(error);
             MessageBox.Show(
-                $"O Clarion não conseguiu abrir.\n\n{error.Message}\n\nO erro foi guardado em {LogFile}",
+                $"O Clarion não conseguiu abrir.\n\n{error.Message}\n\nO erro foi guardado em {s_log.FilePath}",
                 "Clarion",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -414,6 +429,8 @@ public partial class App : Application
         var changes = _services!.GetRequiredService<INetworkChanges>();
         var pause = _services!.GetRequiredService<IInternetPause>();
 
+        monitor.Failed += (_, error) => Log(error);
+
         void Tell(string title, string message, ConnectionTab tab) => Dispatcher.BeginInvoke(() => tray.Notify(title, message, () =>
         {
             ShowWindow();
@@ -663,9 +680,9 @@ public partial class App : Application
     {
         Log(e.Exception);
         e.Handled = true;
-        if (_warning)
+        if (_warning || _window is not { IsVisible: true } || DateTime.UtcNow - _warned < s_quiet)
         {
-            return; // um aviso por vez
+            return; // um aviso por vez, e nunca no meio de outra coisa que a pessoa está fazendo
         }
 
         _warning = true;
@@ -675,10 +692,8 @@ public partial class App : Application
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
         _warning = false;
+        _warned = DateTime.UtcNow;
     }
-
-    private static string LogFile =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clarion", "erros.log");
 
     /// <summary>Faz uma parte opcional da abertura. Se falhar, fica registrado e o resto do app abre.</summary>
     private static void Attempt(Action part)
@@ -693,16 +708,5 @@ public partial class App : Application
         }
     }
 
-    private static void Log(Exception error)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(LogFile)!);
-            File.AppendAllText(LogFile, $"[{DateTimeOffset.Now:O}] {error}{Environment.NewLine}");
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Sem registro: o app segue do mesmo jeito.
-        }
-    }
+    private static void Log(Exception error) => s_log.Add(error);
 }

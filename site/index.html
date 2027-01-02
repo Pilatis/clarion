@@ -21,7 +21,15 @@
 <link rel="preload" href="fonts/SpaceGrotesk-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+  // Movimento: "parado" é a escolha no botão do topo; "leve" é o pedido de menos movimento do sistema
+  {
+    const raiz = document.documentElement.classList;
+    raiz.add('js');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) raiz.add('leve');
+    try { if (localStorage.getItem('movimento') === 'parado') raiz.add('parado'); } catch { /* sem armazenamento, fica animada */ }
+  }
+</script>
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -41,6 +49,8 @@
   <symbol id="i-grade" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
   <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-tocar" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></symbol>
   <symbol id="i-visto" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7"/></symbol>
 </svg>
 
@@ -54,6 +64,7 @@
       <a href="#instalar">Instalar</a>
       <a href="https://github.com/Pilatis/clarion">GitHub</a>
     </nav>
+    <button class="movimento" id="movimento" type="button" aria-label="Pausar animações" title="Pausar animações"><svg class="i" aria-hidden="true"><use href="#i-pausa"/></svg></button>
     <a class="botao pequeno" href="{{DOWNLOAD_URL}}">Baixar</a>
   </div>
 </header>

@@ -1,10 +1,10 @@
 /* A Clari em canvas: o mesmo desenho de src/Clarion.App/Controls/Mascot.cs, num quadro de 200 x 200.
-   Só anima enquanto aparece na tela, e fica parada se a pessoa pediu menos movimento. */
+   Só anima enquanto aparece na tela, e fica parada se a pessoa pausou as animações. */
 (() => {
   const TURQUESA = '#2DD4BF', ROXO = '#8B5CF6', AMBAR = '#F59E0B', VISOR = '#0B0E16', CONTORNO = 'rgba(11,14,22,.44)';
   const FOLGA = 20; // espaço em volta para mãos, pulos e brilhos
   const { sin, cos, abs, PI, max, min, random, hypot, atan2 } = Math;
-  const parada = matchMedia('(prefers-reduced-motion: reduce)');
+  const parada = document.documentElement.classList.contains('parado');
   const sorteio = alcance => (random() - 0.5) * alcance;
   const corDaMarca = () => (random() < 0.5 ? TURQUESA : ROXO);
 
@@ -25,7 +25,6 @@
       this.membro.addColorStop(1, ROXO);
       new ResizeObserver(() => this.medir()).observe(tela);
       new IntersectionObserver(([e]) => { this.visivel = e.isIntersecting; this.ligar(); }).observe(tela);
-      parada.addEventListener('change', () => this.ligar());
     }
 
     /* Para onde ela olha no humor "atenta": de -1 a 1 em cada eixo. */
@@ -36,7 +35,7 @@
       this.humor = humor;
       this.particulas = [];
       this.proxima = this.t + 0.1;
-      if (humor === 'comemorando' && !parada.matches) this.confete(22);
+      if (humor === 'comemorando' && !parada) this.confete(22);
       if (!this.quadro) this.desenhar();
     }
 
@@ -48,7 +47,7 @@
     }
 
     ligar() {
-      const anda = this.visivel && !parada.matches;
+      const anda = this.visivel && !parada;
       if (anda && !this.quadro) {
         let antes = 0;
         const passo = agora => {

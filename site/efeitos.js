@@ -1,11 +1,13 @@
 /* Movimento da página: abertura, cena do disco, cartões e instalação.
    Tudo que depende da rolagem é função da posição, então vai e volta junto com a pessoa.
-   Cada desenho só roda enquanto aparece. Com menos movimento, fica o quadro final de cada um. */
+   Cada desenho só roda enquanto aparece. Com as animações pausadas, fica o quadro final de cada um;
+   se o sistema pede menos movimento, saem só as inclinações e os deslocamentos grandes. */
 (() => {
   const { sin, cos, min, max, abs, hypot, round, floor, PI, random } = Math;
   const $ = id => document.getElementById(id);
   const todos = seletor => [...document.querySelectorAll(seletor)];
-  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const raiz = document.documentElement;
+  const parado = raiz.classList.contains('parado'), leve = raiz.classList.contains('leve');
   const comMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const entre = (v, a = 0, b = 1) => min(b, max(a, v));
   const fase = (p, de, ate) => entre((p - de) / (ate - de));
@@ -254,6 +256,7 @@
         const r = cartao.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
         cartao.style.setProperty('--x', `${x}px`);
         cartao.style.setProperty('--y', `${y}px`);
+        if (leve) return;
         cartao.style.setProperty('--gx', `${(0.5 - y / r.height) * 4}deg`);
         cartao.style.setProperty('--gy', `${(x / r.width - 0.5) * 4}deg`);
       });
@@ -359,7 +362,7 @@
     document.documentElement.style.setProperty('--lido', entre(y / max(1, document.documentElement.scrollHeight - alto)));
     const d = disco.getBoundingClientRect();
     cena.alvo = entre(-d.top / max(1, d.height - alto));
-    if (!parado) {
+    if (!parado && !leve) {
       janela.style.setProperty('--deita', 1 - suave(entre(y / (alto * 0.34))));
       abre.style.setProperty('--fecha', 1 - suave(entre((alto - abre.getBoundingClientRect().top) / (alto * 0.7))));
     }
@@ -377,6 +380,19 @@
   addEventListener('scroll', pedir, { passive: true });
   addEventListener('resize', pedir);
   rolar();
+
+  /* ---------- Pausar e ligar ---------- */
+
+  {
+    const botao = $('movimento'), rotulo = parado ? 'Ligar animações' : 'Pausar animações';
+    botao.title = rotulo;
+    botao.setAttribute('aria-label', rotulo);
+    botao.querySelector('use').setAttribute('href', parado ? '#i-tocar' : '#i-pausa');
+    botao.addEventListener('click', () => {
+      try { localStorage.setItem('movimento', parado ? 'ligado' : 'parado'); } catch { botao.hidden = true; return; }
+      location.reload();
+    });
+  }
 
   /* ---------- Baixar ---------- */
 

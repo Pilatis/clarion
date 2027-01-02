@@ -2,7 +2,7 @@
    O índice usa a mesma régua do app, em src/Clarion.Core/Health/HealthScore.cs. */
 (() => {
   const $ = id => document.getElementById(id);
-  const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+  const parado = document.documentElement.classList.contains('parado');
   const PC = { total: 238, livre: 19.4, memoria: 71 };
   const ITENS = [
     { nome: 'Cache do Windows Update', detalhe: 'Atualizações que já foram instaladas', gb: 3.1, marcado: true },
@@ -55,7 +55,7 @@
   function animar(ms, desenhar) {
     const minha = ++rodada;
     return new Promise(pronto => {
-      if (menosMovimento.matches) { desenhar(1); pronto(); return; }
+      if (parado) { desenhar(1); pronto(); return; }
       const inicio = performance.now();
       requestAnimationFrame(function passo(agora) {
         if (minha !== rodada) return;

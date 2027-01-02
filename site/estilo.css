@@ -59,6 +59,9 @@ pre{margin:0;padding:12px 16px;border-radius:12px;background:#0F1117;border:1px 
 .topo nav{display:flex;gap:4px;margin-left:auto}
 .topo nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:var(--texto-2);text-decoration:none;font-size:15px}
 .topo nav a:hover{color:#fff}
+.movimento{display:grid;place-items:center;width:44px;height:44px;margin-right:-12px;padding:0;border:0;border-radius:12px;background:none;color:var(--texto-2);cursor:pointer}
+.movimento:hover{color:#fff;background:rgba(255,255,255,.07)}
+html:not(.js) .movimento{display:none}
 
 /* Abertura: a Clari fica de pé na borda da janela do app */
 .abertura{position:relative;isolation:isolate;padding:clamp(36px,5.500vw,76px) 0 88px;
@@ -324,7 +327,7 @@ footer .marca{color:var(--texto)}
 
 @media(max-width:900px){
   .topo nav{display:none}
-  .topo .pequeno{margin-left:auto}
+  .topo .movimento{margin-left:auto}
   .bloco,.bloco.largo{grid-column:1/-1}
   .mais{grid-template-columns:repeat(2,minmax(0,1fr))}
   .seguranca .faixa,.instalar .faixa,.dupla{grid-template-columns:minmax(0,1fr)}
@@ -378,16 +381,25 @@ footer .marca{color:var(--texto)}
 @media(max-width:900px) and (max-height:700px){#blocos{height:38vh}.cena .legenda{display:none}}
 @media(max-width:520px){.mais{grid-template-columns:minmax(0,1fr)}.guarda .clari{width:116px}}
 @media(pointer:coarse) and (max-width:900px){.no-celular{display:block}}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .js [data-surge],.js .pecas circle+circle{opacity:1;transform:none;stroke-dashoffset:0}
-  .js [data-palavras]:not(.visto) .palavra>span{transform:none}
-  .js .traca{stroke-dashoffset:0}
-  .disco{height:auto;padding:40px 0}
-  .cena{position:static;height:auto;padding-top:0}
-  .roteiro ol{height:auto}
-  .roteiro li{position:static;opacity:1;transform:none;padding:12px 0 12px 22px}
-  .roteiro p{max-height:none;opacity:1}
-  .roteiro h3{color:var(--texto)}
-}
+
+/* Sistema pedindo menos movimento: tudo continua vivo, mas aparece no lugar em vez de viajar pela tela */
+.leve{scroll-behavior:auto}
+.leve.js [data-palavras]:not(.visto) .palavra>span{transform:none;opacity:0}
+.leve.js .visto .palavra>span{opacity:1;transition:opacity .7s ease-out calc(var(--i)*70ms)}
+.leve.js [data-surge]{transform:translateY(10px)}
+.leve.js [data-surge].visto{transform:none}
+.leve.js .fala>:not(h1),.leve.js #clari-abertura,.leve .tela{animation-name:aparece}
+html:not(.js) *{animation:none!important}
+
+/* Animações pausadas no botão do topo: o quadro final de cada coisa */
+.parado{scroll-behavior:auto}
+.parado *,.parado *::before,.parado *::after{animation:none!important;transition:none!important}
+.parado.js [data-surge],.parado.js .pecas circle+circle{opacity:1;transform:none;stroke-dashoffset:0}
+.parado.js [data-palavras]:not(.visto) .palavra>span{transform:none;opacity:1}
+.parado.js .traca{stroke-dashoffset:0}
+.parado .disco{height:auto;padding:40px 0}
+.parado .cena{position:static;height:auto;padding-top:0}
+.parado .roteiro ol{height:auto}
+.parado .roteiro li{position:static;opacity:1;transform:none;padding:12px 0 12px 22px}
+.parado .roteiro p{max-height:none;opacity:1}
+.parado .roteiro h3{color:var(--texto)}

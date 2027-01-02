@@ -53,7 +53,7 @@ public sealed partial class CleanupViewModel : ObservableObject
 
     public ICollectionView CategoriesView { get; }
 
-    /// <summary>Quanto cada grupo (Windows, Navegadores, Sistema) representa do total encontrado.</summary>
+    /// <summary>Quanto cada grupo (Windows, Navegadores, Programação...) representa do total encontrado.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<GroupSummary> Groups { get; set; } = [];
 

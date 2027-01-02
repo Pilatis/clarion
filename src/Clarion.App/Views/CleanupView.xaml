@@ -18,19 +18,6 @@
 
   <UserControl.Resources>
     <!-- Mesmas cores da barra de composição, pela posição do grupo -->
-    <Style x:Key="LegendDot" TargetType="Ellipse">
-      <Setter Property="Width" Value="10" />
-      <Setter Property="Height" Value="10" />
-      <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
-      <Style.Triggers>
-        <DataTrigger Binding="{Binding Index}" Value="1">
-          <Setter Property="Fill" Value="{DynamicResource Accent2Brush}" />
-        </DataTrigger>
-        <DataTrigger Binding="{Binding Index}" Value="2">
-          <Setter Property="Fill" Value="{DynamicResource TextSecondaryBrush}" />
-        </DataTrigger>
-      </Style.Triggers>
-    </Style>
     <DropShadowEffect x:Key="TealGlow" Color="#2DD4BF" BlurRadius="24" ShadowDepth="0" Opacity="0.55" />
   </UserControl.Resources>
 
@@ -106,7 +93,7 @@
             <controls:Mascot Mood="Happy" Width="160" Height="160" HorizontalAlignment="Center" AutomationProperties.Name="Clari" />
             <TextBlock Text="Encontre o que está ocupando espaço" Style="{StaticResource HeadlineText}" TextAlignment="Center"
                        Margin="0,28,0,10" />
-            <TextBlock Text="Arquivos temporários, caches de navegadores, a Lixeira e relatórios de erro. A análise só lê os arquivos: você escolhe o que apagar depois."
+            <TextBlock Text="Arquivos temporários, a Lixeira, relatórios de erro e caches de navegadores e de ferramentas de programação. A análise só lê os arquivos: você escolhe o que apagar depois."
                        Style="{StaticResource SubtitleText}" TextAlignment="Center" Margin="0,0,0,28" />
             <Button Content="Analisar agora" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" MinWidth="200"
                     Command="{Binding AnalyzeCommand}" />
@@ -151,8 +138,6 @@
               </StackPanel>
               <StackPanel Grid.Column="2" VerticalAlignment="Center">
                 <controls:SegmentBar Height="12" Segments="{Binding Groups}" TrackBrush="{DynamicResource SurfaceAltBrush}"
-                                     Brush0="{DynamicResource AccentBrush}" Brush1="{DynamicResource Accent2Brush}"
-                                     Brush2="{DynamicResource TextSecondaryBrush}"
                                      AutomationProperties.Name="Divisão do espaço encontrado por grupo" />
                 <ItemsControl ItemsSource="{Binding Groups}" Focusable="False" Margin="0,16,0,0">
                   <ItemsControl.ItemsPanel>
@@ -163,7 +148,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:GroupSummary}">
                       <StackPanel Orientation="Horizontal" Margin="0,0,28,4">
-                        <Ellipse Style="{StaticResource LegendDot}" VerticalAlignment="Center" />
+                        <Ellipse Width="10" Height="10" Fill="{Binding Index, Converter={StaticResource PaletteBrush}}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Name}" Style="{StaticResource LabelText}" Margin="10,0,8,0" />
                         <TextBlock Text="{Binding SizeText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" FontSize="13" />
                       </StackPanel>

@@ -36,8 +36,8 @@
 
   <Grid>
   <DockPanel>
-    <!-- Barra de ação flutuante -->
-    <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Background="{DynamicResource DialogBrush}" Padding="24,14"
+    <!-- Barra de ação flutuante; a folga à direita é do botão do chat -->
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Background="{DynamicResource DialogBrush}" Padding="24,14,72,14"
             Margin="44,0,44,24" MaxWidth="1480"
             Visibility="{Binding HasResults, Converter={StaticResource BoolToVisibility}}">
       <DockPanel>

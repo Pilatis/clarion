@@ -45,6 +45,7 @@
 </svg>
 
 <header class="topo">
+  <span class="avanco" aria-hidden="true"></span>
   <div class="faixa">
     <a class="marca" href="#conteudo" aria-label="Clarion, início"><svg aria-hidden="true"><use href="#simbolo"/></svg>Clarion</a>
     <nav aria-label="Seções">
@@ -60,9 +61,10 @@
 <main id="conteudo">
 
 <section class="abertura">
+  <canvas class="poeira" id="poeira" aria-hidden="true"></canvas>
   <div class="faixa">
     <div class="fala">
-      <h1>Limpe o PC sem medo de apagar o que importa</h1>
+      <h1 data-palavras>Limpe o PC sem medo de apagar o que importa</h1>
       <p class="guia">O Clarion libera espaço, cuida da memória, acha arquivos repetidos e melhora a internet do seu Windows. Ele mostra tudo antes, e quem decide é você.</p>
       <div class="acoes">
         <a class="botao" href="{{DOWNLOAD_URL}}"><svg class="i" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar para Windows</a>
@@ -75,7 +77,7 @@
   </div>
 
   <div class="faixa">
-    <div class="janela" id="demo" role="group" aria-label="Demonstração do Clarion">
+    <div class="janela" id="demo" data-janela role="group" aria-label="Demonstração do Clarion">
       <div class="trilho" aria-hidden="true">
         <svg class="logo"><use href="#simbolo"/></svg>
         <svg class="i" data-pagina="inicio"><use href="#i-casa"/></svg>
@@ -156,9 +158,31 @@
   </div>
 </section>
 
+<section class="disco" id="por-dentro" aria-labelledby="disco-titulo">
+  <div class="cena">
+    <div class="faixa">
+      <div class="roteiro">
+        <h2 id="disco-titulo">O que acontece dentro do disco</h2>
+        <ol>
+          <li class="ativo"><h3>Tudo misturado</h3><p>Suas fotos, seus programas e o lixo do Windows dividem o mesmo espaço.</p></li>
+          <li><h3>A Clari procura</h3><p>A análise só lê. Ela separa o que é seu, em turquesa, do que pode sair, em amarelo.</p></li>
+          <li><h3>Você decide</h3><p>O que pode sair fica à parte, com o tamanho de cada categoria. Nada sai antes do seu sim.</p></li>
+          <li><h3>Espaço de volta</h3><p>Sai só o que você marcou. Suas fotos, seus documentos e seus programas continuam lá.</p></li>
+        </ol>
+      </div>
+      <div class="quadro">
+        <canvas id="blocos" role="img" aria-label="Desenho de um disco cheio de blocos. A Clari marca os que são lixo, eles saem e o espaço fica livre."></canvas>
+        <canvas class="clari" id="clari-disco" data-humor="feliz" aria-hidden="true"></canvas>
+        <p class="medida"><strong id="medida-valor">19,4 GB</strong><span id="medida-nome">livres no disco C:</span></p>
+        <p class="legenda">Desenho fora de escala, com números de exemplo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="ferramentas" id="ferramentas">
   <div class="faixa">
-    <h2>Disco, memória, proteção e internet num app só</h2>
+    <h2 data-palavras>Disco, memória, proteção e internet num app só</h2>
 
     <div class="mosaico">
       <article class="cartao bloco largo" data-surge>
@@ -166,14 +190,10 @@
           <h3>Memória que volta sozinha</h3>
           <p>Escolha um limite. Quando o uso passa dele, o Clarion devolve a memória parada ao Windows, sem fechar nenhum programa, e mostra quanto voltou de verdade.</p>
         </div>
-        <svg class="grafico" viewBox="0 0 640 230" role="img" aria-label="Gráfico de exemplo: a memória sobe até o limite de 80% e desce para 58% depois da limpeza automática">
-          <path fill="url(#g-area)" d="M0 150C50 146 80 138 120 132S200 112 240 96S310 66 352 58L384 122C420 126 450 118 490 121S580 112 640 110V230H0Z"/>
-          <path class="limite" d="M0 58H640"/>
-          <path class="linha tracar" pathLength="1" d="M0 150C50 146 80 138 120 132S200 112 240 96S310 66 352 58L384 122C420 126 450 118 490 121S580 112 640 110"/>
-          <circle cx="352" cy="58" r="6"/>
-          <text x="0" y="44">Limite: 80%</text>
-          <text x="404" y="100" class="forte">58% depois da limpeza</text>
-        </svg>
+        <div class="onda">
+          <p aria-hidden="true"><strong id="onda-valor">64%</strong><span id="onda-nome">em uso</span></p>
+          <canvas id="onda" role="img" aria-label="Gráfico de exemplo: a memória sobe até o limite de 80% e cai para perto de 58% depois da limpeza automática"></canvas>
+        </div>
       </article>
 
       <article class="cartao bloco" data-surge>
@@ -181,10 +201,11 @@
           <h3>Repetidos, pelo conteúdo</h3>
           <p>Compara o arquivo inteiro, não o nome. Uma cópia sempre fica, e o resto vai para a Lixeira.</p>
         </div>
-        <ul class="pares">
+        <ul class="pares" data-ciclo>
           <li><svg class="i" aria-hidden="true"><use href="#i-pasta"/></svg><span><strong>Fotos da viagem</strong>Imagens</span><em class="fica">Fica</em></li>
           <li><svg class="i" aria-hidden="true"><use href="#i-pasta"/></svg><span><strong>Fotos da viagem (1)</strong>Downloads</span><em class="sai">Vai para a Lixeira</em></li>
         </ul>
+        <svg class="i cesto" aria-hidden="true"><use href="#i-lixo"/></svg>
       </article>
 
       <article class="cartao bloco" data-surge>
@@ -194,7 +215,7 @@
         </div>
         <div class="guarda">
           <canvas class="clari" data-humor="guarda" role="img" aria-label="Clari segurando um escudo"></canvas>
-          <p><strong>fatura.pdf.exe</strong>Finge ser um documento. Você conhece este programa?</p>
+          <p id="duvida"><strong>fatura.pdf.exe</strong>Finge ser um documento. Você conhece este programa?</p>
         </div>
       </article>
 
@@ -203,7 +224,8 @@
           <h3>Onde a internet trava</h3>
           <p>Testa cada trecho do caminho e diz onde está o atraso. Depois troca o DNS, prefere o Wi-Fi de 5 GHz e mede de novo. O que não ajudou é desfeito.</p>
         </div>
-        <div class="caminho" role="img" aria-label="Exemplo: do PC ao roteador, 38 milissegundos, é o trecho lento. Do roteador à operadora, 6. Da operadora à internet, 9.">
+        <p class="ajuste" id="ajuste">O atraso está no Wi-Fi</p>
+        <div class="caminho" id="caminho" role="img" aria-label="Exemplo: do PC ao roteador, 38 milissegundos, é o trecho lento. Do roteador à operadora, 6. Da operadora à internet, 9. Depois de trocar para o Wi-Fi de 5 GHz, o primeiro trecho cai para 4.">
           <span>Seu PC</span><i class="lento"><b>38 ms</b></i><span>Roteador</span><i><b>6 ms</b></i><span>Operadora</span><i><b>9 ms</b></i><span>Internet</span>
         </div>
       </article>
@@ -211,52 +233,63 @@
 
     <h3 class="tambem">Também vem junto</h3>
     <dl class="mais">
-      <div><dt>Arquivos pesados</dt><dd>Um mapa das pastas que mais ocupam o disco, com a origem de cada arquivo.</dd></div>
-      <div><dt>Programas</dt><dd>Desinstala e depois procura as pastas que ficaram para trás.</dd></div>
-      <div><dt>Inicialização</dt><dd>O que abre junto com o Windows, e quanto cada item pesa.</dd></div>
-      <div><dt>Drivers</dt><dd>Aponta os antigos e mostra onde atualizar. Não instala nada sozinho.</dd></div>
-      <div><dt>Processos</dt><dd>Quem está usando memória e processador, agrupado por programa.</dd></div>
-      <div><dt>Clari</dt><dd>A mascote tira dúvidas sobre o app e já oferece o botão certo.</dd></div>
+      <div data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 4h10v10H4zM17 4h3v6h-3zM17 13h3v7h-3zM4 17h10v3H4z"/></svg><dt>Arquivos pesados</dt><dd>Um mapa das pastas que mais ocupam o disco, com a origem de cada arquivo.</dd></div>
+      <div data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 5h16v14H4zM4 9h16M9 14h6"/></svg><dt>Programas</dt><dd>Desinstala e depois procura as pastas que ficaram para trás.</dd></div>
+      <div data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/></svg><dt>Inicialização</dt><dd>O que abre junto com o Windows, e quanto cada item pesa.</dd></div>
+      <div data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><dt>Drivers</dt><dd>Aponta os antigos e mostra onde atualizar. Não instala nada sozinho.</dd></div>
+      <div data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M3 12h4l3-8 4 16 3-8h4"/></svg><dt>Processos</dt><dd>Quem está usando memória e processador, agrupado por programa.</dd></div>
+      <div data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 9a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3a5 5 0 0 1-5 5h-3l-4 3.500V16a5 5 0 0 1-2-4zM10 9.500v2M14 9.500v2"/></svg><dt>Clari</dt><dd>A mascote tira dúvidas sobre o app e já oferece o botão certo.</dd></div>
     </dl>
   </div>
 </section>
 
-<section class="seguranca" id="seguranca">
+<section class="seguranca" data-abre id="seguranca">
   <div class="faixa">
     <div class="lado">
-      <h2>Seis coisas que ele não faz</h2>
+      <h2 data-palavras>Seis coisas que ele não faz</h2>
       <p>Um app de limpeza só serve se você confia nele. O código é aberto, e dá para conferir cada uma.</p>
       <a class="seta" href="https://github.com/Pilatis/clarion#segurança">Ler as regras completas no GitHub</a>
     </div>
     <ul class="nao">
-      <li><strong>Não apaga sem perguntar.</strong> Você vê a lista e confirma. O botão que já vem selecionado é o Cancelar.</li>
-      <li><strong>Não usa seus documentos como alvo de limpeza.</strong> Documentos, Área de Trabalho e Downloads ficam fora da Limpeza.</li>
-      <li><strong>Não marca histórico nem cookies.</strong> Eles aparecem na lista, mas só saem se você marcar.</li>
-      <li><strong>Não some com arquivo grande ou repetido.</strong> Eles vão para a Lixeira, e dá para desfazer.</li>
-      <li><strong>Não fecha programas para liberar memória.</strong> Os processos do Windows ficam protegidos.</li>
-      <li><strong>Não pede conta nem envia seus dados.</strong> Ele usa a internet para procurar versões novas e testar sua conexão.</li>
+      <li data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 6l12 12M18 6 6 18"/></svg><strong>Não apaga sem perguntar.</strong> Você vê a lista e confirma. O botão que já vem selecionado é o Cancelar.</li>
+      <li data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 6l12 12M18 6 6 18"/></svg><strong>Não usa seus documentos como alvo de limpeza.</strong> Documentos, Área de Trabalho e Downloads ficam fora da Limpeza.</li>
+      <li data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 6l12 12M18 6 6 18"/></svg><strong>Não marca histórico nem cookies.</strong> Eles aparecem na lista, mas só saem se você marcar.</li>
+      <li data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 6l12 12M18 6 6 18"/></svg><strong>Não some com arquivo grande ou repetido.</strong> Eles vão para a Lixeira, e dá para desfazer.</li>
+      <li data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 6l12 12M18 6 6 18"/></svg><strong>Não fecha programas para liberar memória.</strong> Os processos do Windows ficam protegidos.</li>
+      <li data-surge><svg class="i traca" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 6l12 12M18 6 6 18"/></svg><strong>Não pede conta nem envia seus dados.</strong> Ele usa a internet para procurar versões novas e testar sua conexão.</li>
     </ul>
   </div>
 </section>
 
 <section class="novo" id="novidades">
   <div class="faixa">
-    <!--se-nova--><h2>Novidades desta versão</h2><!--senao--><h2>O que chega na próxima versão</h2>
+    <!--se-nova--><h2 data-palavras>Novidades desta versão</h2><!--senao--><h2 data-palavras>O que chega na próxima versão</h2>
     <p class="guia">Já está pronto no código e ainda não faz parte do instalador {{VERSION}}. Quem instalar agora recebe o aviso quando sair.</p><!--fim-->
     <div class="dupla">
-      <article data-surge>
-        <canvas class="clari" data-humor="procurando" role="img" aria-label="Clari procurando com uma lupa"></canvas>
-        <div>
-          <h3>Por que meu PC está lento?</h3>
-          <p>Um botão mede processador, memória, disco, inicialização e internet em uns 10 segundos. A resposta vem em português, com o que mais pesa primeiro e o botão que resolve.</p>
+      <article class="cartao" data-surge>
+        <div class="visor">
+          <canvas class="clari" data-humor="procurando" role="img" aria-label="Clari procurando com uma lupa"></canvas>
+          <ul class="medidores" aria-hidden="true">
+            <li style="--v:.34">Processador<i></i></li>
+            <li style="--v:.92" class="culpado">Memória<i></i></li>
+            <li style="--v:.41">Disco<i></i></li>
+            <li style="--v:.58">Inicialização<i></i></li>
+            <li style="--v:.22">Internet<i></i></li>
+          </ul>
         </div>
+        <h3>Por que meu PC está lento?</h3>
+        <p>Um botão mede processador, memória, disco, inicialização e internet em uns 10 segundos. A resposta vem em português, com o que mais pesa primeiro e o botão que resolve.</p>
       </article>
-      <article data-surge>
-        <canvas class="clari" data-humor="preocupada" role="img" aria-label="Clari preocupada"></canvas>
-        <div>
-          <h3>Saúde do PC</h3>
-          <p>Lê a vida que resta no SSD, as temperaturas e os erros que o Windows registrou. Avisa quando um disco dá sinais de que pode parar e gera a ficha técnica do PC em PDF.</p>
+      <article class="cartao" data-surge>
+        <div class="visor">
+          <canvas class="clari" data-humor="guarda" role="img" aria-label="Clari segurando um escudo"></canvas>
+          <div class="pecas" aria-hidden="true">
+            <p><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle class="vida" cx="50" cy="50" r="42" pathLength="1"/></svg><strong>94%</strong>vida do SSD</p>
+            <p><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle class="calor" cx="50" cy="50" r="42" pathLength="1"/></svg><strong>41 °C</strong>temperatura</p>
+          </div>
         </div>
+        <h3>Saúde do PC</h3>
+        <p>Lê a vida que resta no SSD, as temperaturas e os erros que o Windows registrou. Avisa quando um disco dá sinais de que pode parar e gera a ficha técnica do PC em PDF.</p>
       </article>
     </div>
   </div>
@@ -265,7 +298,11 @@
 <section class="instalar" id="instalar">
   <div class="faixa">
     <div class="lado">
-      <h2>Como instalar</h2>
+      <h2 data-palavras>Como instalar</h2>
+      <div class="roda" aria-hidden="true">
+        <svg viewBox="64 84 364 364"><path d="M396.500 247.100A150 150 0 1 1 268.900 119.500"/><path id="roda-arco" pathLength="1" d="M268.900 119.500A150 150 0 1 0 396.500 247.100"/></svg>
+        <canvas class="clari" id="clari-fim" data-humor="feliz"></canvas>
+      </div>
       <a class="botao" href="{{DOWNLOAD_URL}}"><svg class="i" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar o Clarion {{VERSION}}</a>
       <p class="miudo">{{FILE_NAME}}, {{SIZE_MB}} MB, publicado em {{DATE}}. <a href="{{RELEASE_URL}}">O que mudou</a></p>
     </div>
@@ -285,6 +322,8 @@
 
 </main>
 
+<p class="recado" id="recado" role="status"></p>
+
 <footer>
   <div class="faixa">
     <p class="marca"><svg aria-hidden="true"><use href="#simbolo"/></svg>Clarion</p>
@@ -296,5 +335,6 @@
 
 <script src="clari.js"></script>
 <script src="demo.js"></script>
+<script src="efeitos.js"></script>
 </body>
 </html>

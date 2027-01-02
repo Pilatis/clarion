@@ -4,7 +4,7 @@ using Clarion.Core.Platform;
 namespace Clarion.Core.Cleaning;
 
 /// <summary>
-/// Monta a lista de categorias de limpeza do Windows e dos navegadores instalados.
+/// Monta a lista de categorias de limpeza do Windows, dos navegadores e dos programas instalados.
 /// Perfis de navegador são descobertos no momento da análise.
 /// </summary>
 public sealed class CleanupCatalog(IKnownFolders folders, IFileSystem fileSystem)
@@ -126,6 +126,7 @@ public sealed class CleanupCatalog(IKnownFolders folders, IFileSystem fileSystem
         categories.AddRange(BuildFirefox());
         categories.AddRange(BuildApplications());
         categories.AddRange(BuildShaders());
+        categories.AddRange(new DeveloperCaches(folders, fileSystem).Build());
         return categories;
     }
 

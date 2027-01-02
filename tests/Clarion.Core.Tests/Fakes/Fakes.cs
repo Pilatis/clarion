@@ -8,6 +8,8 @@ internal sealed class FakeKnownFolders : IKnownFolders
 {
     public const string Profile = @"C:\Users\ana";
 
+    public string UserProfile => Profile;
+
     public string UserTemp => @"C:\Users\ana\AppData\Local\Temp";
 
     public string LocalAppData => @"C:\Users\ana\AppData\Local";

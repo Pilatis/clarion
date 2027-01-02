@@ -3,6 +3,9 @@ namespace Clarion.Core.Platform;
 /// <summary>Pastas conhecidas do Windows usadas pelo catálogo de limpeza.</summary>
 public interface IKnownFolders
 {
+    /// <summary>A pasta da pessoa (ex.: "C:\Users\ana").</summary>
+    string UserProfile { get; }
+
     string UserTemp { get; }
 
     string LocalAppData { get; }

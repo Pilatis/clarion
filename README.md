@@ -39,6 +39,7 @@ Clarion é um app para Windows que cuida do PC num lugar só: libera espaço em 
 - Analisa temporários do usuário e do Windows, Lixeira, cache de miniaturas, relatórios de erro, cache do Windows Update e cache da placa de vídeo.
 - Encontra cache, histórico e cookies do Chrome, Edge, Brave, Vivaldi, Opera, Opera GX e Firefox, perfil por perfil.
 - Encontra o cache do Discord, do Teams e do Spotify, sem tocar em conversas nem no login.
+- Encontra o cache das ferramentas de programação instaladas: npm, npx, Yarn, Electron, pip, NuGet, Cargo, Go, Composer, VS Code e Cursor. Seus projetos e a `node_modules` de cada um não são tocados.
 - Mostra quanto cada categoria ocupa antes de apagar qualquer coisa.
 - Pede confirmação com o resumo do que vai sair, e mostra no final o que foi liberado e o que foi mantido.
 

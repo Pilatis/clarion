@@ -18,6 +18,8 @@
       this.proxima = 0.6;
       this.visivel = false;
       this.humor = tela.dataset.humor;
+      this.alvo = [0, 0];
+      this.foco = [0, 0];
       this.membro = this.c.createLinearGradient(52, 50, 148, 166);
       this.membro.addColorStop(0, TURQUESA);
       this.membro.addColorStop(1, ROXO);
@@ -26,7 +28,11 @@
       parada.addEventListener('change', () => this.ligar());
     }
 
+    /* Para onde ela olha no humor "atenta": de -1 a 1 em cada eixo. */
+    olharPara(x, y) { this.alvo = [x, y]; }
+
     mudar(humor) {
+      if (humor === this.humor) return;
       this.humor = humor;
       this.particulas = [];
       this.proxima = this.t + 0.1;
@@ -60,6 +66,7 @@
 
     avancar(dt) {
       this.t += dt;
+      this.foco = this.foco.map((v, i) => v + (this.alvo[i] - v) * min(1, dt * 9));
       if (this.t >= this.proxima) this.soltar();
       for (const p of this.particulas) {
         p.idade += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt;
@@ -102,7 +109,7 @@
     }
 
     get olhar() {
-      return this.humor === 'procurando' ? sin(this.t * 1.5) : this.humor === 'varrendo' ? sin(this.t * 4) * 0.7 : 0;
+      return this.humor === 'procurando' ? sin(this.t * 1.5) : this.humor === 'varrendo' ? sin(this.t * 4) * 0.7 : this.humor === 'atenta' ? this.foco[0] : 0;
     }
 
     get pulo() {
@@ -193,7 +200,7 @@
     /* Braços para fora ficam atrás do corpo; os que seguram algo vêm na frente. */
     bracos(atras) {
       const { t, humor } = this;
-      if (humor === 'feliz' && atras) {
+      if ((humor === 'feliz' || humor === 'atenta') && atras) {
         const aceno = sin(t * 7);
         this.braco([52, 124], [30, 150], -6);
         this.braco([146, 116], [176 + aceno * 6, 84 - abs(aceno) * 3], 10);
@@ -228,7 +235,7 @@
     }
 
     rosto(olhar) {
-      const { c, t, humor } = this, desvio = olhar * 7, y = 99, alegre = humor === 'feliz' || humor === 'comemorando';
+      const { c, t, humor } = this, desvio = olhar * 7, y = 99 + (humor === 'atenta' ? this.foco[1] * 5 : 0), alegre = humor === 'feliz' || humor === 'comemorando';
       c.beginPath(); c.roundRect(56, 76, 88, 54, 26); c.fillStyle = VISOR; c.fill();
       for (const x of [52, 148]) this.oval(x, 132, 8, 5, `rgba(244,114,182,${alegre ? 0.6 : 0.4})`);
 
@@ -287,6 +294,12 @@
       c.quadraticCurveTo(x + 22, y + 18, x, y + 28); c.quadraticCurveTo(x - 22, y + 18, x - 24, y - 1);
       c.lineTo(x - 24, y - 19); c.quadraticCurveTo(x - 12, y - 19, x, y - 27); c.closePath();
       c.fillStyle = '#141824'; c.fill(); c.strokeStyle = this.membro; c.lineWidth = 4; c.stroke();
+      const brilho = (this.t % 3.6) / 0.9;
+      if (brilho < 1) {
+        c.save(); c.clip(); c.translate(x, y); c.rotate(20 * PI / 180);
+        c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-44 + brilho * 80, -40, 9, 80);
+        c.restore();
+      }
       this.traco(TURQUESA, 5.5, [x - 10, y], [x - 3, y + 8]);
       this.traco(TURQUESA, 5.5, [x - 3, y + 8], [x + 11, y - 8]);
     }

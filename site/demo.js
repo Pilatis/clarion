@@ -116,7 +116,7 @@
     const lixo = ITENS.reduce((s, item) => s + (item.marcado ? item.gb : 0), 0);
     const sobra = ITENS.reduce((s, item, i) => s + (item.marcado && !caixas[i].checked ? item.gb : 0), 0);
     $('confirma').hidden = true;
-    clari.mudar('comemorando');
+    clari.mudar('atenta');
     mostrar('varrendo', $('varrendo-titulo'));
     await animar(3600, f => {
       $('progresso').style.transform = `scaleX(${f})`;
@@ -136,9 +136,4 @@
 
   recomecar();
   mostrar('inicio');
-
-  const surge = new IntersectionObserver(entradas => {
-    for (const e of entradas) if (e.isIntersecting) { e.target.classList.add('visto'); surge.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('[data-surge]').forEach(el => surge.observe(el));
 })();

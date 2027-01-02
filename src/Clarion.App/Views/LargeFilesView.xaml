@@ -245,7 +245,6 @@
                          FontSize="40" Margin="0,10,0,0" />
               <TextBlock Text="{Binding SummaryText}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,2,0,18" />
               <controls:SegmentBar Height="10" Segments="{Binding KindSlices}" TrackBrush="{DynamicResource SurfaceAltBrush}"
-                                   UsePalette="True"
                                    AutomationProperties.Name="Divisão por tipo de arquivo" />
               <ItemsControl ItemsSource="{Binding KindSlices}" Focusable="False" Margin="0,16,0,0">
                 <ItemsControl.ItemTemplate>

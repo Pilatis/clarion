@@ -30,6 +30,7 @@ public sealed partial class CategoryItemViewModel : ObservableObject
         CategoryGroup.Windows => "Windows",
         CategoryGroup.Navegadores => "Navegadores",
         CategoryGroup.Programas => "Programas",
+        CategoryGroup.Programacao => "Programação",
         _ => "Sistema",
     };
 

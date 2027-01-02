@@ -259,8 +259,6 @@
                                       AutomationProperties.Name="Gráfico do uso do processador" />
                   <controls:SegmentBar Height="6" VerticalAlignment="Bottom" Segments="{Binding Segments}"
                                        TrackBrush="{DynamicResource SurfaceAltBrush}"
-                                       Brush0="{DynamicResource AccentBrush}" Brush1="{DynamicResource Accent2Brush}"
-                                       Brush2="{DynamicResource TextSecondaryBrush}"
                                        Visibility="{Binding Visual, Converter={StaticResource EnumToVisibility}, ConverterParameter=Segments}"
                                        AutomationProperties.Name="Divisão do espaço para liberar" />
                 </Grid>

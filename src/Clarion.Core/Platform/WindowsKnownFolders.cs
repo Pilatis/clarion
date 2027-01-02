@@ -5,6 +5,8 @@ namespace Clarion.Core.Platform;
 /// <summary>Resolve as pastas conhecidas a partir do ambiente do usuário atual.</summary>
 public sealed class WindowsKnownFolders : IKnownFolders
 {
+    public string UserProfile { get; } = Env.GetFolderPath(Env.SpecialFolder.UserProfile);
+
     public string UserTemp { get; } = Path.GetTempPath();
 
     public string LocalAppData { get; } = Env.GetFolderPath(Env.SpecialFolder.LocalApplicationData);

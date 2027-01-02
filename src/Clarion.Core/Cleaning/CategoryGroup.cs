@@ -7,4 +7,5 @@ public enum CategoryGroup
     Navegadores,
     Sistema,
     Programas,
+    Programacao,
 }
